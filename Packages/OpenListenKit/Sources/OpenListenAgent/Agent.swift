@@ -23,6 +23,16 @@ public struct AgentResult: Sendable {
     public var droppedExchanges = 0
     public var shortenedResults = 0
 
+    public init(answer: String, events: [AgentEvent], transcript: [ChatMessage] = [], promptTokens: Int = 0,
+                droppedExchanges: Int = 0, shortenedResults: Int = 0) {
+        self.answer = answer
+        self.events = events
+        self.transcript = transcript
+        self.promptTokens = promptTokens
+        self.droppedExchanges = droppedExchanges
+        self.shortenedResults = shortenedResults
+    }
+
     public var actionsTaken: [AgentEvent] {
         events.filter { if case .confirmed = $0 { true } else if case .edited = $0 { true } else { false } }
     }

@@ -36,8 +36,6 @@ struct ProcessingSettingsView: View {
                     : "Apple Speech is built into iOS: no download of OpenListen's own, a little less accurate.")
             }
 
-            LockedPhoneTestSection()
-
             Section {
                 Toggle("Process automatically", isOn: $processor.autoProcess)
             } footer: {
@@ -102,21 +100,6 @@ struct ProcessingSettingsView: View {
             }
         } message: {
             Text("All recordings, transcripts, notes and to-dos on this iPhone. Voices are kept.")
-        }
-    }
-}
-
-/// The locked-phone experiment's switches.
-private struct LockedPhoneTestSection: View {
-    @AppStorage(LockedPhoneTest.enabledKey) private var enabled = false
-
-    var body: some View {
-        Section {
-            Toggle("Test on a locked phone", isOn: $enabled)
-        } header: {
-            Text("Experiment")
-        } footer: {
-            Text("When a recording ends while OpenListen isn't on screen, tries Apple Speech and Apple's model on it and writes the result to the event log. Nothing is kept; the recording is processed as usual later.")
         }
     }
 }

@@ -17,10 +17,12 @@ struct AssistantSettingsView: View {
                 TextField("Name", text: $assistant.name)
                     .autocorrectionDisabled()
                 Toggle("Run spoken commands", isOn: $assistant.runSpokenCommands)
+                Toggle("Answer when the phone is locked", isOn: $assistant.answerWhenLocked)
+                    .disabled(!assistant.runSpokenCommands)
             } header: {
                 Text("Wake phrase")
             } footer: {
-                Text("Say \u{201C}OK \(assistant.name)\u{201D}, \u{201C}Okay \(assistant.name)\u{201D} or \u{201C}Hey \(assistant.name)\u{201D}, then your command. Commands are found when the recording is processed. With this off, or when the app wasn't open, they wait in the thread with a Run button.")
+                Text("Say \u{201C}OK \(assistant.name)\u{201D}, \u{201C}Okay \(assistant.name)\u{201D} or \u{201C}Hey \(assistant.name)\u{201D}, then your command. Commands are found when the recording is processed. With this off, or when the app wasn't open, they wait in the thread with a Run button. Answering when locked: a short recording (up to 3 minutes) is checked with Apple Speech as soon as it ends, the command runs on Apple's model (LFM3 needs the app on screen), and the answer or a draft to approve arrives as a notification.")
             }
 
             Section {

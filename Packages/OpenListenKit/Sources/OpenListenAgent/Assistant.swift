@@ -10,6 +10,8 @@ public struct Assistant: Sendable {
     public var tools: [any AgentTool]
     public var confirmations: any ConfirmationHandler
     public var memory: MemoryStore?
+    /// Tried before the agent: a fixed recipe for the command, or nil to let the agent work it out.
+    public var recipe: (@Sendable (String) async throws -> AgentResult?)?
 
     public init(name: String = "Vision", router: ModelRouter, tools: [any AgentTool], confirmations: any ConfirmationHandler, memory: MemoryStore? = nil) {
         self.name = name
@@ -25,9 +27,14 @@ public struct Assistant: Sendable {
     public func handle(_ text: String, from source: CommandSource, history: [ChatMessage] = []) async throws -> AgentResult {
         let command = wakePhrases.detect(in: text)?.command ?? text
         let provider = try router.provider(for: .assistant)
-        let agent = Agent(provider: provider, tools: tools, confirmations: confirmations,
-                          instructions: Agent.defaultInstructions(name: name))
-        let result = try await agent.run(command, history: history)
+        let result: AgentResult
+        if let recipe, let done = try await recipe(command) {
+            result = done
+        } else {
+            let agent = Agent(provider: provider, tools: tools, confirmations: confirmations,
+                              instructions: Agent.defaultInstructions(name: name))
+            result = try await agent.run(command, history: history)
+        }
         try? await memory?.save(Memory(
             kind: .command,
             title: command,

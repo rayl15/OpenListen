@@ -967,8 +967,8 @@ final class BeeStore {
     }
 
     private func foregrounded() {
-        if LockedPhoneTest.isEnabled { log(.app, "OpenListen on screen") }
         processAutomatically()
+        if assistant.answerWhenLocked && assistant.googleEmail != nil { Task { await alerts.requestAuthorizationIfNeeded() } }
         if link != .ready {
             // A reconnect that waited in the background (or gave up there) goes now.
             backgroundRetries = 0
@@ -979,7 +979,6 @@ final class BeeStore {
     }
 
     private func backgrounded() {
-        if LockedPhoneTest.isEnabled { log(.app, "OpenListen in the background") }
         // Heavy work started in the foreground must not carry on in the background on the Bluetooth
         // keep-alive: the CPU monitor would kill the app, and the capture with it.
         if processor.isRunning && processor.owner == .foreground { processor.cancel() }
@@ -1030,7 +1029,15 @@ final class BeeStore {
         }
         assistant.isAppActive = { [weak self] in self?.isActive ?? false }
         assistant.note = { [weak self] in self?.log(.other, $0) }
-        LockedPhoneTest.watchLock { [weak self] in self?.log(.app, $0) }
+        assistant.notify = { [weak self] in self?.alerts.assistant($0) }
+        alerts.onDraftAnswer = { [weak self] id, approve in
+            guard let self else { return }
+            // Saving the draft may outlast the notification's handling: hold the app open for it.
+            let app = UIApplication.shared
+            let hold = app.beginBackgroundTask(withName: "Save a draft you approved")
+            await self.assistant.answerFromNotification(cardID: id, approve: approve)
+            if hold != .invalid { app.endBackgroundTask(hold) }
+        }
         processor.onDigest = { [weak self] note in
             guard Calendar.current.isDateInToday(note.day) else { return }
             self?.alerts.digest(day: note.day, headline: note.headline, commitments: note.commitments)
@@ -1083,10 +1090,10 @@ final class BeeStore {
             row?.closeReason = reason.rawValue
             try? context.save()
             BackgroundWork.scheduleNightly()
-            if !self.isActive, let row, !row.audioDeleted {
-                LockedPhoneTest.run(file: Library.recordings.appendingPathComponent(row.file),
-                                    seconds: Double(row.frames * 1024) / Double(max(row.sampleRate, 1)),
-                                    assistantName: self.assistant.name) { [weak self] in self?.log(.other, $0) }
+            if !self.isActive, self.known?.isDemo != true, let row, !row.audioDeleted {
+                LockedListener.recordingEnded(file: Library.recordings.appendingPathComponent(row.file),
+                                              seconds: Double(row.frames * 1024) / Double(max(row.sampleRate, 1)),
+                                              start: row.start, assistant: self.assistant) { [weak self] in self?.log(.other, $0) }
             }
             self.processAutomatically()
         }

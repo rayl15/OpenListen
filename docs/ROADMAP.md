@@ -28,11 +28,14 @@ Status as of December 2026. ✅ done · 🔨 next · ⏳ later
   Runs only while the app is open (no GPU in the background). Why this model: [research](research/agent-models/README.md).
 - 🔨 **Router first** (from that research): one call picks the intent and its slots, Swift runs a fixed recipe
   (fetch exactly the email, then one plain-text answer). Starts with an eval set of real spoken commands.
-- 🔨 **Locked phone**: transcribe short "OK Vision" recordings with Apple's speech engine and answer with a
-  model that needs no app GPU (Apple on-device or server model, Claude, a Mac), then notify for approval.
-  Not an option: LFM3 on the CPU. MLX on an M-series Mac's CPU took 6 minutes for one token (December 2026).
-  Settings → Processing → Experiment → "Test on a locked phone" logs whether Apple Speech and Apple's model
-  run for a recording that ends while the app is in the background.
+- ✅ **Locked phone**: when a short recording (≤ 3 min) ends while the app isn't on screen, Apple Speech
+  transcribes it at once (24 s of audio in 1.5 s, phone locked, iOS 27). An "OK Vision" command runs on
+  Apple's model (LFM3 needs the GPU, which background apps don't get; on the CPU it took 6 minutes a token),
+  and the answer or a draft arrives as a notification. Approve needs Face ID. Not run again when the
+  recording is processed later.
+- ✅ **Fixed email steps** with Apple's model: it only sorts the command (summarise an email, draft a reply,
+  or other) and writes the text; code finds the email and saves the draft. 10 of 10 real commands sorted
+  right. Other commands still go to the agent.
 - ✅ Each processed conversation (summary + transcript) goes into `MemoryStore` for the assistant to search.
 - 🔨 **Models screen**: test the connection, set the ceiling per task. Defaults: everything on-device.
 - 🔨 In `Processor.summarize`, use `NoteTaker` when the summarize task routes to on-device, and

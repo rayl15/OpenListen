@@ -160,7 +160,7 @@ public struct GmailConnector: Connector {
         return heading + "\n" + (try await read(id)).text(limit: bodyLimit)
     }
 
-    private func messageIDs(_ query: String, max: Int) async throws -> [String] {
+    func messageIDs(_ query: String, max: Int) async throws -> [String] {
         let list = try await call("messages", query: [.init(name: "q", value: query), .init(name: "maxResults", value: String(max))])
         return (list["messages"]?.array ?? []).compactMap { $0["id"]?.string }
     }
