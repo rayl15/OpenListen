@@ -584,6 +584,7 @@ final class Processor {
             do {
                 let found = try await CommitmentExtractor().commitments(in: spoken, start: conversation.start)
                 apply(found, to: conversation, lines: lines)
+                try await checkDone(by: conversation, spoken: spoken, lines: lines)
             } catch let error as PipelineError {
                 switch error {
                 case .rateLimited, .cancelled: throw error
@@ -699,6 +700,24 @@ final class Processor {
             } catch PipelineError.declined {
                 continue
             }
+        }
+    }
+
+    /// Open to-dos from earlier conversations that this one says are done ("I sent Sam the deck"). They
+    /// get a "Looks done?" with the words; you confirm.
+    private func checkDone(by conversation: Conversation, spoken: [CommitmentExtractor.Line], lines: [TranscriptLine]) async throws {
+        let accepted = TodoItem.State.accepted.rawValue
+        let start = conversation.start
+        var open = (try? context.fetch(FetchDescriptor<TodoItem>(predicate: #Predicate { $0.stateRaw == accepted && $0.created <= start },
+                                                                  sortBy: [SortDescriptor(\.created, order: .reverse)]))) ?? []
+        open = Array(open.filter { $0.looksDoneQuote == nil && $0.conversation?.id != conversation.id }.prefix(30))
+        guard !open.isEmpty else { return }
+        let tasks = open.map { CompletionChecker.OpenTask(id: $0.persistentModelID.hashValue.description, task: $0.task) }
+        let byID = Dictionary(zip(tasks.map(\.id), open), uniquingKeysWith: { a, _ in a })
+        for evidence in try await CompletionChecker().check(tasks, in: spoken) {
+            guard let todo = byID[evidence.taskID] else { continue }
+            todo.looksDoneQuote = evidence.quote
+            todo.looksDoneTime = lines.indices.contains(evidence.line) ? lines[evidence.line].start : conversation.start
         }
     }
 

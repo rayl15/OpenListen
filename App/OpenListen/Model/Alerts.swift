@@ -108,6 +108,31 @@ final class Alerts: NSObject, UNUserNotificationCenterDelegate {
         center.add(UNNotificationRequest(identifier: id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)))
     }
 
+    static let weeklyKey = "alerts.weekly"
+
+    /// Sunday at 6 pm: a nudge to do the weekly review, with what's waiting in it.
+    func weeklyReview(toCheck: Int, overdue: Int) {
+        let calendar = Calendar.current
+        var parts = DateComponents()
+        parts.weekday = 1
+        parts.hour = 18
+        guard let next = calendar.nextDate(after: .now, matching: parts, matchingPolicy: .nextTime) else { return }
+        let id = "bee.weekly.\(Int(next.timeIntervalSince1970))"
+        guard defaults.bool(forKey: Alerts.weeklyKey) else {
+            center.removePendingNotificationRequests(withIdentifiers: [id])
+            return
+        }
+        let content = UNMutableNotificationContent()
+        content.title = "Weekly review"
+        var bits: [String] = []
+        if toCheck > 0 { bits.append("\(toCheck) to check") }
+        if overdue > 0 { bits.append("\(overdue) overdue") }
+        content.body = bits.isEmpty ? "Five minutes to look back at your week and ahead at the next." : bits.joined(separator: " · ") + ". Five minutes to clear it."
+        content.threadIdentifier = "digest"
+        center.add(UNNotificationRequest(identifier: id, content: content,
+                                         trigger: UNCalendarNotificationTrigger(dateMatching: calendar.dateComponents([.year, .month, .day, .hour], from: next), repeats: false)))
+    }
+
     private func schedule(id: String, title: String, body: String, hour: Int, on day: Date) {
         let calendar = Calendar.current
         guard let at = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day) else { return }

@@ -33,6 +33,16 @@ extension BeeStore {
         refreshBrief()
     }
 
+    /// "Looks done?" answered: done, or not yet (the hint goes away).
+    func confirmDone(_ todo: TodoItem, _ done: Bool) {
+        if done { todo.state = .done }
+        todo.looksDoneQuote = nil
+        todo.looksDoneTime = nil
+        try? mainContext.save()
+        reminders.push(todo)
+        refreshBrief()
+    }
+
     /// Back to the inbox, out of Reminders.
     func reopen(_ todo: TodoItem) {
         todo.state = .inbox
@@ -64,5 +74,6 @@ extension BeeStore {
         let waiting = all.filter { $0.isWaitingOn && $0.state == .accepted }.count
         let suggestions = all.filter { $0.state == .inbox }.count
         alerts.morningBrief(due: due, overdue: overdue, waiting: waiting, suggestions: suggestions)
+        alerts.weeklyReview(toCheck: suggestions, overdue: overdue)
     }
 }

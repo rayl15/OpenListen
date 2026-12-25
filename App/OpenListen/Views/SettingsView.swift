@@ -13,6 +13,7 @@ struct SettingsView: View {
     @AppStorage(Alerts.morningKey) private var morning = false
     @AppStorage(Alerts.morningHourKey) private var morningHour = 8
     @AppStorage(BeeStore.autoAcceptKey) private var autoAccept = false
+    @AppStorage(Alerts.weeklyKey) private var weekly = false
     @State private var confirmForget = false
     @State private var forgetMinutes: Int?
     @State private var vault: URL?
@@ -77,6 +78,7 @@ struct SettingsView: View {
                             ForEach(5..<12, id: \.self) { Text(hourText($0)).tag($0) }
                         }
                     }
+                    Toggle("Weekly review, Sundays", isOn: $weekly)
                 } header: {
                     Text("To-dos and Reviews")
                 } footer: {
@@ -89,6 +91,7 @@ struct SettingsView: View {
                 .onChange(of: digest) { if $1 { requestNotifications() } }
                 .onChange(of: morning) { if $1 { requestNotifications() }; store.refreshBrief() }
                 .onChange(of: morningHour) { store.refreshBrief() }
+                .onChange(of: weekly) { if $1 { requestNotifications() }; store.refreshBrief() }
 
                 Section {
                     Menu("Forget the Last…") {

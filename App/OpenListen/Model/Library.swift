@@ -238,6 +238,9 @@ final class TodoItem {
     var completed: Date?
     /// The reminder in Apple Reminders, when synced.
     var reminderID: String?
+    /// A later conversation sounded like this got done: the words, and when. Never closes it by itself.
+    var looksDoneQuote: String?
+    var looksDoneTime: Date?
 
     init(_ item: Commitment, quoteTime: Date?, created: Date) {
         task = item.task

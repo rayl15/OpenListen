@@ -6,10 +6,19 @@ import SwiftUI
 /// audio a tap away; accepted ones form the list (and go to Reminders, if that's on); things other people
 /// promised you sit under Waiting on.
 struct TodosView: View {
+    @State private var reviewing = ProcessInfo.processInfo.environment["OL_REVIEW"] != nil
+
     var body: some View {
         NavigationStack {
             TodoLists()
                 .navigationTitle("To-dos")
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { reviewing = true } label: { Image(systemName: "calendar.badge.checkmark") }
+                            .accessibilityLabel("Weekly Review")
+                    }
+                }
+                .sheet(isPresented: $reviewing) { WeeklyReviewView() }
                 .navigationDestination(for: Conversation.self) { ConversationDetailView(conversation: $0) }
         }
     }
@@ -64,9 +73,13 @@ private struct TodoLists: View {
     }
 
     @ViewBuilder private func inboxPage(_ inbox: [TodoItem]) -> some View {
-        if inbox.isEmpty {
+        let looksDone = todos.filter { $0.state == .accepted && $0.looksDoneQuote != nil }
+        if !looksDone.isEmpty {
+            Section("Looks done") { ForEach(looksDone) { TodoRow(todo: $0) } }
+        }
+        if inbox.isEmpty && looksDone.isEmpty {
             empty("All Checked", "Promises and requests from your conversations arrive here first. Accept the real ones; dismiss the rest.")
-        } else {
+        } else if !inbox.isEmpty {
             Section {
                 ForEach(inbox) { SuggestionRow(todo: $0) }
             } footer: {
@@ -166,7 +179,12 @@ struct TodoRow: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(todo.state == .done ? "Mark as not done" : "Mark as done")
             }
-            TodoDetails(todo: todo)
+            VStack(alignment: .leading, spacing: 8) {
+                TodoDetails(todo: todo)
+                if todo.state == .accepted, let quote = todo.looksDoneQuote {
+                    LooksDone(todo: todo, quote: quote)
+                }
+            }
         }
         .swipeActions {
             if todo.state != .inbox {
@@ -175,6 +193,33 @@ struct TodoRow: View {
             }
         }
         .sheet(isPresented: $editing) { TodoEditor(todo: todo) }
+    }
+}
+
+/// "Looks done?": a later conversation sounded like it. You decide.
+private struct LooksDone: View {
+    @Environment(BeeStore.self) private var store
+    var todo: TodoItem
+    var quote: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Looks done?").font(.caption.weight(.semibold))
+            Text("\u{201C}\(quote)\u{201D}\(todo.looksDoneTime.map { ", " + $0.formatted(.relative(presentation: .named)) } ?? "")")
+                .font(.system(.caption, design: .serif))
+                .italic()
+                .foregroundStyle(.secondary)
+            HStack {
+                Button("Mark Done") { withAnimation { store.confirmDone(todo, true) } }
+                    .buttonStyle(.borderedProminent)
+                Button("Not Yet") { withAnimation { store.confirmDone(todo, false) } }
+                    .buttonStyle(.bordered)
+            }
+            .controlSize(.small)
+            .tint(.honey)
+        }
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color.honey.opacity(0.08)))
     }
 }
 

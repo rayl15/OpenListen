@@ -17,6 +17,11 @@ struct EvalRunner {
             print("usage: openlisten-eval <folder>… [--verbose]")
             exit(2)
         }
+        if let i = arguments.firstIndex(of: "completion") {
+            arguments.remove(at: i)
+            await completion(arguments[0], trace: trace)
+            return
+        }
         if let i = arguments.firstIndex(of: "recall") {
             arguments.remove(at: i)
             await recall(questions: arguments[0], folders: Array(arguments.dropFirst()), verbose: verbose)
@@ -142,6 +147,36 @@ struct EvalRunner {
             Search: right moment in the top 5 for \(hitAt5)/\(answerable)
             Answers: right and citing it \(answeredRight)/\(answerable); declined when nothing fits \(declinedRight)/\(unanswerable); confidently wrong \(wrong)
             """)
+    }
+
+    struct CompletionCase: Decodable {
+        var note: String
+        var open: [String]
+        var lines: [[String]]
+        var done: [String]
+    }
+
+    /// `openlisten-eval completion <cases.json>`: does a later line mark the right open task done, and
+    /// only that one?
+    static func completion(_ path: String, trace: Bool) async {
+        guard let data = FileManager.default.contents(atPath: path),
+              let cases = try? JSONDecoder().decode([CompletionCase].self, from: data) else {
+            print("Couldn't read \(path)")
+            exit(1)
+        }
+        var right = 0, falseDone = 0, missed = 0
+        for item in cases {
+            let printer: (@Sendable (String) -> Void)? = trace ? { @Sendable line in print("    · \(line)") } : nil
+            let open = item.open.map { CompletionChecker.OpenTask(id: $0, task: $0) }
+            let lines = item.lines.map { CommitmentExtractor.Line(speaker: $0[0], text: $0[1]) }
+            let found = Set(((try? await CompletionChecker(trace: printer).check(open, in: lines)) ?? []).map(\.taskID))
+            let expected = Set(item.done)
+            falseDone += found.subtracting(expected).count
+            missed += expected.subtracting(found).count
+            if found == expected { right += 1 }
+            print("\(found == expected ? "✓" : "✗") \(item.note): \(found.sorted())")
+        }
+        print("\nCases right \(right)/\(cases.count); wrongly marked done \(falseDone); missed \(missed)")
     }
 
     static func owner(_ owner: TaskOwner) -> EvalConversation.Owner {

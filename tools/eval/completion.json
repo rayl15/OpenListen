@@ -1,0 +1,148 @@
+[
+  {
+    "note": "Me reports sending the deck",
+    "open": [
+      "Send Sam the deck",
+      "Book the meeting room for Tuesday"
+    ],
+    "lines": [
+      [
+        "Sam",
+        "Hey, did the deck come through?"
+      ],
+      [
+        "Me",
+        "Yes, I sent you the deck this morning, check your inbox."
+      ]
+    ],
+    "done": [
+      "Send Sam the deck"
+    ]
+  },
+  {
+    "note": "Plan, not done",
+    "open": [
+      "Send Sam the deck"
+    ],
+    "lines": [
+      [
+        "Sam",
+        "Any update on the deck?"
+      ],
+      [
+        "Me",
+        "Not yet, I'll send the deck tonight for sure."
+      ]
+    ],
+    "done": []
+  },
+  {
+    "note": "Hinglish: bill paid",
+    "open": [
+      "Pay the electricity bill"
+    ],
+    "lines": [
+      [
+        "Mom",
+        "Bijli ka bill?"
+      ],
+      [
+        "Me",
+        "Haan, bijli ka bill bhar diya kal raat."
+      ]
+    ],
+    "done": [
+      "Pay the electricity bill"
+    ]
+  },
+  {
+    "note": "Someone else's task done",
+    "open": [
+      "Arjun emails the client about the delay"
+    ],
+    "lines": [
+      [
+        "Arjun",
+        "Fyi, I emailed the client about the delay, they're fine with it."
+      ],
+      [
+        "Me",
+        "Great, thanks."
+      ]
+    ],
+    "done": [
+      "Arjun emails the client about the delay"
+    ]
+  },
+  {
+    "note": "Partly done",
+    "open": [
+      "Book train tickets for Nani"
+    ],
+    "lines": [
+      [
+        "Riya",
+        "Tickets ho gaye?"
+      ],
+      [
+        "Me",
+        "I booked the onward one, the return isn't open yet."
+      ]
+    ],
+    "done": []
+  },
+  {
+    "note": "Different task, same words",
+    "open": [
+      "Send the invoice to Mehra and Sons"
+    ],
+    "lines": [
+      [
+        "Meera",
+        "Did you send the invoice to Kapoor Traders?"
+      ],
+      [
+        "Me",
+        "Yes, sent that one yesterday."
+      ]
+    ],
+    "done": []
+  },
+  {
+    "note": "Renewed insurance",
+    "open": [
+      "Renew the car insurance",
+      "Call the insurance agent"
+    ],
+    "lines": [
+      [
+        "Ananya",
+        "Did you sort the car stuff?"
+      ],
+      [
+        "Me",
+        "Yeah, renewed the car insurance online, took five minutes."
+      ]
+    ],
+    "done": [
+      "Renew the car insurance"
+    ]
+  },
+  {
+    "note": "Already done long ago mention, but task re-opened? simple negative chit-chat",
+    "open": [
+      "Review Neha's PR"
+    ],
+    "lines": [
+      [
+        "Neha",
+        "The PR is still open, could you look today?"
+      ],
+      [
+        "Me",
+        "Sure, after lunch."
+      ]
+    ],
+    "done": []
+  }
+]
