@@ -1,0 +1,78 @@
+{
+  "id": "b19-potluck-cake",
+  "source": "synthetic",
+  "note": "Potluck planning: 'count me in for bringing the cake', friend handles drinks, absent friend's promise reported, vague idea",
+  "utterances": [
+    {
+      "speaker": "Maria",
+      "start": 0.0,
+      "end": 3.2,
+      "text": "ok so potluck on saturday, i'm doing the lasagna"
+    },
+    {
+      "speaker": "Me",
+      "start": 3.7,
+      "end": 6.2,
+      "text": "count me in for bringing the cake"
+    },
+    {
+      "speaker": "Maria",
+      "start": 6.7,
+      "end": 7.9,
+      "text": "yesss chocolate please"
+    },
+    {
+      "speaker": "Dev",
+      "start": 8.4,
+      "end": 12.0,
+      "text": "i'll handle drinks, and i'll bring my speaker for music"
+    },
+    {
+      "speaker": "Me",
+      "start": 12.5,
+      "end": 13.7,
+      "text": "is ben coming"
+    },
+    {
+      "speaker": "Maria",
+      "start": 14.2,
+      "end": 18.2,
+      "text": "ben said he'd bring the folding chairs but you know ben"
+    },
+    {
+      "speaker": "Me",
+      "start": 18.7,
+      "end": 19.9,
+      "text": "ha true"
+    },
+    {
+      "speaker": "Maria",
+      "start": 20.4,
+      "end": 25.4,
+      "text": "maybe we could do a secret santa too, if people are up for it"
+    },
+    {
+      "speaker": "Dev",
+      "start": 25.9,
+      "end": 27.1,
+      "text": "we'll see"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Bring the cake to the potluck",
+        "owner": "me",
+        "quote": "count me in for bringing the cake",
+        "due": "saturday"
+      },
+      {
+        "task": "Dev brings drinks and his speaker",
+        "owner": "other",
+        "quote": "i'll handle drinks, and i'll bring my speaker for music",
+        "due": "saturday"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "h17-declined-oncall",
+  "source": "synthetic",
+  "note": "Colleague asks Me to cover on-call; Me declines; zero items",
+  "utterances": [
+    {
+      "speaker": "Farhan",
+      "start": 0.0,
+      "end": 5.9,
+      "text": "Hey, quick favour, can you take my on-call shift this weekend? My cousin's engagement got moved"
+    },
+    {
+      "speaker": "Me",
+      "start": 6.5,
+      "end": 12.0,
+      "text": "Ah man, I can't this weekend, I'm at a wedding in Jaipur from Friday night"
+    },
+    {
+      "speaker": "Farhan",
+      "start": 12.8,
+      "end": 15.7,
+      "text": "Oh no worries, I'll figure something out"
+    },
+    {
+      "speaker": "Me",
+      "start": 16.1,
+      "end": 19.7,
+      "text": "Sorry yaar, any other weekend I'd have done it"
+    },
+    {
+      "speaker": "Farhan",
+      "start": 20.3,
+      "end": 22.5,
+      "text": "Totally fine, enjoy the wedding"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": []
+  }
+}

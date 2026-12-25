@@ -1,0 +1,53 @@
+{
+  "id": "b04-tv-news",
+  "source": "synthetic",
+  "note": "TV news bulletin with advisories and an ad; nobody talks to Me",
+  "utterances": [
+    {
+      "speaker": "Speaker 1",
+      "start": 0.0,
+      "end": 7.6,
+      "text": "good evening you're watching city news at nine, our top story tonight heavy rain lashed mumbai for the third straight day"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 8.1,
+      "end": 14.6,
+      "text": "the bmc has advised residents in low lying areas to stay indoors and avoid travel unless absolutely necessary"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 15.1,
+      "end": 23.4,
+      "text": "i'm standing at andheri subway which has been shut since this morning, commuters are being told to use the western express highway instead"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 23.9,
+      "end": 32.9,
+      "text": "thank you nikhil. in other news the income tax department has reminded taxpayers to file returns before july thirty first to avoid a late fee"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 33.4,
+      "end": 37.7,
+      "text": "and remember to link your pan with aadhaar if you haven't already"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 38.2,
+      "end": 43.6,
+      "text": "feeling tired? try new zing energy drink, grab yours today at any store near you"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 44.1,
+      "end": 48.1,
+      "text": "we'll be back after the break with sports, stay with us"
+    }
+  ],
+  "labels": {
+    "media": true,
+    "items": []
+  }
+}

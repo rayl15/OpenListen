@@ -1,0 +1,84 @@
+{
+  "id": "h01-standup",
+  "source": "synthetic",
+  "note": "Office standup: Me promises a fix and accepts a review with 'sure, will do'; others' status updates are not items",
+  "utterances": [
+    {
+      "speaker": "Karthik",
+      "start": 0.0,
+      "end": 2.9,
+      "text": "Okay let's start, Neha you go first"
+    },
+    {
+      "speaker": "Neha",
+      "start": 3.5,
+      "end": 8.1,
+      "text": "yesterday I finished the onboarding screens, today I'm on the analytics events"
+    },
+    {
+      "speaker": "Neha",
+      "start": 8.9,
+      "end": 16.1,
+      "text": "and I have one p r open for the settings page, can you review my PR before lunch? it's small"
+    },
+    {
+      "speaker": "Me",
+      "start": 16.5,
+      "end": 18.1,
+      "text": "sure, will do"
+    },
+    {
+      "speaker": "Karthik",
+      "start": 18.7,
+      "end": 20.9,
+      "text": "Great. Me, what about you"
+    },
+    {
+      "speaker": "Me",
+      "start": 21.7,
+      "end": 29.2,
+      "text": "still on the log in bug, I found it, it's the token refresh. I'll push the fix by end of day"
+    },
+    {
+      "speaker": "Karthik",
+      "start": 29.6,
+      "end": 33.8,
+      "text": "nice. I'm still on the payments migration, probably two more days"
+    },
+    {
+      "speaker": "Karthik",
+      "start": 34.4,
+      "end": 40.9,
+      "text": "also I moved the old tickets on the jeera board to the backlog, nothing for anyone to do"
+    },
+    {
+      "speaker": "Neha",
+      "start": 41.7,
+      "end": 43.9,
+      "text": "okay that's it from me"
+    },
+    {
+      "speaker": "Karthik",
+      "start": 44.3,
+      "end": 45.9,
+      "text": "cool, thanks all"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Review Neha's PR for the settings page",
+        "owner": "me",
+        "quote": "can you review my PR before lunch",
+        "due": "before lunch"
+      },
+      {
+        "task": "Push the fix for the login bug",
+        "owner": "me",
+        "quote": "I'll push the fix by end of day",
+        "due": "end of day"
+      }
+    ]
+  }
+}

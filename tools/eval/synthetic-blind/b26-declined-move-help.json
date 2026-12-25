@@ -1,0 +1,59 @@
+{
+  "id": "b26-declined-move-help",
+  "source": "synthetic",
+  "note": "Friend's request to help move is declined; a smaller request accepted with 'I'm on it'",
+  "utterances": [
+    {
+      "speaker": "Rohan",
+      "start": 0.0,
+      "end": 5.0,
+      "text": "bro can you help me move on saturday, the new flat is in whitefield"
+    },
+    {
+      "speaker": "Me",
+      "start": 5.5,
+      "end": 8.7,
+      "text": "saturday i really can't man, it's my cousin's engagement"
+    },
+    {
+      "speaker": "Rohan",
+      "start": 9.2,
+      "end": 12.1,
+      "text": "ugh ok, i'll ask the office guys then"
+    },
+    {
+      "speaker": "Me",
+      "start": 12.6,
+      "end": 13.8,
+      "text": "sorry yaar"
+    },
+    {
+      "speaker": "Rohan",
+      "start": 14.3,
+      "end": 18.3,
+      "text": "at least send me the number of those packers you used"
+    },
+    {
+      "speaker": "Me",
+      "start": 18.8,
+      "end": 22.8,
+      "text": "i'm on it, sending it the moment i find their card"
+    },
+    {
+      "speaker": "Rohan",
+      "start": 23.3,
+      "end": 24.5,
+      "text": "cool"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Send Rohan the packers' number",
+        "owner": "me",
+        "quote": "i'm on it, sending it the moment i find their card"
+      }
+    ]
+  }
+}

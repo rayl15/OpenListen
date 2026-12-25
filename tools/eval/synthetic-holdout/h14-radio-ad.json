@@ -1,0 +1,41 @@
+{
+  "id": "h14-radio-ad",
+  "source": "synthetic",
+  "note": "Radio ad and RJ chatter, zero items",
+  "utterances": [
+    {
+      "speaker": "Speaker 2",
+      "start": 0.0,
+      "end": 5.5,
+      "text": "You're listening to Radio Mirchi ninety eight point three, it's hot, and it's nine fifteen!"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 6.1,
+      "end": 13.3,
+      "text": "Tired of slow internet? Switch to SuperNet fiber today! Call now on 1800 200 300 and get three months free!"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 14.1,
+      "end": 18.3,
+      "text": "Offer valid till Sunday only. Don't wait, book your installation today!"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 18.7,
+      "end": 24.2,
+      "text": "And traffic update, avoid Silk Board, it's jammed as usual, take the outer ring road."
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 24.8,
+      "end": 31.0,
+      "text": "Up next, the song you've all been requesting. Remember to vote for your favourite on our app!"
+    }
+  ],
+  "labels": {
+    "media": true,
+    "items": []
+  }
+}

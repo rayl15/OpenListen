@@ -1,0 +1,66 @@
+{
+  "id": "b30-cab-second-hand",
+  "source": "synthetic",
+  "note": "Cab ride with a colleague: second-hand promises about absent people, a task already done, one real promise; misheard word",
+  "utterances": [
+    {
+      "speaker": "Farah",
+      "start": 0.0,
+      "end": 2.5,
+      "text": "so did the visor letter come through"
+    },
+    {
+      "speaker": "Me",
+      "start": 3.0,
+      "end": 7.3,
+      "text": "not yet, vikram said he'd sort it out with hr this week"
+    },
+    {
+      "speaker": "Farah",
+      "start": 7.8,
+      "end": 14.6,
+      "text": "hmm vikram says a lot of things. mehta from finance told me he'd approve the travel advance by monday"
+    },
+    {
+      "speaker": "Me",
+      "start": 15.1,
+      "end": 18.3,
+      "text": "ok honestly i'll text vikram tonight and just check"
+    },
+    {
+      "speaker": "Farah",
+      "start": 18.8,
+      "end": 22.8,
+      "text": "good idea. the conference wants the slides uploaded by the fifth"
+    },
+    {
+      "speaker": "Me",
+      "start": 23.3,
+      "end": 25.8,
+      "text": "yeah mine are done, uploaded them yesterday"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 26.3,
+      "end": 28.5,
+      "text": "sir which gate, gate number two"
+    },
+    {
+      "speaker": "Me",
+      "start": 29.0,
+      "end": 30.8,
+      "text": "yes gate two, thank you"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Text Vikram about the visa letter",
+        "owner": "me",
+        "quote": "i'll text vikram tonight and just check",
+        "due": "tonight"
+      }
+    ]
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "id": "h07-landlord",
+  "source": "synthetic",
+  "note": "Landlord call: he promises a plumber, Me accepts paying rent early, and declines repainting the balcony",
+  "utterances": [
+    {
+      "speaker": "Mr. Kapoor",
+      "start": 0.0,
+      "end": 1.9,
+      "text": "Hello, yes, you called?"
+    },
+    {
+      "speaker": "Me",
+      "start": 2.5,
+      "end": 6.7,
+      "text": "Yes uncle, the kitchen tap is leaking again, the same one"
+    },
+    {
+      "speaker": "Mr. Kapoor",
+      "start": 7.5,
+      "end": 10.7,
+      "text": "Again? That plumber only fixed it last month"
+    },
+    {
+      "speaker": "Me",
+      "start": 11.1,
+      "end": 13.3,
+      "text": "It's dripping the whole night"
+    },
+    {
+      "speaker": "Mr. Kapoor",
+      "start": 13.9,
+      "end": 18.1,
+      "text": "Okay, I'll send the plumber on Thursday, the same fellow, Suresh"
+    },
+    {
+      "speaker": "Me",
+      "start": 18.9,
+      "end": 22.8,
+      "text": "Thursday after six is better, I'm at office before that"
+    },
+    {
+      "speaker": "Mr. Kapoor",
+      "start": 23.2,
+      "end": 30.7,
+      "text": "I'll tell him. One more thing, I'm travelling to Canada next month, please transfer the rent by the 5th this time"
+    },
+    {
+      "speaker": "Me",
+      "start": 31.3,
+      "end": 32.9,
+      "text": "Sure, will do"
+    },
+    {
+      "speaker": "Mr. Kapoor",
+      "start": 33.7,
+      "end": 40.2,
+      "text": "And the balcony paint is peeling, can you get it repainted yourself and cut it from the rent?"
+    },
+    {
+      "speaker": "Me",
+      "start": 40.6,
+      "end": 47.1,
+      "text": "Uncle, honestly I won't be able to manage that, it's a lot of work. Better you get someone."
+    },
+    {
+      "speaker": "Mr. Kapoor",
+      "start": 47.7,
+      "end": 50.9,
+      "text": "Okay okay, I'll see after I come back"
+    },
+    {
+      "speaker": "Me",
+      "start": 51.7,
+      "end": 53.3,
+      "text": "Thank you uncle"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Mr. Kapoor sends the plumber to fix the kitchen tap",
+        "owner": "other",
+        "quote": "I'll send the plumber on Thursday",
+        "due": "Thursday"
+      },
+      {
+        "task": "Transfer the rent early",
+        "owner": "me",
+        "quote": "please transfer the rent by the 5th this time",
+        "due": "by the 5th"
+      }
+    ]
+  }
+}

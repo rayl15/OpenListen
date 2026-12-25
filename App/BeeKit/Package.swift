@@ -8,6 +8,7 @@ let package = Package(
         .library(name: "BeeProtocol", targets: ["BeeProtocol"]),
         .library(name: "BeeKit", targets: ["BeeKit"]),
         .library(name: "BeePipeline", targets: ["BeePipeline"]),
+        .executable(name: "openlisten-eval", targets: ["openlisten-eval"]),
     ],
     dependencies: [
         // Parakeet ASR, Silero VAD and pyannote diarization on Core ML. No traits: skips the bundled
@@ -25,8 +26,12 @@ let package = Package(
             "BeeProtocol",
             .product(name: "FluidAudio", package: "FluidAudio"),
         ]),
+        // The evaluation set's format and scoring (docs/EVAL.md), and a runner for the Mac.
+        .target(name: "BeeEval"),
+        .executableTarget(name: "openlisten-eval", dependencies: ["BeeEval", "BeePipeline"]),
         .testTarget(name: "BeeProtocolTests", dependencies: ["BeeProtocol"]),
         .testTarget(name: "BeeKitTests", dependencies: ["BeeKit"]),
         .testTarget(name: "BeePipelineTests", dependencies: ["BeePipeline"]),
+        .testTarget(name: "BeeEvalTests", dependencies: ["BeeEval"]),
     ]
 )

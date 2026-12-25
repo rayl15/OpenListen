@@ -1,0 +1,35 @@
+{
+  "id": "06-already-done",
+  "source": "synthetic",
+  "note": "Done tasks are not to-dos",
+  "utterances": [
+    {
+      "speaker": "Mom",
+      "start": 0.0,
+      "end": 3.5,
+      "text": "Did you pay the electricity bill? It was due yesterday."
+    },
+    {
+      "speaker": "Me",
+      "start": 3.9,
+      "end": 6.3,
+      "text": "Already paid it on Monday, don't worry."
+    },
+    {
+      "speaker": "Mom",
+      "start": 6.8,
+      "end": 8.5,
+      "text": "Good. And the internet one?"
+    },
+    {
+      "speaker": "Me",
+      "start": 8.9,
+      "end": 10.4,
+      "text": "That's on auto-debit."
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": []
+  }
+}

@@ -17,13 +17,26 @@ you confirm.
 No Bee account, no Amazon servers. Models run on the iPhone by default. You can point any task at a model on
 your own Mac (Ollama, LM Studio) or, if you choose, a cloud model.
 
+<p align="center">
+  <img src="docs/images/bee.png" width="200" alt="The Bee tab: the Bee recording, with its battery and today's recording time">
+  <img src="docs/images/conversations.png" width="200" alt="Conversations as cards with filter chips">
+  <img src="docs/images/todos.png" width="200" alt="To-dos to check, each with the quote it came from">
+</p>
+<p align="center">
+  <img src="docs/images/ask.png" width="200" alt="Asking who is coming for Diwali: the answer cites the moment, which you can play">
+  <img src="docs/images/weekly-review.png" width="200" alt="The weekly review">
+  <img src="docs/images/bee-dark.png" width="200" alt="The Bee tab in dark mode">
+</p>
+<p align="center"><sub>In the simulator with sample conversations: the Bee, conversations, to-dos with their quotes, an answer that cites the moment, the weekly review, and dark mode.</sub></p>
+
 ## What it does
 
 | | |
 |---|---|
 | **Listen** | Pairs with your Bee, stays connected in the background, captures the encrypted audio stream and stores it on the phone. |
-| **Understand** | Transcribes on device (Parakeet or Apple's SpeechTranscriber), tells your voice from others, and writes a title, summary, to-dos with the quote they came from, and a daily digest. |
-| **Remember** | A second brain: conversations, facts, people, notes and to-dos in a local full-text index. Ask "what did Sam say about the offsite?" and get an answer that links to the moment. |
+| **Understand** | Transcribes on device (Parakeet or Apple's SpeechTranscriber), tells your voice from others, and writes a title and summary. Catches what you promised, what you were asked and what others owe you, in English and Hinglish, as suggestions with the words and the audio. |
+| **Follow through** | A to-do inbox you check, then To do, Waiting on and Done, synced to Apple Reminders. "Looks done?" when you later say you did it. An evening digest, a morning brief and a weekly review, never a ping per conversation. |
+| **Remember** | Ask "what did Priya say about the tickets?" and get an answer that cites the moments, which you can play. People pages with what each of you owes the other. Export it all as a linked Markdown (Obsidian) vault. |
 | **Act** | Say "OK Vision" to the Bee and ask (holding the button to talk is next). The assistant searches your memory, email and calendar, drafts replies, reminders and events, and asks before anything is saved or sent. |
 | **Extend** | Connectors for Gmail, Calendar & Reminders, and **any MCP server**, so Slack, Notion, Linear, Home Assistant or your own tools plug in without an app update. |
 | **Your models** | Per-task privacy: e.g. summaries stay on the phone, commands may use Claude. Apple on-device, open models on the phone through MLX (LFM3 1.7B), Ollama / LM Studio / llama.cpp on your network, OpenAI-compatible APIs, Anthropic. |
@@ -32,8 +45,9 @@ your own Mac (Ollama, LM Studio) or, if you choose, a cloud model.
 
 Early, and working day to day on a Bee **Frontier**: pairing, capture, on-device transcription and notes,
 and the Vision assistant. "OK Vision, summarise my last email" and "draft a reply to Priya" run on the
-phone with LFM3 1.7B or Apple's model, and drafts wait for your approval. Commands are run when the app is
-open; making them work on a locked phone is next. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+phone with LFM3 1.7B or Apple's model, drafts wait for your approval, and they work on a locked phone.
+The second brain (to-dos, recall, people, reviews) is measured on an evaluation set:
+[`docs/EVAL.md`](docs/EVAL.md). See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Getting started
 

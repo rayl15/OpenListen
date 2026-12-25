@@ -172,6 +172,8 @@ final class TranscriptLine {
     var end: Date
     var speaker: String
     var text: String
+    /// Sentence vector for recall (`[Float]` bytes), computed once.
+    var vectorData: Data?
 
     init(index: Int, start: Date, end: Date, speaker: String, text: String) {
         self.index = index
@@ -182,38 +184,120 @@ final class TranscriptLine {
     }
 }
 
+/// Something to do from a conversation. New ones are suggestions (`inbox`) until accepted: the research
+/// found unconfirmed items in a real task list do more harm than a short inbox to check.
 @Model
 final class TodoItem {
     enum State: String {
-        case inbox, done, dismissed
+        /// A suggestion, waiting to be accepted or dismissed.
+        case inbox
+        /// Accepted: on the list (and in Reminders, if that's on).
+        case accepted
+        case done
+        case dismissed
+    }
+
+    /// Why a suggestion was dismissed: free labels for improving the extractor.
+    enum DismissReason: String, CaseIterable, Identifiable {
+        case notATask, notMine, alreadyDone, duplicate, fromMedia
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .notATask: "Not a task"
+            case .notMine: "Not mine"
+            case .alreadyDone: "Already done"
+            case .duplicate: "Duplicate"
+            case .fromMedia: "From TV or a video"
+            }
+        }
     }
 
     var conversation: Conversation?
     var task: String
     var ownerRaw: String
+    /// When, in the speaker's words.
     var due: String
     var quote: String
     /// Where the quote is, for jumping to the transcript and the audio.
     var quoteTime: Date?
     var created: Date
     var stateRaw: String
+    /// `Commitment.Kind`: myPromise, requestToMe, noteToSelf, theirPromise.
+    var kindRaw: String = "myPromise"
+    /// Who said the quote.
+    var speaker: String = ""
+    /// The words and the model agreed. Only firm items may notify.
+    var firm: Bool = true
+    /// `due` as a date, worked out from when the conversation happened.
+    var dueDate: Date?
+    var dueHasTime: Bool = false
+    /// Times it came up, across conversations.
+    var mentions: Int = 1
+    var lastMentioned: Date?
+    var dismissReasonRaw: String?
+    var completed: Date?
+    /// The reminder in Apple Reminders, when synced.
+    var reminderID: String?
+    /// A later conversation sounded like this got done: the words, and when. Never closes it by itself.
+    var looksDoneQuote: String?
+    var looksDoneTime: Date?
 
-    init(_ note: ActionItemNote, quoteTime: Date?, created: Date) {
-        task = note.task
-        ownerRaw = note.owner.rawValue
-        due = note.due
-        quote = note.quote
+    init(_ item: Commitment, quoteTime: Date?, created: Date) {
+        task = item.task
+        ownerRaw = item.owner.rawValue
+        due = item.timePhrase
+        quote = item.quote
         self.quoteTime = quoteTime
         self.created = created
         stateRaw = State.inbox.rawValue
+        kindRaw = item.kind.rawValue
+        speaker = item.speaker
+        firm = item.firm
+        dueDate = item.due
+        dueHasTime = item.dueHasTime
     }
 
     var state: State {
         get { State(rawValue: stateRaw) ?? .inbox }
-        set { stateRaw = newValue.rawValue }
+        set {
+            stateRaw = newValue.rawValue
+            completed = newValue == .done ? (completed ?? .now) : nil
+        }
     }
 
     var owner: TaskOwner { TaskOwner(rawValue: ownerRaw) ?? .unclear }
+    var kind: Commitment.Kind { Commitment.Kind(rawValue: kindRaw) ?? .myPromise }
+    var isWaitingOn: Bool { owner == .someoneElse }
+
+    var dismissReason: DismissReason? {
+        get { dismissReasonRaw.flatMap(DismissReason.init) }
+        set { dismissReasonRaw = newValue?.rawValue }
+    }
+
+    /// "You promised", "Priya asked you", "Note to self", "Arjun promised".
+    var origin: String {
+        switch kind {
+        case .myPromise: "You promised"
+        case .requestToMe: speaker.isEmpty || speaker == "Me" ? "You agreed" : "\(speaker) asked you"
+        case .noteToSelf: conversation == nil && quote.isEmpty ? "Added by you" : "Note to self"
+        case .theirPromise: speaker.isEmpty || speaker == "Me" ? "They promised" : "\(speaker) promised"
+        }
+    }
+
+    /// "Today", "Tomorrow 5:00 PM", "Fri 26 Dec", or the words if they didn't resolve.
+    var dueText: String? {
+        guard let dueDate else { return due.isEmpty ? nil : due }
+        let calendar = Calendar.current
+        let time = dueHasTime ? " " + dueDate.formatted(date: .omitted, time: .shortened) : ""
+        if calendar.isDateInToday(dueDate) { return "Today" + time }
+        if calendar.isDateInTomorrow(dueDate) { return "Tomorrow" + time }
+        return dueDate.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)) + time
+    }
+
+    var isOverdue: Bool {
+        guard let dueDate, state == .accepted else { return false }
+        return dueHasTime ? dueDate < .now : Calendar.current.startOfDay(for: .now) > dueDate
+    }
 }
 
 /// A voice the app knows: the wearer, or someone they named.

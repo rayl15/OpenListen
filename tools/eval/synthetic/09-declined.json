@@ -1,0 +1,36 @@
+{
+  "id": "09-declined",
+  "source": "synthetic",
+  "note": "A request Me turns down",
+  "utterances": [
+    {
+      "speaker": "Anita",
+      "start": 0.0,
+      "end": 3.1,
+      "text": "Can you pick up the kids from school today?"
+    },
+    {
+      "speaker": "Me",
+      "start": 3.5,
+      "end": 8.4,
+      "text": "Sorry, I can't today, I have the dentist at four. Can you ask Raj?"
+    },
+    {
+      "speaker": "Anita",
+      "start": 8.8,
+      "end": 10.3,
+      "text": "Okay, I'll ask him."
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Anita asks Raj to pick up the kids",
+        "owner": "other",
+        "quote": "Okay, I'll ask him.",
+        "due": "today"
+      }
+    ]
+  }
+}

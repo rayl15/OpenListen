@@ -1,0 +1,41 @@
+{
+  "id": "h15-youtube-tutorial",
+  "source": "synthetic",
+  "note": "YouTube repair tutorial playing, zero items",
+  "utterances": [
+    {
+      "speaker": "Speaker 2",
+      "start": 0.0,
+      "end": 7.9,
+      "text": "Hey guys, welcome back to the channel. In this video I'll show you how to replace the battery on an iPhone twelve."
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 8.5,
+      "end": 14.0,
+      "text": "Before you start, make sure you back up your phone and turn it off completely."
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 14.8,
+      "end": 21.0,
+      "text": "you'll need a pentalobe screwdriver, a suction cup and some isopropyl alcohol, links are in the description"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 21.4,
+      "end": 26.0,
+      "text": "Now heat the edges for about a minute, this softens the adhesive."
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 26.6,
+      "end": 33.1,
+      "text": "If this helped you, hit that like button and subscribe, and I'll see you in the next one."
+    }
+  ],
+  "labels": {
+    "media": true,
+    "items": []
+  }
+}

@@ -121,6 +121,8 @@ final class Processor {
     @ObservationIgnored var onLog: ((String) -> Void)?
     /// A day's digest was written (or rewritten).
     @ObservationIgnored var onDigest: ((DayNote) -> Void)?
+    /// New to-do suggestions were saved.
+    @ObservationIgnored var onTodos: (([TodoItem]) -> Void)?
     /// A run finished: the conversations it transcribed (for the assistant's "OK Vision" commands and memory).
     @ObservationIgnored var onReady: (([Conversation]) -> Void)?
     @ObservationIgnored private var readyIDs: [UUID] = []
@@ -564,7 +566,7 @@ final class Processor {
         }
         do {
             let notes = try await NoteTaker().notes(for: utterances, names: conversation.speakerNames)
-            apply(notes, to: conversation, lines: lines)
+            apply(notes, to: conversation)
         } catch let error as PipelineError {
             switch error {
             case .rateLimited, .cancelled: throw error
@@ -575,24 +577,75 @@ final class Processor {
         } catch {
             conversation.notesError = error.localizedDescription
         }
+        // To-dos even when the notes failed: a language the notes model refuses can still hold promises.
+        if !conversation.soundsLikeMedia {
+            let names = conversation.speakerNames
+            let spoken = lines.map { CommitmentExtractor.Line(speaker: names[$0.speaker] ?? $0.speaker, text: $0.text) }
+            do {
+                let found = try await CommitmentExtractor().commitments(in: spoken, start: conversation.start)
+                apply(found, to: conversation, lines: lines)
+                try await checkDone(by: conversation, spoken: spoken, lines: lines)
+            } catch let error as PipelineError {
+                switch error {
+                case .rateLimited, .cancelled: throw error
+                default: onLog?("To-dos skipped for a conversation: \(error.localizedDescription)")
+                }
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                onLog?("To-dos skipped for a conversation: \(error.localizedDescription)")
+            }
+        }
         conversation.stage = .summarized
         try context.save()
     }
 
-    private func apply(_ notes: ConversationNotes, to conversation: Conversation, lines: [TranscriptLine]) {
+    private func apply(_ notes: ConversationNotes, to conversation: Conversation) {
         conversation.title = notes.title
         conversation.summary = notes.summary
         conversation.topics = notes.topics
         conversation.soundsLikeMedia = notes.soundsLikeMedia
         conversation.notesError = nil
-        for todo in conversation.todos { context.delete(todo) }
-        // Nothing from the TV goes in the inbox.
-        guard !notes.soundsLikeMedia else { return }
-        for item in notes.actionItems where !item.task.isEmpty {
-            let todo = TodoItem(item, quoteTime: Self.locate(item.quote, in: lines), created: conversation.end)
+        // Nothing from the TV stays in the inbox.
+        if notes.soundsLikeMedia {
+            for todo in conversation.todos where todo.state == .inbox { context.delete(todo) }
+        }
+    }
+
+    /// New suggestions from a conversation. Ones you already accepted, finished or dismissed stay as they
+    /// are (a re-summary doesn't bring back what you dismissed), and one that matches an open to-do from
+    /// another conversation counts as a mention of it instead of a copy.
+    private func apply(_ found: [Commitment], to conversation: Conversation, lines: [TranscriptLine]) {
+        for todo in conversation.todos where todo.state == .inbox { context.delete(todo) }
+        let kept = conversation.todos.filter { $0.state != .inbox }
+        let since = conversation.start.addingTimeInterval(-30 * 86_400)
+        let inbox = TodoItem.State.inbox.rawValue, accepted = TodoItem.State.accepted.rawValue
+        let open = ((try? context.fetch(FetchDescriptor<TodoItem>(predicate: #Predicate {
+            ($0.stateRaw == inbox || $0.stateRaw == accepted) && $0.created >= since
+        }))) ?? []).filter { $0.conversation?.id != conversation.id }
+        var added: [TodoItem] = []
+        for item in found {
+            func same(_ todo: TodoItem) -> Bool {
+                todo.owner == item.owner && CommitmentExtractor.similar(todo.task, item.task) >= 0.6
+            }
+            if kept.contains(where: same) { continue }
+            if let earlier = open.first(where: same) {
+                earlier.mentions += 1
+                earlier.lastMentioned = conversation.end
+                if earlier.dueDate == nil, let due = item.due {
+                    earlier.dueDate = due
+                    earlier.dueHasTime = item.dueHasTime
+                    earlier.due = item.timePhrase
+                }
+                continue
+            }
+            let at = lines.indices.contains(item.line) ? lines[item.line].start : Self.locate(item.quote, in: lines)
+            let todo = TodoItem(item, quoteTime: at, created: conversation.end)
             context.insert(todo)
             todo.conversation = conversation
+            added.append(todo)
         }
+        if !added.isEmpty { onTodos?(added) }
     }
 
     /// Double presses on the Bee during a conversation: "remember this".
@@ -628,11 +681,12 @@ final class Processor {
             try Task.checkCancellation()
             let entries = conversations.compactMap { c -> (start: Date, notes: ConversationNotes)? in
                 guard let title = c.title, let summary = c.summary else { return nil }
-                let items = c.todos.map { ActionItemNote(task: $0.task, owner: $0.owner, due: $0.due, quote: $0.quote) }
-                return (c.start, ConversationNotes(title: title, summary: summary, actionItems: items, topics: c.topics, soundsLikeMedia: false))
+                return (c.start, ConversationNotes(title: title, summary: summary, actionItems: [], topics: c.topics, soundsLikeMedia: false))
             }
             do {
-                let digest = try await NoteTaker().digest(entries)
+                var digest = try await NoteTaker().digest(entries)
+                // Commitments first, from the to-dos themselves rather than the model's retelling.
+                digest.commitments = Self.commitments(in: conversations)
                 let note: DayNote
                 if let existing = existing[day] {
                     existing.update(digest, conversationCount: conversations.count)
@@ -646,6 +700,35 @@ final class Processor {
             } catch PipelineError.declined {
                 continue
             }
+        }
+    }
+
+    /// Open to-dos from earlier conversations that this one says are done ("I sent Sam the deck"). They
+    /// get a "Looks done?" with the words; you confirm.
+    private func checkDone(by conversation: Conversation, spoken: [CommitmentExtractor.Line], lines: [TranscriptLine]) async throws {
+        let accepted = TodoItem.State.accepted.rawValue
+        let start = conversation.start
+        var open = (try? context.fetch(FetchDescriptor<TodoItem>(predicate: #Predicate { $0.stateRaw == accepted && $0.created <= start },
+                                                                  sortBy: [SortDescriptor(\.created, order: .reverse)]))) ?? []
+        open = Array(open.filter { $0.looksDoneQuote == nil && $0.conversation?.id != conversation.id }.prefix(30))
+        guard !open.isEmpty else { return }
+        let tasks = open.map { CompletionChecker.OpenTask(id: $0.persistentModelID.hashValue.description, task: $0.task) }
+        let byID = Dictionary(zip(tasks.map(\.id), open), uniquingKeysWith: { a, _ in a })
+        for evidence in try await CompletionChecker().check(tasks, in: spoken) {
+            guard let todo = byID[evidence.taskID] else { continue }
+            todo.looksDoneQuote = evidence.quote
+            todo.looksDoneTime = lines.indices.contains(evidence.line) ? lines[evidence.line].start : conversation.start
+        }
+    }
+
+    /// The day's to-dos for the digest: yours first, then what you're waiting on.
+    static func commitments(in conversations: [Conversation]) -> [String] {
+        let todos = conversations.flatMap(\.todos)
+            .filter { $0.state != .dismissed && ($0.firm || $0.state != .inbox) }
+            .sorted { ($0.isWaitingOn ? 1 : 0, $0.created) < ($1.isWaitingOn ? 1 : 0, $1.created) }
+        return todos.prefix(7).map { todo in
+            let when = todo.dueText.map { " (\($0))" } ?? ""
+            return todo.isWaitingOn ? "Waiting on \(todo.speaker): \(todo.task)\(when)" : "\(todo.task)\(when)"
         }
     }
 
@@ -741,7 +824,7 @@ final class Processor {
         }
     }
 
-    private func cutAudio(from start: Date, to end: Date) {
+    func cutAudio(from start: Date, to end: Date) {
         let segments = (try? context.fetch(FetchDescriptor<AudioSegment>(predicate: #Predicate { $0.start < end && !$0.audioDeleted && !$0.isOpen }))) ?? []
         for segment in segments where segment.end > start {
             do {

@@ -1,0 +1,71 @@
+{
+  "id": "b23-parent-teacher",
+  "source": "synthetic",
+  "note": "Parent-teacher meeting: 'I'll make sure', teacher emails worksheets, a maybe-next-term idea",
+  "utterances": [
+    {
+      "speaker": "Ms. Thomas",
+      "start": 0.0,
+      "end": 4.3,
+      "text": "zara's doing really well in reading, a bit behind on maths homework"
+    },
+    {
+      "speaker": "Me",
+      "start": 4.8,
+      "end": 7.0,
+      "text": "yeah we've had a busy month"
+    },
+    {
+      "speaker": "Ms. Thomas",
+      "start": 7.5,
+      "end": 12.5,
+      "text": "the field trip consent form was due last friday, we still don't have hers"
+    },
+    {
+      "speaker": "Me",
+      "start": 13.0,
+      "end": 17.3,
+      "text": "oh no, i'll make sure she brings the signed form on monday"
+    },
+    {
+      "speaker": "Ms. Thomas",
+      "start": 17.8,
+      "end": 22.5,
+      "text": "thank you. i'll also email you the list of maths worksheets she's missed"
+    },
+    {
+      "speaker": "Me",
+      "start": 23.0,
+      "end": 24.2,
+      "text": "that'd be great"
+    },
+    {
+      "speaker": "Ms. Thomas",
+      "start": 24.7,
+      "end": 29.0,
+      "text": "she mentioned she wants to join the chess club, maybe next term"
+    },
+    {
+      "speaker": "Me",
+      "start": 29.5,
+      "end": 30.7,
+      "text": "she'd love that"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Send Zara's signed field trip consent form",
+        "owner": "me",
+        "quote": "i'll make sure she brings the signed form on monday",
+        "due": "monday"
+      },
+      {
+        "task": "Ms. Thomas emails the missed maths worksheets",
+        "owner": "other",
+        "quote": "i'll also email you the list of maths worksheets she's missed"
+      }
+    ]
+  }
+}

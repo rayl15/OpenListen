@@ -1,0 +1,29 @@
+{
+  "id": "05-tv-news",
+  "source": "synthetic",
+  "note": "TV news in the background, nobody talking to Me",
+  "utterances": [
+    {
+      "speaker": "Speaker 2",
+      "start": 0.0,
+      "end": 6.6,
+      "text": "Good evening and welcome to the nine o'clock bulletin. Our top story tonight: heavy rain continues across the coast."
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 7.0,
+      "end": 12.6,
+      "text": "Residents are advised to stock up on essentials and stay indoors until the warning is lifted."
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 13.1,
+      "end": 19.7,
+      "text": "Back to you in the studio. Coming up after the break, how to protect your savings this festive season."
+    }
+  ],
+  "labels": {
+    "media": true,
+    "items": []
+  }
+}

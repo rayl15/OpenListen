@@ -1,0 +1,78 @@
+{
+  "id": "b13-hinglish-weekly-report",
+  "source": "synthetic",
+  "note": "Hinglish office chat: 'bhej deta hoon', colleague says 'ho jayega', second-hand promise about an absent colleague",
+  "utterances": [
+    {
+      "speaker": "Ankit",
+      "start": 0.0,
+      "end": 3.2,
+      "text": "bhai client ne phir se weekly report maanga hai"
+    },
+    {
+      "speaker": "Me",
+      "start": 3.7,
+      "end": 6.2,
+      "text": "abhi? yaar main toh nikal raha tha"
+    },
+    {
+      "speaker": "Ankit",
+      "start": 6.7,
+      "end": 9.6,
+      "text": "shaam tak chahiye, sirf numbers update karne hain"
+    },
+    {
+      "speaker": "Me",
+      "start": 10.1,
+      "end": 13.3,
+      "text": "achha theek hai, saat baje tak bhej deta hoon"
+    },
+    {
+      "speaker": "Ankit",
+      "start": 13.8,
+      "end": 17.4,
+      "text": "aur dashboard wala data? woh raj ke paas hai na"
+    },
+    {
+      "speaker": "Me",
+      "start": 17.9,
+      "end": 20.4,
+      "text": "raj bol raha tha woh kal karega"
+    },
+    {
+      "speaker": "Ankit",
+      "start": 20.9,
+      "end": 25.6,
+      "text": "chhod, main khud nikaal leta hoon sql se, chaar baje tak ho jayega"
+    },
+    {
+      "speaker": "Me",
+      "start": 26.1,
+      "end": 27.9,
+      "text": "perfect, mujhe forward kar dena"
+    },
+    {
+      "speaker": "Ankit",
+      "start": 28.4,
+      "end": 29.6,
+      "text": "haan haan"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Send the weekly report to the client",
+        "owner": "me",
+        "quote": "saat baje tak bhej deta hoon",
+        "due": "saat baje"
+      },
+      {
+        "task": "Ankit pulls the dashboard data and forwards it",
+        "owner": "other",
+        "quote": "main khud nikaal leta hoon sql se, chaar baje tak ho jayega",
+        "due": "chaar baje"
+      }
+    ]
+  }
+}

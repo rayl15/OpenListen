@@ -1,0 +1,78 @@
+{
+  "id": "b03-hr-forms-got-it",
+  "source": "synthetic",
+  "note": "Request phrased as a statement ('yours too') accepted with 'got it'; manager forwards a link",
+  "utterances": [
+    {
+      "speaker": "Neha",
+      "start": 0.0,
+      "end": 6.1,
+      "text": "quick one before standup, the benefits enrolment forms need to be with hr by monday, yours too"
+    },
+    {
+      "speaker": "Me",
+      "start": 6.6,
+      "end": 7.8,
+      "text": "got it"
+    },
+    {
+      "speaker": "Neha",
+      "start": 8.3,
+      "end": 13.0,
+      "text": "they're being strict this year, anything late rolls over to the next cycle"
+    },
+    {
+      "speaker": "Me",
+      "start": 13.5,
+      "end": 17.8,
+      "text": "is it the same form as last year or a new one"
+    },
+    {
+      "speaker": "Neha",
+      "start": 18.3,
+      "end": 23.3,
+      "text": "new one, it's on the intranet somewhere, honestly i can never find anything there"
+    },
+    {
+      "speaker": "Neha",
+      "start": 23.8,
+      "end": 26.3,
+      "text": "i'll forward you the link after standup"
+    },
+    {
+      "speaker": "Me",
+      "start": 26.8,
+      "end": 28.0,
+      "text": "cheers"
+    },
+    {
+      "speaker": "Neha",
+      "start": 28.5,
+      "end": 31.4,
+      "text": "oh and the offsite moved to the fourteenth"
+    },
+    {
+      "speaker": "Me",
+      "start": 31.9,
+      "end": 33.1,
+      "text": "noted"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Submit benefits enrolment form to HR",
+        "owner": "me",
+        "quote": "the benefits enrolment forms need to be with hr by monday, yours too",
+        "due": "monday"
+      },
+      {
+        "task": "Neha forwards the link to the new form",
+        "owner": "other",
+        "quote": "i'll forward you the link after standup",
+        "due": "after standup"
+      }
+    ]
+  }
+}

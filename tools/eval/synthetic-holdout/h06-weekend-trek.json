@@ -1,0 +1,192 @@
+{
+  "id": "h06-weekend-trek",
+  "source": "synthetic",
+  "note": "Friends planning a weekend trek, long and chatty; Me promises the cab, Kabir agrees to check the trail; hypotheticals and vague plans are not items",
+  "utterances": [
+    {
+      "speaker": "Aditi",
+      "start": 0.0,
+      "end": 4.6,
+      "text": "Okay so are we actually doing Nandi Hills this Saturday or not"
+    },
+    {
+      "speaker": "Kabir",
+      "start": 5.2,
+      "end": 6.5,
+      "text": "I'm in"
+    },
+    {
+      "speaker": "Me",
+      "start": 7.3,
+      "end": 11.9,
+      "text": "I'm in too, but we have to leave early, like four thirty"
+    },
+    {
+      "speaker": "Aditi",
+      "start": 12.3,
+      "end": 15.5,
+      "text": "Four thirty? Who wakes up at four thirty"
+    },
+    {
+      "speaker": "Kabir",
+      "start": 16.1,
+      "end": 18.7,
+      "text": "That's the whole point, the sunrise"
+    },
+    {
+      "speaker": "Aditi",
+      "start": 19.5,
+      "end": 21.7,
+      "text": "Fine fine. How many people"
+    },
+    {
+      "speaker": "Me",
+      "start": 22.1,
+      "end": 24.7,
+      "text": "Us three, and Sana said maybe"
+    },
+    {
+      "speaker": "Kabir",
+      "start": 25.3,
+      "end": 27.2,
+      "text": "Sana always says maybe"
+    },
+    {
+      "speaker": "Aditi",
+      "start": 28.0,
+      "end": 28.9,
+      "text": "True"
+    },
+    {
+      "speaker": "Me",
+      "start": 29.3,
+      "end": 32.2,
+      "text": "Should we drive or take a cab"
+    },
+    {
+      "speaker": "Kabir",
+      "start": 32.8,
+      "end": 35.7,
+      "text": "Cab, nobody wants to drive back sleepy"
+    },
+    {
+      "speaker": "Me",
+      "start": 36.5,
+      "end": 41.7,
+      "text": "Okay I'll book the cab for Saturday morning, a seven seater just in case"
+    },
+    {
+      "speaker": "Aditi",
+      "start": 42.1,
+      "end": 44.0,
+      "text": "Nice. What about food"
+    },
+    {
+      "speaker": "Kabir",
+      "start": 44.6,
+      "end": 48.2,
+      "text": "There are stalls at the top, the maggi place"
+    },
+    {
+      "speaker": "Aditi",
+      "start": 49.0,
+      "end": 52.6,
+      "text": "I'm not eating maggi at five in the morning"
+    },
+    {
+      "speaker": "Me",
+      "start": 53.0,
+      "end": 56.6,
+      "text": "You'll eat it, you said the same last time"
+    },
+    {
+      "speaker": "Aditi",
+      "start": 57.2,
+      "end": 59.8,
+      "text": "That was different, it was cold"
+    },
+    {
+      "speaker": "Kabir",
+      "start": 60.6,
+      "end": 63.2,
+      "text": "It'll be cold this time also"
+    },
+    {
+      "speaker": "Me",
+      "start": 63.6,
+      "end": 69.1,
+      "text": "Kabir, can you check if the trail is open? It rained a lot this week"
+    },
+    {
+      "speaker": "Kabir",
+      "start": 69.7,
+      "end": 72.9,
+      "text": "yeah I'll check and message the group tonight"
+    },
+    {
+      "speaker": "Aditi",
+      "start": 73.7,
+      "end": 78.6,
+      "text": "If it's closed we could just go to that cafe on the highway"
+    },
+    {
+      "speaker": "Me",
+      "start": 79.0,
+      "end": 80.9,
+      "text": "Or sleep in, honestly"
+    },
+    {
+      "speaker": "Kabir",
+      "start": 81.5,
+      "end": 84.4,
+      "text": "No sleeping in, we've cancelled three times"
+    },
+    {
+      "speaker": "Aditi",
+      "start": 85.2,
+      "end": 89.8,
+      "text": "We should do one of these every month, like a proper thing"
+    },
+    {
+      "speaker": "Kabir",
+      "start": 90.2,
+      "end": 92.4,
+      "text": "We say that every time"
+    },
+    {
+      "speaker": "Me",
+      "start": 93.0,
+      "end": 94.3,
+      "text": "Haha yes"
+    },
+    {
+      "speaker": "Aditi",
+      "start": 95.1,
+      "end": 98.7,
+      "text": "Okay I have to go, my mom is calling"
+    },
+    {
+      "speaker": "Kabir",
+      "start": 99.1,
+      "end": 101.0,
+      "text": "Bye, see you Saturday"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Book a seven seater cab for the trek",
+        "owner": "me",
+        "quote": "I'll book the cab for Saturday morning",
+        "due": "Saturday morning"
+      },
+      {
+        "task": "Kabir checks if the trail is open and messages the group",
+        "owner": "other",
+        "quote": "I'll check and message the group tonight",
+        "due": "tonight"
+      }
+    ]
+  }
+}

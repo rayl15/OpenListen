@@ -1,5 +1,6 @@
 import BeePipeline
 import BeeProtocol
+import SwiftData
 import SwiftUI
 
 struct SettingsView: View {
@@ -8,7 +9,16 @@ struct SettingsView: View {
     @AppStorage(Alerts.thresholdKey) private var threshold = Alerts.defaultThreshold
     @AppStorage(Alerts.disconnectKey) private var disconnect = false
     @AppStorage(Alerts.digestKey) private var digest = false
+    @AppStorage(Alerts.digestHourKey) private var digestHour = 21
+    @AppStorage(Alerts.morningKey) private var morning = false
+    @AppStorage(Alerts.morningHourKey) private var morningHour = 8
+    @AppStorage(BeeStore.autoAcceptKey) private var autoAccept = false
+    @AppStorage(Alerts.weeklyKey) private var weekly = false
     @State private var confirmForget = false
+    @State private var forgetMinutes: Int?
+    @State private var vault: URL?
+    @State private var exporting = false
+    @State private var exportError: String?
     @State private var notificationsDenied = false
 
     var body: some View {
@@ -49,12 +59,80 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Toggle("Add to Apple Reminders", isOn: Binding(
+                        get: { store.reminders.enabled },
+                        set: { on in
+                            if on { Task { await store.reminders.enable() } } else { store.reminders.disable() }
+                        }
+                    ))
+                    Toggle("Add clear promises without asking", isOn: $autoAccept)
+                    Toggle("Evening digest", isOn: $digest)
+                    if digest {
+                        Picker("At", selection: $digestHour) {
+                            ForEach(17..<24, id: \.self) { Text(hourText($0)).tag($0) }
+                        }
+                    }
+                    Toggle("Morning brief", isOn: $morning)
+                    if morning {
+                        Picker("At", selection: $morningHour) {
+                            ForEach(5..<12, id: \.self) { Text(hourText($0)).tag($0) }
+                        }
+                    }
+                    Toggle("Weekly review, Sundays", isOn: $weekly)
+                } header: {
+                    Text("To-dos and Reviews")
+                } footer: {
+                    if let problem = store.reminders.problem {
+                        Text(problem)
+                    } else {
+                        Text("Accepted to-dos go to a list called OpenListen in Reminders; tick them off there or here. The digest comes once in the evening and the brief once in the morning, never after every conversation.")
+                    }
+                }
+                .onChange(of: digest) { if $1 { requestNotifications() } }
+                .onChange(of: morning) { if $1 { requestNotifications() }; store.refreshBrief() }
+                .onChange(of: morningHour) { store.refreshBrief() }
+                .onChange(of: weekly) { if $1 { requestNotifications() }; store.refreshBrief() }
+
+                Section {
+                    Menu("Forget the Last…") {
+                        ForEach([5, 15, 60], id: \.self) { minutes in
+                            Button("\(minutes) Minutes", role: .destructive) { forgetMinutes = minutes }
+                        }
+                    }
+                    if let vault {
+                        ShareLink(item: vault) { Label("Share Markdown Vault", systemImage: "square.and.arrow.up") }
+                    } else {
+                        Button {
+                            exporting = true
+                            do { vault = try VaultExport.make(from: store.container.mainContext) } catch { exportError = error.localizedDescription }
+                            exporting = false
+                        } label: {
+                            HStack {
+                                Text("Export as Markdown")
+                                if exporting { Spacer(); ProgressView() }
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Your Data")
+                } footer: {
+                    Text(exportError ?? "Forgetting deletes the audio, any conversation in that time with its notes and to-dos, and voice commands. The export is a folder of linked notes, one per conversation, person and day, that opens as an Obsidian vault.")
+                }
+                .confirmationDialog("Forget the last \(forgetMinutes ?? 0) minutes?", isPresented: Binding(get: { forgetMinutes != nil }, set: { if !$0 { forgetMinutes = nil } }), titleVisibility: .visible) {
+                    Button("Forget", role: .destructive) {
+                        if let minutes = forgetMinutes { store.forgetRecent(minutes: minutes) }
+                        forgetMinutes = nil
+                    }
+                } message: {
+                    Text("The audio, conversations and voice commands from that time are deleted from this iPhone. This can't be undone.")
+                }
+
+                Section {
                     Toggle("Low battery", isOn: $lowBattery)
                     if lowBattery {
                         Stepper("Alert at \(threshold)%", value: $threshold, in: 5...50, step: 5)
                     }
                     Toggle("Bee disconnected", isOn: $disconnect)
-                    Toggle("Day's digest", isOn: $digest)
                 } header: {
                     Text("Alerts")
                 } footer: {
@@ -66,7 +144,6 @@ struct SettingsView: View {
                 }
                 .onChange(of: lowBattery) { if $1 { requestNotifications() } }
                 .onChange(of: disconnect) { if $1 { requestNotifications() } }
-                .onChange(of: digest) { if $1 { requestNotifications() } }
 
                 Section {
                     NavigationLink("Event Log") { EventLogView() }
@@ -83,6 +160,7 @@ struct SettingsView: View {
                     Text("OpenListen talks only to your Bee. There's no account or server: audio, transcripts, notes, the event log and the key stay on this iPhone. The one download is the Parakeet speech model.")
                 }
             }
+            .warmBackground()
             .navigationTitle("Settings")
             .confirmationDialog(
                 store.isDemo ? "Leave the demo?" : "Forget this Bee?",
@@ -96,6 +174,10 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+
+    private func hourText(_ hour: Int) -> String {
+        Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: .now)!.formatted(date: .omitted, time: .shortened)
     }
 
     private func requestNotifications() {

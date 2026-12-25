@@ -1,0 +1,53 @@
+{
+  "id": "h18-already-sent",
+  "source": "synthetic",
+  "note": "Boss checks on tasks; all already done; zero items",
+  "utterances": [
+    {
+      "speaker": "Meera",
+      "start": 0.0,
+      "end": 3.6,
+      "text": "Did you send the invoice to Mehra and Sons?"
+    },
+    {
+      "speaker": "Me",
+      "start": 4.2,
+      "end": 8.4,
+      "text": "I already sent it this morning, copied you on the mail"
+    },
+    {
+      "speaker": "Meera",
+      "start": 9.2,
+      "end": 13.1,
+      "text": "Oh I missed it. And the GST filing for October?"
+    },
+    {
+      "speaker": "Me",
+      "start": 13.5,
+      "end": 16.7,
+      "text": "Done last week, the CA confirmed on Friday"
+    },
+    {
+      "speaker": "Meera",
+      "start": 17.3,
+      "end": 19.2,
+      "text": "And the vendor contract?"
+    },
+    {
+      "speaker": "Me",
+      "start": 20.0,
+      "end": 22.9,
+      "text": "Signed and uploaded to the drive yesterday"
+    },
+    {
+      "speaker": "Meera",
+      "start": 23.3,
+      "end": 26.5,
+      "text": "Great, thanks for staying on top of it"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": []
+  }
+}

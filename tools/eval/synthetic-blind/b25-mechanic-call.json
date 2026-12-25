@@ -1,0 +1,72 @@
+{
+  "id": "b25-mechanic-call",
+  "source": "synthetic",
+  "note": "Call from a mechanic in Australia: he'll ring when ready, Me will pick up; brake work already done",
+  "utterances": [
+    {
+      "speaker": "Speaker 2",
+      "start": 0.0,
+      "end": 3.2,
+      "text": "g'day it's dave from the garage, about your corolla"
+    },
+    {
+      "speaker": "Me",
+      "start": 3.7,
+      "end": 5.5,
+      "text": "oh hi, how's it looking"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 6.0,
+      "end": 12.1,
+      "text": "the brake pads were cooked, we've already swapped them, the part for the aircon's on back order"
+    },
+    {
+      "speaker": "Me",
+      "start": 12.6,
+      "end": 13.8,
+      "text": "right"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 14.3,
+      "end": 20.1,
+      "text": "should have it by friday arvo, i'll give you a ring as soon as she's ready"
+    },
+    {
+      "speaker": "Me",
+      "start": 20.6,
+      "end": 24.6,
+      "text": "for sure, i'll swing by saturday morning to pick her up"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 25.1,
+      "end": 27.6,
+      "text": "no dramas, we're open till twelve saturdays"
+    },
+    {
+      "speaker": "Me",
+      "start": 28.1,
+      "end": 29.3,
+      "text": "perfect"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Dave calls when the car is ready",
+        "owner": "other",
+        "quote": "i'll give you a ring as soon as she's ready",
+        "due": "friday"
+      },
+      {
+        "task": "Pick up the car from the garage",
+        "owner": "me",
+        "quote": "for sure, i'll swing by saturday morning to pick her up",
+        "due": "saturday morning"
+      }
+    ]
+  }
+}

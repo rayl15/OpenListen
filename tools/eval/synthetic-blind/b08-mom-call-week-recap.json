@@ -1,0 +1,71 @@
+{
+  "id": "b08-mom-call-week-recap",
+  "source": "synthetic",
+  "note": "Phone call with mother, both narrate what they did this week",
+  "utterances": [
+    {
+      "speaker": "Mom",
+      "start": 0.0,
+      "end": 2.2,
+      "text": "hello beta, how was the week"
+    },
+    {
+      "speaker": "Me",
+      "start": 2.7,
+      "end": 8.5,
+      "text": "hectic ma, monday i called the bank about the card and they finally sorted it out"
+    },
+    {
+      "speaker": "Mom",
+      "start": 9.0,
+      "end": 10.8,
+      "text": "good good. and the dentist"
+    },
+    {
+      "speaker": "Me",
+      "start": 11.3,
+      "end": 14.2,
+      "text": "went on wednesday, just a cleaning, nothing serious"
+    },
+    {
+      "speaker": "Mom",
+      "start": 14.7,
+      "end": 19.4,
+      "text": "your father finally paid the electricity bill, after i reminded him five times"
+    },
+    {
+      "speaker": "Me",
+      "start": 19.9,
+      "end": 21.1,
+      "text": "haha classic"
+    },
+    {
+      "speaker": "Mom",
+      "start": 21.6,
+      "end": 27.0,
+      "text": "and i got the ac serviced on thursday, the man came on time for once"
+    },
+    {
+      "speaker": "Me",
+      "start": 27.5,
+      "end": 30.7,
+      "text": "nice. i also renewed the car insurance last night"
+    },
+    {
+      "speaker": "Mom",
+      "start": 31.2,
+      "end": 33.0,
+      "text": "achha. and you're eating properly"
+    },
+    {
+      "speaker": "Me",
+      "start": 33.5,
+      "end": 35.7,
+      "text": "yes ma i cooked every day"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": []
+  }
+}

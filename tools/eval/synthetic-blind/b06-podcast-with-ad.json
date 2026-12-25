@@ -1,0 +1,65 @@
+{
+  "id": "b06-podcast-with-ad",
+  "source": "synthetic",
+  "note": "Productivity podcast with advice, an ad read and host promises",
+  "utterances": [
+    {
+      "speaker": "Speaker 1",
+      "start": 0.0,
+      "end": 4.3,
+      "text": "welcome back to deep work daily, i'm here with doctor lena ortiz"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 4.8,
+      "end": 6.2,
+      "text": "thanks for having me"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 6.7,
+      "end": 10.7,
+      "text": "so what's the one habit you'd tell everyone to start tomorrow"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 11.2,
+      "end": 15.9,
+      "text": "honestly, write down three priorities before you open your email, every single morning"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 16.4,
+      "end": 20.7,
+      "text": "i love that. and call your mom this weekend, that's my tip"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 21.2,
+      "end": 29.5,
+      "text": "this episode is brought to you by calmly, use code deep work for twenty percent off your first month, sign up before sunday"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 30.0,
+      "end": 33.2,
+      "text": "we'll put all the links in the show notes"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 33.7,
+      "end": 38.7,
+      "text": "and i'll be doing a live q and a on my instagram next thursday"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 39.2,
+      "end": 41.7,
+      "text": "don't miss it, see you next week"
+    }
+  ],
+  "labels": {
+    "media": true,
+    "items": []
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "03-their-promise",
+  "source": "synthetic",
+  "note": "Someone else commits: a waiting-on item",
+  "utterances": [
+    {
+      "speaker": "Me",
+      "start": 0.0,
+      "end": 3.1,
+      "text": "Has anyone replied to the client about the delay?"
+    },
+    {
+      "speaker": "Arjun",
+      "start": 3.5,
+      "end": 7.0,
+      "text": "Not yet. I'll email them tomorrow morning and copy you."
+    },
+    {
+      "speaker": "Me",
+      "start": 7.4,
+      "end": 8.9,
+      "text": "Thanks, that helps."
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Arjun emails the client about the delay",
+        "owner": "other",
+        "quote": "I'll email them tomorrow morning and copy you",
+        "due": "tomorrow morning"
+      }
+    ]
+  }
+}

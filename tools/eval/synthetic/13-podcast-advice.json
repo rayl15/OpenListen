@@ -1,0 +1,23 @@
+{
+  "id": "13-podcast-advice",
+  "source": "synthetic",
+  "note": "A podcast giving advice to listeners",
+  "utterances": [
+    {
+      "speaker": "Speaker 2",
+      "start": 0.0,
+      "end": 5.9,
+      "text": "Welcome back to the show. Today's tip: you should start journaling every morning, even just five minutes."
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 6.3,
+      "end": 11.6,
+      "text": "And please, call your parents this week. You'll thank me later. Don't forget to subscribe."
+    }
+  ],
+  "labels": {
+    "media": true,
+    "items": []
+  }
+}

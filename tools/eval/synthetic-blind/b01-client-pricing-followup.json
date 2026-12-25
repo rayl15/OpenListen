@@ -1,0 +1,96 @@
+{
+  "id": "b01-client-pricing-followup",
+  "source": "synthetic",
+  "note": "Client call; commitment phrased as 'let me get back to you', client promises signed SOW, one thing already done",
+  "utterances": [
+    {
+      "speaker": "Daniel",
+      "start": 0.0,
+      "end": 6.8,
+      "text": "hey thanks for jumping on, so the main thing on our side is the pricing for the second phase"
+    },
+    {
+      "speaker": "Me",
+      "start": 7.3,
+      "end": 10.9,
+      "text": "right yeah we're still working through the numbers with finance"
+    },
+    {
+      "speaker": "Daniel",
+      "start": 11.4,
+      "end": 13.9,
+      "text": "sure, any idea when we'd see something"
+    },
+    {
+      "speaker": "Me",
+      "start": 14.4,
+      "end": 20.9,
+      "text": "let me get back to you on that by thursday, i want to check the hosting costs first"
+    },
+    {
+      "speaker": "Daniel",
+      "start": 21.4,
+      "end": 26.1,
+      "text": "thursday works. and the security questionnaire, did your team ever fill that in"
+    },
+    {
+      "speaker": "Me",
+      "start": 26.6,
+      "end": 30.6,
+      "text": "yeah that went over last week, priya sent it on monday"
+    },
+    {
+      "speaker": "Daniel",
+      "start": 31.1,
+      "end": 36.9,
+      "text": "oh perfect, must have missed it. on our end we still owe you the signed sow"
+    },
+    {
+      "speaker": "Me",
+      "start": 37.4,
+      "end": 39.6,
+      "text": "yeah legal was asking about that"
+    },
+    {
+      "speaker": "Daniel",
+      "start": 40.1,
+      "end": 46.9,
+      "text": "i'll chase our procurement folks and get it signed and back to you before the end of next week"
+    },
+    {
+      "speaker": "Me",
+      "start": 47.4,
+      "end": 48.8,
+      "text": "great that'd be ideal"
+    },
+    {
+      "speaker": "Daniel",
+      "start": 49.3,
+      "end": 50.5,
+      "text": "cool anything else"
+    },
+    {
+      "speaker": "Me",
+      "start": 51.0,
+      "end": 53.5,
+      "text": "nope i think that's it, talk thursday"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Get back to Daniel on second-phase pricing",
+        "owner": "me",
+        "quote": "let me get back to you on that by thursday",
+        "due": "thursday"
+      },
+      {
+        "task": "Daniel gets the SOW signed and sent back",
+        "owner": "other",
+        "quote": "i'll chase our procurement folks and get it signed and back to you before the end of next week",
+        "due": "end of next week"
+      }
+    ]
+  }
+}

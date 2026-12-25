@@ -1,0 +1,66 @@
+{
+  "id": "11-meeting",
+  "source": "synthetic",
+  "note": "A short meeting with several items",
+  "utterances": [
+    {
+      "speaker": "Lead",
+      "start": 0.0,
+      "end": 4.2,
+      "text": "Okay, quick recap before we go. Me, you're on the release notes."
+    },
+    {
+      "speaker": "Me",
+      "start": 4.6,
+      "end": 7.8,
+      "text": "Yes, I'll have the release notes ready by Wednesday."
+    },
+    {
+      "speaker": "Lead",
+      "start": 8.1,
+      "end": 10.6,
+      "text": "Deepa, can you check the crash reports?"
+    },
+    {
+      "speaker": "Deepa",
+      "start": 11.0,
+      "end": 12.7,
+      "text": "I'll go through them today."
+    },
+    {
+      "speaker": "Me",
+      "start": 13.1,
+      "end": 16.3,
+      "text": "I'll also set up the demo for Thursday's review."
+    },
+    {
+      "speaker": "Lead",
+      "start": 16.7,
+      "end": 18.2,
+      "text": "Great, that's it."
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Write the release notes",
+        "owner": "me",
+        "quote": "I'll have the release notes ready by Wednesday",
+        "due": "Wednesday"
+      },
+      {
+        "task": "Deepa checks the crash reports",
+        "owner": "other",
+        "quote": "I'll go through them today",
+        "due": "today"
+      },
+      {
+        "task": "Set up the demo for Thursday's review",
+        "owner": "me",
+        "quote": "I'll also set up the demo for Thursday's review",
+        "due": "Thursday"
+      }
+    ]
+  }
+}

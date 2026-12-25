@@ -1,0 +1,53 @@
+{
+  "id": "b28-goa-hypotheticals",
+  "source": "synthetic",
+  "note": "Friends daydreaming: only hypotheticals and vague intentions",
+  "utterances": [
+    {
+      "speaker": "Kabir",
+      "start": 0.0,
+      "end": 4.7,
+      "text": "if we ever do goa again we should rent a villa this time"
+    },
+    {
+      "speaker": "Tanvi",
+      "start": 5.2,
+      "end": 6.6,
+      "text": "with a pool, obviously"
+    },
+    {
+      "speaker": "Me",
+      "start": 7.1,
+      "end": 11.1,
+      "text": "if i get the bonus i might finally buy a bike"
+    },
+    {
+      "speaker": "Kabir",
+      "start": 11.6,
+      "end": 14.5,
+      "text": "we should totally catch up more often though"
+    },
+    {
+      "speaker": "Tanvi",
+      "start": 15.0,
+      "end": 17.5,
+      "text": "someday i want to learn surfing properly"
+    },
+    {
+      "speaker": "Me",
+      "start": 18.0,
+      "end": 21.2,
+      "text": "we should do a college reunion at some point"
+    },
+    {
+      "speaker": "Tanvi",
+      "start": 21.7,
+      "end": 23.5,
+      "text": "let's see, maybe next year"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": []
+  }
+}

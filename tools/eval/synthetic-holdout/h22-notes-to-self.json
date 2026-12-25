@@ -1,0 +1,53 @@
+{
+  "id": "h22-notes-to-self",
+  "source": "synthetic",
+  "note": "Me talking to themselves while walking; two notes-to-self and one vague wish; lowercase ASR with a misheard word",
+  "utterances": [
+    {
+      "speaker": "Me",
+      "start": 0.0,
+      "end": 2.6,
+      "text": "okay okay where did I park"
+    },
+    {
+      "speaker": "Me",
+      "start": 3.2,
+      "end": 7.8,
+      "text": "note to self call the insurance guy monday morning about the claim"
+    },
+    {
+      "speaker": "Me",
+      "start": 8.6,
+      "end": 13.8,
+      "text": "and remind me to buy battery's for the remote, the tv one is dead"
+    },
+    {
+      "speaker": "Me",
+      "start": 14.2,
+      "end": 16.8,
+      "text": "I should learn guitar someday honestly"
+    },
+    {
+      "speaker": "Me",
+      "start": 17.4,
+      "end": 19.0,
+      "text": "there it is"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Call the insurance agent about the claim",
+        "owner": "me",
+        "quote": "note to self call the insurance guy monday morning about the claim",
+        "due": "monday morning"
+      },
+      {
+        "task": "Buy batteries for the TV remote",
+        "owner": "me",
+        "quote": "remind me to buy battery's for the remote"
+      }
+    ]
+  }
+}

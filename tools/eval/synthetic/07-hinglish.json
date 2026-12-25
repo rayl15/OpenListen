@@ -1,0 +1,42 @@
+{
+  "id": "07-hinglish",
+  "source": "synthetic",
+  "note": "Code-mixed Hindi and English",
+  "utterances": [
+    {
+      "speaker": "Rohit",
+      "start": 0.0,
+      "end": 4.2,
+      "text": "Bhai, report ka kya scene hai? Client baar baar pooch raha hai."
+    },
+    {
+      "speaker": "Me",
+      "start": 4.6,
+      "end": 8.8,
+      "text": "Haan, main kal tak report bhej dunga, bas last section baaki hai."
+    },
+    {
+      "speaker": "Rohit",
+      "start": 9.2,
+      "end": 11.3,
+      "text": "Theek hai, kal shaam tak pakka?"
+    },
+    {
+      "speaker": "Me",
+      "start": 11.7,
+      "end": 13.2,
+      "text": "Pakka."
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Send Rohit the report",
+        "owner": "me",
+        "quote": "main kal tak report bhej dunga",
+        "due": "kal"
+      }
+    ]
+  }
+}

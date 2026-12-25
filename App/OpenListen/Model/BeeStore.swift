@@ -76,6 +76,8 @@ final class BeeStore {
     let processor: Processor
     /// "OK Vision": commands, connectors and the chat thread.
     let assistant: AssistantStore
+    let reminders: RemindersSync
+    let recall: RecallStore
 
     var isDemo: Bool { known?.isDemo == true }
     /// The pretend Bee in demo mode. It outlives its connections, so powering it off and on keeps its state.
@@ -130,8 +132,20 @@ final class BeeStore {
         log = EventLog(context: container.mainContext)
         processor = Processor(context: container.mainContext)
         assistant = AssistantStore(context: container.mainContext)
+        reminders = RemindersSync(context: container.mainContext)
+        recall = RecallStore(context: container.mainContext)
         audio = AudioCapture(recorder: recorder)
         setUpCapture()
+        #if DEBUG
+        DebugSamples.loadIfAsked(into: container.mainContext, processor: processor)
+        if ProcessInfo.processInfo.environment["OL_EXPORT"] != nil {
+            let context = container.mainContext
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(3))
+                do { print("OL_EXPORT \(try VaultExport.make(from: context).path)") } catch { print("OL_EXPORT failed: \(error)") }
+            }
+        }
+        #endif
         if preview || UserDefaults.standard.bool(forKey: BeeStore.demoKey) {
             startDemo()
         } else {
@@ -968,6 +982,8 @@ final class BeeStore {
 
     private func foregrounded() {
         processAutomatically()
+        reminders.pull()
+        refreshBrief()
         if assistant.answerWhenLocked && assistant.googleEmail != nil { Task { await alerts.requestAuthorizationIfNeeded() } }
         if link != .ready {
             // A reconnect that waited in the background (or gave up there) goes now.
@@ -1041,6 +1057,13 @@ final class BeeStore {
         processor.onDigest = { [weak self] note in
             guard Calendar.current.isDateInToday(note.day) else { return }
             self?.alerts.digest(day: note.day, headline: note.headline, commitments: note.commitments)
+        }
+        processor.onTodos = { [weak self] added in
+            guard let self else { return }
+            if UserDefaults.standard.bool(forKey: BeeStore.autoAcceptKey) {
+                for todo in added where todo.firm && !todo.isWaitingOn { self.accept(todo) }
+            }
+            self.refreshBrief()
         }
         audio.onStatus = { [weak self] status in
             guard let self else { return }

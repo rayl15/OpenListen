@@ -1,0 +1,228 @@
+{
+  "id": "b18-marketing-sync",
+  "source": "synthetic",
+  "note": "Long international marketing sync: four items among metrics, a hypothetical, done work, a vague plan and a second-hand promise",
+  "utterances": [
+    {
+      "speaker": "Claire",
+      "start": 0.0,
+      "end": 5.4,
+      "text": "morning everyone, or afternoon for those of us in london, let's do the round robin"
+    },
+    {
+      "speaker": "Marcus",
+      "start": 5.9,
+      "end": 9.5,
+      "text": "sure, so the spring campaign landing page went live yesterday"
+    },
+    {
+      "speaker": "Claire",
+      "start": 10.0,
+      "end": 11.2,
+      "text": "how's it tracking"
+    },
+    {
+      "speaker": "Marcus",
+      "start": 11.7,
+      "end": 15.7,
+      "text": "early days, about two thousand visits, bounce rate's a bit high"
+    },
+    {
+      "speaker": "Yuki",
+      "start": 16.2,
+      "end": 20.5,
+      "text": "the tokyo team saw the same thing, mobile load time is slow"
+    },
+    {
+      "speaker": "Claire",
+      "start": 21.0,
+      "end": 22.2,
+      "text": "ok noted"
+    },
+    {
+      "speaker": "Me",
+      "start": 22.7,
+      "end": 27.7,
+      "text": "the newsletter went out on monday, we hit a forty one percent open rate"
+    },
+    {
+      "speaker": "Claire",
+      "start": 28.2,
+      "end": 29.4,
+      "text": "that's brilliant actually"
+    },
+    {
+      "speaker": "Me",
+      "start": 29.9,
+      "end": 32.8,
+      "text": "click through was lower though, around three percent"
+    },
+    {
+      "speaker": "Claire",
+      "start": 33.3,
+      "end": 37.3,
+      "text": "fine for now. the april newsletter copy is still outstanding though"
+    },
+    {
+      "speaker": "Me",
+      "start": 37.8,
+      "end": 41.8,
+      "text": "on it, you'll have the copy by end of day tuesday"
+    },
+    {
+      "speaker": "Claire",
+      "start": 42.3,
+      "end": 43.5,
+      "text": "lovely"
+    },
+    {
+      "speaker": "Marcus",
+      "start": 44.0,
+      "end": 47.2,
+      "text": "budget wise the agency quote came in way over"
+    },
+    {
+      "speaker": "Claire",
+      "start": 47.7,
+      "end": 48.9,
+      "text": "how much over"
+    },
+    {
+      "speaker": "Marcus",
+      "start": 49.4,
+      "end": 50.6,
+      "text": "like thirty percent"
+    },
+    {
+      "speaker": "Claire",
+      "start": 51.1,
+      "end": 52.3,
+      "text": "that's not happening"
+    },
+    {
+      "speaker": "Marcus",
+      "start": 52.8,
+      "end": 56.8,
+      "text": "i'll loop in the agency and get revised quotes by friday"
+    },
+    {
+      "speaker": "Claire",
+      "start": 57.3,
+      "end": 58.5,
+      "text": "please"
+    },
+    {
+      "speaker": "Yuki",
+      "start": 59.0,
+      "end": 63.3,
+      "text": "if budget gets cut we'd probably have to drop the podcast ads"
+    },
+    {
+      "speaker": "Claire",
+      "start": 63.8,
+      "end": 65.6,
+      "text": "let's not go there yet"
+    },
+    {
+      "speaker": "Yuki",
+      "start": 66.1,
+      "end": 70.1,
+      "text": "on localisation, the german version is done, signed off last week"
+    },
+    {
+      "speaker": "Claire",
+      "start": 70.6,
+      "end": 71.8,
+      "text": "and japanese"
+    },
+    {
+      "speaker": "Yuki",
+      "start": 72.3,
+      "end": 77.3,
+      "text": "count on me for the japanese one, you'll have it back on the twelfth"
+    },
+    {
+      "speaker": "Claire",
+      "start": 77.8,
+      "end": 79.0,
+      "text": "perfect"
+    },
+    {
+      "speaker": "Me",
+      "start": 79.5,
+      "end": 85.3,
+      "text": "one issue, the utm links on the paid social ads are pointing to the old page"
+    },
+    {
+      "speaker": "Claire",
+      "start": 85.8,
+      "end": 87.6,
+      "text": "oh that's bad for attribution"
+    },
+    {
+      "speaker": "Me",
+      "start": 88.1,
+      "end": 93.1,
+      "text": "yeah i'll make sure they're fixed before the campaign goes live on the third"
+    },
+    {
+      "speaker": "Claire",
+      "start": 93.6,
+      "end": 95.4,
+      "text": "thank you. legal, any news"
+    },
+    {
+      "speaker": "Marcus",
+      "start": 95.9,
+      "end": 99.9,
+      "text": "legal said they'd review the new terms but no word yet"
+    },
+    {
+      "speaker": "Claire",
+      "start": 100.4,
+      "end": 106.2,
+      "text": "typical. ok we should do a team lunch at some point when i'm in new york"
+    },
+    {
+      "speaker": "Yuki",
+      "start": 106.7,
+      "end": 107.9,
+      "text": "yes please"
+    },
+    {
+      "speaker": "Claire",
+      "start": 108.4,
+      "end": 110.2,
+      "text": "ok that's time, thanks all"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Write the April newsletter copy",
+        "owner": "me",
+        "quote": "on it, you'll have the copy by end of day tuesday",
+        "due": "end of day tuesday"
+      },
+      {
+        "task": "Marcus gets revised quotes from the agency",
+        "owner": "other",
+        "quote": "i'll loop in the agency and get revised quotes by friday",
+        "due": "friday"
+      },
+      {
+        "task": "Yuki delivers the Japanese localisation",
+        "owner": "other",
+        "quote": "count on me for the japanese one, you'll have it back on the twelfth",
+        "due": "twelfth"
+      },
+      {
+        "task": "Fix the UTM links on paid social ads",
+        "owner": "me",
+        "quote": "i'll make sure they're fixed before the campaign goes live on the third",
+        "due": "the third"
+      }
+    ]
+  }
+}

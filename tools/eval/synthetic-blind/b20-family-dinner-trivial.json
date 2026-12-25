@@ -1,0 +1,65 @@
+{
+  "id": "b20-family-dinner-trivial",
+  "source": "synthetic",
+  "note": "Family dinner: only on-the-spot favours, a hypothetical and a vague plan",
+  "utterances": [
+    {
+      "speaker": "Mom",
+      "start": 0.0,
+      "end": 1.8,
+      "text": "can someone pass the salt"
+    },
+    {
+      "speaker": "Me",
+      "start": 2.3,
+      "end": 4.5,
+      "text": "i'll grab the salt, hang on"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 5.0,
+      "end": 6.8,
+      "text": "the dal is amazing today"
+    },
+    {
+      "speaker": "Mom",
+      "start": 7.3,
+      "end": 10.2,
+      "text": "anyone want more rotis, i'll make two more"
+    },
+    {
+      "speaker": "Me",
+      "start": 10.7,
+      "end": 12.9,
+      "text": "let me get you some water"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 13.4,
+      "end": 18.8,
+      "text": "if i ever get into that program in canada you all have to come visit"
+    },
+    {
+      "speaker": "Mom",
+      "start": 19.3,
+      "end": 20.5,
+      "text": "first get in"
+    },
+    {
+      "speaker": "Me",
+      "start": 21.0,
+      "end": 23.5,
+      "text": "we should all go to kerala sometime"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 24.0,
+      "end": 25.2,
+      "text": "yeah someday"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": []
+  }
+}

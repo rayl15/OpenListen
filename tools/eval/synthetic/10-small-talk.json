@@ -1,0 +1,29 @@
+{
+  "id": "10-small-talk",
+  "source": "synthetic",
+  "note": "Chit-chat with nothing to do",
+  "utterances": [
+    {
+      "speaker": "Kabir",
+      "start": 0.0,
+      "end": 1.5,
+      "text": "How was the weekend?"
+    },
+    {
+      "speaker": "Me",
+      "start": 1.9,
+      "end": 4.3,
+      "text": "Lazy. Watched the cricket, slept a lot."
+    },
+    {
+      "speaker": "Kabir",
+      "start": 4.8,
+      "end": 6.8,
+      "text": "Same. That last over was unbelievable."
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": []
+  }
+}

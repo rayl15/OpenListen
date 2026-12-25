@@ -1,0 +1,36 @@
+{
+  "id": "02-request-accepted",
+  "source": "synthetic",
+  "note": "Someone asks Me, Me agrees",
+  "utterances": [
+    {
+      "speaker": "Priya",
+      "start": 0.0,
+      "end": 5.2,
+      "text": "Can you book the big meeting room for Tuesday afternoon? The client is coming in."
+    },
+    {
+      "speaker": "Me",
+      "start": 5.7,
+      "end": 7.8,
+      "text": "Sure, I'll do it after lunch."
+    },
+    {
+      "speaker": "Priya",
+      "start": 8.2,
+      "end": 10.2,
+      "text": "Great, around three would be ideal."
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Book the big meeting room for Tuesday afternoon",
+        "owner": "me",
+        "quote": "Can you book the big meeting room for Tuesday afternoon",
+        "due": "Tuesday afternoon"
+      }
+    ]
+  }
+}

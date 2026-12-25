@@ -1,0 +1,60 @@
+{
+  "id": "h21-courier-call",
+  "source": "synthetic",
+  "note": "Courier call from an unnamed speaker who promises a redelivery; the OTP is handled on the spot",
+  "utterances": [
+    {
+      "speaker": "Speaker 2",
+      "start": 0.0,
+      "end": 5.5,
+      "text": "hello sir, delivery from blue dart, I came to your address but nobody was there"
+    },
+    {
+      "speaker": "Me",
+      "start": 6.1,
+      "end": 9.7,
+      "text": "oh sorry, I was out. can you come again"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 10.5,
+      "end": 15.4,
+      "text": "sir I'll reattempt tomorrow between ten and one, please keep someone at home"
+    },
+    {
+      "speaker": "Me",
+      "start": 15.8,
+      "end": 17.1,
+      "text": "ok fine"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 17.7,
+      "end": 22.6,
+      "text": "sir one OTP will come for confirming the slot, can you tell me"
+    },
+    {
+      "speaker": "Me",
+      "start": 23.4,
+      "end": 26.0,
+      "text": "yes it's four seven two nine"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 26.4,
+      "end": 28.6,
+      "text": "okay sir, confirmed. thank you"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Courier redelivers the package",
+        "owner": "other",
+        "quote": "I'll reattempt tomorrow between ten and one",
+        "due": "tomorrow"
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "id": "h13-tv-cooking",
+  "source": "synthetic",
+  "note": "TV cooking show in the background, zero items",
+  "utterances": [
+    {
+      "speaker": "Speaker 2",
+      "start": 0.0,
+      "end": 6.2,
+      "text": "Namaste and welcome back to Swaad Ki Rasoi! Today we are making the perfect paneer butter masala."
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 6.8,
+      "end": 12.3,
+      "text": "First, heat two spoons of butter and add your whole spices, jeera, tej patta, elaichi."
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 13.1,
+      "end": 18.0,
+      "text": "Now you must remember, always soak your cashews for twenty minutes before grinding."
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 18.4,
+      "end": 22.0,
+      "text": "Chef, what if someone doesn't have cream at home?"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 22.6,
+      "end": 30.5,
+      "text": "Very good question! You can use malai, or even a little milk with butter. I'll show you that trick after the break."
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 31.3,
+      "end": 36.8,
+      "text": "And don't forget to send us your photos, the best one wins a pressure cooker!"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 37.2,
+      "end": 40.1,
+      "text": "Stay with us, we'll be right back."
+    }
+  ],
+  "labels": {
+    "media": true,
+    "items": []
+  }
+}

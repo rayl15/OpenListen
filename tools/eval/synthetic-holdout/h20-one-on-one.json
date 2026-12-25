@@ -1,0 +1,210 @@
+{
+  "id": "h20-one-on-one",
+  "source": "synthetic",
+  "note": "Long 1:1 with a manager: Me promises a doc, the manager promises to nominate Me for a certification budget; the rest is chat and a podcast tip",
+  "utterances": [
+    {
+      "speaker": "Anjali",
+      "start": 0.0,
+      "end": 2.2,
+      "text": "Hey, how was your week?"
+    },
+    {
+      "speaker": "Me",
+      "start": 2.8,
+      "end": 5.7,
+      "text": "Decent. Bit tiring, the release dragged on"
+    },
+    {
+      "speaker": "Anjali",
+      "start": 6.5,
+      "end": 10.7,
+      "text": "Yeah I saw the late night messages. Thanks for pushing through"
+    },
+    {
+      "speaker": "Me",
+      "start": 11.1,
+      "end": 12.4,
+      "text": "No worries"
+    },
+    {
+      "speaker": "Anjali",
+      "start": 13.0,
+      "end": 16.6,
+      "text": "How's your son, did he get into the school?"
+    },
+    {
+      "speaker": "Me",
+      "start": 17.4,
+      "end": 20.3,
+      "text": "Yes, finally, the one near our house"
+    },
+    {
+      "speaker": "Anjali",
+      "start": 20.7,
+      "end": 22.9,
+      "text": "Oh that's such a relief"
+    },
+    {
+      "speaker": "Me",
+      "start": 23.5,
+      "end": 26.7,
+      "text": "Huge relief, no more bus at seven a.m."
+    },
+    {
+      "speaker": "Anjali",
+      "start": 27.5,
+      "end": 31.1,
+      "text": "So, career stuff. Anything you want to talk about?"
+    },
+    {
+      "speaker": "Me",
+      "start": 31.5,
+      "end": 35.1,
+      "text": "I've been thinking about cloud certification, the AWS one"
+    },
+    {
+      "speaker": "Anjali",
+      "start": 35.7,
+      "end": 43.2,
+      "text": "That's a good idea. There's a learning budget this quarter. I'll put your name in for the certification budget this week."
+    },
+    {
+      "speaker": "Me",
+      "start": 44.0,
+      "end": 46.6,
+      "text": "Oh that would be great, thanks"
+    },
+    {
+      "speaker": "Anjali",
+      "start": 47.0,
+      "end": 54.2,
+      "text": "I heard on a podcast that you should block an hour every morning for deep work. I've been trying it"
+    },
+    {
+      "speaker": "Me",
+      "start": 54.8,
+      "end": 56.4,
+      "text": "Does it work?"
+    },
+    {
+      "speaker": "Anjali",
+      "start": 57.2,
+      "end": 59.8,
+      "text": "Two days out of five, maybe"
+    },
+    {
+      "speaker": "Me",
+      "start": 60.2,
+      "end": 62.1,
+      "text": "That's better than zero"
+    },
+    {
+      "speaker": "Anjali",
+      "start": 62.7,
+      "end": 66.9,
+      "text": "Exactly. Okay, the Q3 retro. Monday's review needs the retrospective notes"
+    },
+    {
+      "speaker": "Me",
+      "start": 67.7,
+      "end": 73.2,
+      "text": "I have most of it written. I'll share the Q3 retrospective doc before Monday's review"
+    },
+    {
+      "speaker": "Anjali",
+      "start": 73.6,
+      "end": 77.2,
+      "text": "Perfect. Keep it short, they don't read long docs"
+    },
+    {
+      "speaker": "Me",
+      "start": 77.8,
+      "end": 79.4,
+      "text": "Two pages max"
+    },
+    {
+      "speaker": "Anjali",
+      "start": 80.2,
+      "end": 82.4,
+      "text": "Anything blocking you right now?"
+    },
+    {
+      "speaker": "Me",
+      "start": 82.8,
+      "end": 86.0,
+      "text": "Not really. Maybe the staging environment, it's slow"
+    },
+    {
+      "speaker": "Anjali",
+      "start": 86.6,
+      "end": 89.8,
+      "text": "Yeah, the platform team knows, they're on it"
+    },
+    {
+      "speaker": "Me",
+      "start": 90.6,
+      "end": 91.5,
+      "text": "Okay"
+    },
+    {
+      "speaker": "Anjali",
+      "start": 91.9,
+      "end": 94.8,
+      "text": "Did you try the new canteen menu?"
+    },
+    {
+      "speaker": "Me",
+      "start": 95.4,
+      "end": 97.6,
+      "text": "The biryani is good actually"
+    },
+    {
+      "speaker": "Anjali",
+      "start": 98.4,
+      "end": 101.3,
+      "text": "Everyone keeps saying that, I'll try it"
+    },
+    {
+      "speaker": "Me",
+      "start": 101.7,
+      "end": 104.6,
+      "text": "Tuesday is the best day for it"
+    },
+    {
+      "speaker": "Anjali",
+      "start": 105.2,
+      "end": 107.1,
+      "text": "Noted. Okay, anything else?"
+    },
+    {
+      "speaker": "Me",
+      "start": 107.9,
+      "end": 109.5,
+      "text": "No, that's all"
+    },
+    {
+      "speaker": "Anjali",
+      "start": 109.9,
+      "end": 111.8,
+      "text": "Great, talk next week"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Anjali nominates Me for the certification budget",
+        "owner": "other",
+        "quote": "I'll put your name in for the certification budget this week",
+        "due": "this week"
+      },
+      {
+        "task": "Share the Q3 retrospective doc",
+        "owner": "me",
+        "quote": "I'll share the Q3 retrospective doc before Monday's review",
+        "due": "before Monday's review"
+      }
+    ]
+  }
+}

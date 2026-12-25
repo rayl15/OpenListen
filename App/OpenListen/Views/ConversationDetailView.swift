@@ -35,11 +35,10 @@ struct ConversationDetailView: View {
             }
             if !conversation.todos.isEmpty {
                 Section("To-dos") {
-                    ForEach(conversation.todos.sorted { $0.created < $1.created }) { todo in
-                        TodoRow(todo: todo)
-                            .contentShape(Rectangle())
-                            .onTapGesture { if let time = todo.quoteTime { playback.play(from: time, context: context) } }
+                    ForEach(conversation.todos.filter { $0.state != .dismissed }.sorted { $0.created < $1.created }) { todo in
+                        if todo.state == .inbox { SuggestionRow(todo: todo) } else { TodoRow(todo: todo) }
                     }
+                    .environment(playback)
                 }
             }
             if !conversation.speakers.isEmpty {
@@ -56,6 +55,7 @@ struct ConversationDetailView: View {
             transcript
         }
         // The title is the first thing in the content, so the bar stays empty.
+        .warmBackground()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { menu }
         .safeAreaInset(edge: .bottom) { player }
@@ -75,11 +75,11 @@ struct ConversationDetailView: View {
         }
         .confirmationDialog("Delete this conversation?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete Conversation and Audio", role: .destructive) {
-                store.processor.delete(conversation, withAudio: true)
+                store.forget(conversation, withAudio: true)
                 dismiss()
             }
             Button("Delete Notes Only", role: .destructive) {
-                store.processor.delete(conversation, withAudio: false)
+                store.forget(conversation, withAudio: false)
                 dismiss()
             }
         }

@@ -18,6 +18,8 @@ struct BeeArtwork: View {
     var pairing = false
     /// A slow ripple from the light while audio is being saved.
     var live = false
+    /// A glowing ring around the button, in the status color.
+    var ring: Color? = nil
 
     @State private var phase = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -41,6 +43,13 @@ struct BeeArtwork: View {
                 Circle()
                     .strokeBorder(.white.opacity(0.14), lineWidth: side * 0.025)
                     .frame(width: side * 0.46)
+                if let ring {
+                    Circle()
+                        .strokeBorder(ring, lineWidth: side * 0.028)
+                        .frame(width: side * 0.48)
+                        .shadow(color: ring.opacity(0.9), radius: side * 0.04)
+                        .shadow(color: ring.opacity(0.5), radius: side * 0.1)
+                }
                 Circle()
                     .fill(Color(white: 0.17))
                     .frame(width: side * 0.4)
@@ -93,6 +102,8 @@ struct BeeArtwork: View {
 struct BatteryLabel: View {
     var percent: Int?
     var charging: Bool
+    /// The color when nothing needs attention.
+    var normal: Color = .secondary
 
     var body: some View {
         // Not a Label: inside a list row, a Label takes over the row's icon layout and separator.
@@ -118,7 +129,7 @@ struct BatteryLabel: View {
 
     private var tint: Color {
         guard let percent, !charging else { return charging ? .recording : .secondary }
-        return percent <= 15 ? .red : percent <= 30 ? .orange : .secondary
+        return percent <= 15 ? .red : percent <= 30 ? .orange : normal
     }
 }
 

@@ -1,0 +1,90 @@
+{
+  "id": "h02-contractor-call",
+  "source": "synthetic",
+  "note": "Phone call with a tiling contractor: he promises a quotation, Me promises to call back",
+  "utterances": [
+    {
+      "speaker": "Ramesh",
+      "start": 0.0,
+      "end": 3.2,
+      "text": "Hello sir, Ramesh here, regarding the bathroom tiles"
+    },
+    {
+      "speaker": "Me",
+      "start": 3.8,
+      "end": 8.4,
+      "text": "Yes Ramesh ji, tell me. Did you measure the floor last time?"
+    },
+    {
+      "speaker": "Ramesh",
+      "start": 9.2,
+      "end": 15.1,
+      "text": "Yes sir, measured. Around forty two square feet floor and the wall up to seven feet."
+    },
+    {
+      "speaker": "Me",
+      "start": 15.5,
+      "end": 18.4,
+      "text": "Okay. And which tiles are you suggesting?"
+    },
+    {
+      "speaker": "Ramesh",
+      "start": 19.0,
+      "end": 25.2,
+      "text": "Anti skid for floor, matte finish. For wall you can take the light grey or the beige."
+    },
+    {
+      "speaker": "Me",
+      "start": 26.0,
+      "end": 30.6,
+      "text": "Can you send me the full quotation with labour and material separately?"
+    },
+    {
+      "speaker": "Ramesh",
+      "start": 31.0,
+      "end": 35.2,
+      "text": "Sure sir, I'll send you the quotation on WhatsApp by Friday."
+    },
+    {
+      "speaker": "Me",
+      "start": 35.8,
+      "end": 42.3,
+      "text": "Okay. The colour I need to check with my wife. I'll call you back tomorrow about the colour."
+    },
+    {
+      "speaker": "Ramesh",
+      "start": 43.1,
+      "end": 48.3,
+      "text": "No problem sir. Work we can start from next Monday if everything is final."
+    },
+    {
+      "speaker": "Me",
+      "start": 48.7,
+      "end": 50.9,
+      "text": "Let's see, first the quotation."
+    },
+    {
+      "speaker": "Ramesh",
+      "start": 51.5,
+      "end": 53.4,
+      "text": "Okay sir, thank you."
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Ramesh sends the tiling quotation",
+        "owner": "other",
+        "quote": "I'll send you the quotation on WhatsApp by Friday",
+        "due": "Friday"
+      },
+      {
+        "task": "Call Ramesh back about the tile colour",
+        "owner": "me",
+        "quote": "I'll call you back tomorrow about the colour",
+        "due": "tomorrow"
+      }
+    ]
+  }
+}
