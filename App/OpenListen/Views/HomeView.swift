@@ -34,8 +34,6 @@ struct HomeView: View {
             }
             .refreshable { await store.refreshNow() }
         }
-        .environment(\.colorScheme, .dark)
-        .toolbarColorScheme(.dark, for: .navigationBar, .tabBar)
     }
 }
 
@@ -64,11 +62,11 @@ private struct StatusHero: View {
                 Text(status.title)
                     .font(.system(size: 44, weight: .bold))
                     .tracking(-0.8)
-                    .foregroundStyle(status.isWarning ? Color.orange : Color.white)
+                    .foregroundStyle(status.isWarning ? Color.orange : Color.primary)
                     .contentTransition(.opacity)
                 detail
                     .font(.body)
-                    .foregroundStyle(.white.opacity(0.72))
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -110,7 +108,7 @@ private struct StatusHero: View {
         } label: {
             HStack(spacing: 10) {
                 if store.busy.contains(.mute) {
-                    ProgressView().tint(action == .mute ? .white : .black)
+                    ProgressView().tint(action == .mute ? .primary : .black)
                 } else {
                     Image(systemName: action == .mute ? "mic.slash.fill" : action == .unmute ? "mic.fill" : "key.fill")
                 }
@@ -146,13 +144,13 @@ private struct BeeCard: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            Divider().overlay(.white.opacity(0.08)).padding(.leading, 62)
+            Divider().padding(.leading, 62)
             RecordedToday()
                 .padding(.horizontal, 18)
                 .padding(.vertical, 15)
         }
-        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(.white.opacity(0.07)))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.white.opacity(0.1)))
+        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
+        .shadow(color: .black.opacity(0.04), radius: 10, y: 3)
     }
 }
 

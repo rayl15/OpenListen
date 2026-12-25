@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The app's look: warm cream behind white cards, honey for what you can tap, and a dark, glowing Bee
-/// screen. Shared pieces live here so the tabs stay in step.
+/// The app's look: warm cream behind white cards and honey for what you can tap, on every tab (dark
+/// mode: graphite with the same glow). Shared pieces live here so the tabs stay in step.
 
 /// Cream with a soft honey glow in the corner (dark: near-black with the same glow).
 struct WarmBackground: View {
@@ -22,18 +22,19 @@ struct WarmBackground: View {
     }
 }
 
-/// The Bee screen's backdrop: graphite, lit warm from where the Bee sits and from the lower corner.
+/// The Bee screen's backdrop: the same warm cream as every other tab, lit from behind the Bee in the
+/// status color (green while recording, honey when ready).
 struct GlowBackground: View {
     var glow: Color
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(red: 0.09, green: 0.085, blue: 0.08), Color(red: 0.03, green: 0.03, blue: 0.03)],
-                           startPoint: .top, endPoint: .bottom)
-            RadialGradient(colors: [glow.opacity(0.28), .clear], center: UnitPoint(x: 0.5, y: 0.28), startRadius: 10, endRadius: 300)
-            RadialGradient(colors: [Color.honey.opacity(0.14), .clear], center: .bottomLeading, startRadius: 0, endRadius: 360)
+            WarmBackground()
+            RadialGradient(colors: [glow.opacity(scheme == .dark ? 0.3 : 0.22), .clear],
+                           center: UnitPoint(x: 0.5, y: 0.27), startRadius: 10, endRadius: 280)
+                .ignoresSafeArea()
         }
-        .ignoresSafeArea()
         .animation(.smooth(duration: 0.8), value: glow)
     }
 }
@@ -146,13 +147,14 @@ struct HoneyButtonStyle: ButtonStyle {
     }
 }
 
-/// The quieter choice next to it: glass with light text.
+/// The quieter choice: a white pill, like the cards.
 struct GlassCapsuleStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(.primary)
-            .background(Capsule().fill(.white.opacity(0.08)))
-            .overlay(Capsule().strokeBorder(.white.opacity(0.16)))
+            .background(Capsule().fill(Color(.secondarySystemGroupedBackground)))
+            .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08)))
+            .shadow(color: .black.opacity(0.05), radius: 8, y: 2)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.snappy, value: configuration.isPressed)
     }
