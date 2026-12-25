@@ -279,7 +279,7 @@ final class TodoItem {
         switch kind {
         case .myPromise: "You promised"
         case .requestToMe: speaker.isEmpty || speaker == "Me" ? "You agreed" : "\(speaker) asked you"
-        case .noteToSelf: "Note to self"
+        case .noteToSelf: conversation == nil && quote.isEmpty ? "Added by you" : "Note to self"
         case .theirPromise: speaker.isEmpty || speaker == "Me" ? "They promised" : "\(speaker) promised"
         }
     }

@@ -10,31 +10,41 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    // Re-evaluated every couple of seconds: audio that stops arriving doesn't announce itself.
-                    TimelineView(.periodic(from: .now, by: 2)) { context in
-                        StatusHero(status: CaptureStatus(store, now: context.date))
+            // Re-evaluated every couple of seconds: audio that stops arriving doesn't announce itself.
+            TimelineView(.periodic(from: .now, by: 2)) { context in
+                let status = CaptureStatus(store, now: context.date)
+                ScrollView {
+                    VStack(spacing: 28) {
+                        StatusHero(status: status)
+                        BeeCard()
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
+                    .padding(.bottom, 24)
                 }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 20, trailing: 20))
-
-                Section {
-                    NavigationLink {
-                        BeeDetailsView()
-                    } label: {
-                        LabeledContent("Your Bee") {
-                            BatteryLabel(percent: store.status.battery, charging: store.status.charging ?? false)
-                        }
-                    }
-                    RecordedToday()
-                }
+                .background(GlowBackground(glow: status.glow ?? .clear))
             }
             .navigationTitle(store.known?.name ?? "Bee")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink { BeeDetailsView() } label: { Image(systemName: "gearshape") }
+                        .accessibilityLabel("Your Bee")
+                }
+            }
             .refreshable { await store.refreshNow() }
         }
+        .environment(\.colorScheme, .dark)
+        .toolbarColorScheme(.dark, for: .navigationBar, .tabBar)
+    }
+}
+
+extension CaptureStatus {
+    /// The ring and the glow: green while it records, honey when it's ready and waiting, none when away.
+    var glow: Color? {
+        if let light { return light }
+        if isWarning { return .orange }
+        return isConnected ? .honey : nil
     }
 }
 
@@ -43,21 +53,22 @@ private struct StatusHero: View {
     var status: CaptureStatus
 
     var body: some View {
-        VStack(spacing: 20) {
-            BeeArtwork(light: status.light, live: status.isLive)
-                .frame(width: 168, height: 168)
-                .opacity(status.isConnected ? 1 : 0.45)
+        VStack(spacing: 22) {
+            BeeArtwork(light: status.light, live: status.isLive, ring: status.glow)
+                .frame(width: 200, height: 200)
+                .opacity(status.isConnected ? 1 : 0.5)
+                .padding(.vertical, 18)
                 .animation(.smooth, value: status.isConnected)
 
-            VStack(spacing: 6) {
+            VStack(spacing: 8) {
                 Text(status.title)
-                    .font(.system(size: 40, weight: .bold))
-                    .tracking(-0.6)
-                    .foregroundStyle(status.isWarning ? Color.orange : Color.primary)
+                    .font(.system(size: 44, weight: .bold))
+                    .tracking(-0.8)
+                    .foregroundStyle(status.isWarning ? Color.orange : Color.white)
                     .contentTransition(.opacity)
                 detail
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .font(.body)
+                    .foregroundStyle(.white.opacity(0.72))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -97,20 +108,51 @@ private struct StatusHero: View {
             case .importKey: store.showKeyImport = true
             }
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
                 if store.busy.contains(.mute) {
-                    ProgressView()
+                    ProgressView().tint(action == .mute ? .white : .black)
                 } else {
                     Image(systemName: action == .mute ? "mic.slash.fill" : action == .unmute ? "mic.fill" : "key.fill")
                 }
                 Text(action == .mute ? "Mute" : action == .unmute ? "Unmute" : "Import Audio Key")
             }
-            .font(.headline)
-            .frame(maxWidth: 260)
-            .padding(.vertical, 8)
+            .font(.title3.weight(.semibold))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 17)
         }
         .modifier(ActionStyle(prominent: action != .mute))
         .disabled(store.busy.contains(.mute))
+    }
+}
+
+/// Your Bee and today's recording, on one glass card.
+private struct BeeCard: View {
+    @Environment(BeeStore.self) private var store
+
+    var body: some View {
+        VStack(spacing: 0) {
+            NavigationLink {
+                BeeDetailsView()
+            } label: {
+                HStack(spacing: 14) {
+                    BeeArtwork(light: nil).frame(width: 30, height: 30)
+                    Text("Your Bee")
+                    Spacer()
+                    BatteryLabel(percent: store.status.battery, charging: store.status.charging ?? false, normal: .green)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 15)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Divider().overlay(.white.opacity(0.08)).padding(.leading, 62)
+            RecordedToday()
+                .padding(.horizontal, 18)
+                .padding(.vertical, 15)
+        }
+        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(.white.opacity(0.07)))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.white.opacity(0.1)))
     }
 }
 
@@ -120,9 +162,9 @@ private struct ActionStyle: ViewModifier {
 
     func body(content: Content) -> some View {
         if prominent {
-            content.buttonStyle(.glassProminent).tint(.honey)
+            content.buttonStyle(HoneyButtonStyle())
         } else {
-            content.buttonStyle(.glass)
+            content.buttonStyle(GlassCapsuleStyle())
         }
     }
 }
@@ -158,8 +200,14 @@ private struct RecordedToday: View {
     }
 
     var body: some View {
-        LabeledContent("Recorded today") {
-            Text(Format.duration(today.reduce(0) { $0 + $1.duration })).monospacedDigit()
+        HStack(spacing: 14) {
+            Image(systemName: "waveform")
+                .font(.body.weight(.medium))
+                .foregroundStyle(.secondary)
+                .frame(width: 30)
+            Text("Recorded today")
+            Spacer()
+            Text(Format.duration(today.reduce(0) { $0 + $1.duration })).monospacedDigit().foregroundStyle(.secondary)
         }
     }
 }

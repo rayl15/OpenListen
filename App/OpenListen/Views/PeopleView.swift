@@ -91,6 +91,7 @@ struct PeopleView: View {
                 }
             }
         }
+        .warmBackground()
         .navigationTitle("People")
     }
 }
@@ -150,6 +151,7 @@ struct PersonView: View {
             }
         }
         .environment(playback)
+        .warmBackground()
         .navigationTitle(name)
     }
 }

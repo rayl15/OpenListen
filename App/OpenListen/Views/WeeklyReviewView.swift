@@ -67,6 +67,7 @@ struct WeeklyReviewView: View {
                 }
             }
             .environment(playback)
+            .warmBackground()
             .navigationTitle("Weekly Review")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: Conversation.self) { ConversationDetailView(conversation: $0) }

@@ -7,18 +7,34 @@ import SwiftUI
 /// promised you sit under Waiting on.
 struct TodosView: View {
     @State private var reviewing = ProcessInfo.processInfo.environment["OL_REVIEW"] != nil
+    @State private var adding = false
 
     var body: some View {
         NavigationStack {
             TodoLists()
                 .navigationTitle("To-dos")
+                .navigationSubtitle(Date.now.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)))
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button { reviewing = true } label: { Image(systemName: "calendar.badge.checkmark") }
                             .accessibilityLabel("Weekly Review")
                     }
+                    ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { adding = true } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: "plus")
+                                Text("Add")
+                            }
+                            .fontWeight(.semibold)
+                        }
+                            .buttonStyle(.borderedProminent)
+                            .tint(.honey)
+                            .foregroundStyle(.black)
+                    }
                 }
                 .sheet(isPresented: $reviewing) { WeeklyReviewView() }
+                .sheet(isPresented: $adding) { TodoEditor(todo: nil) }
                 .navigationDestination(for: Conversation.self) { ConversationDetailView(conversation: $0) }
         }
     }
@@ -44,14 +60,8 @@ private struct TodoLists: View {
         let done = todos.filter { $0.state == .done }
         List {
             Section {
-                Picker("Show", selection: $page) {
-                    ForEach(Page.allCases) { page in
-                        Text(page == .inbox && !inbox.isEmpty ? "\(page.rawValue) (\(inbox.count))" : page.rawValue).tag(page)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
+                ChipBar(options: Page.allCases.map { ($0, $0.rawValue, $0 == .inbox ? inbox.count : nil) }, selection: $page)
+                    .bareRow()
             }
             switch page {
             case .inbox: inboxPage(inbox)
@@ -63,6 +73,8 @@ private struct TodoLists: View {
                 Text(error).font(.footnote).foregroundStyle(.secondary)
             }
         }
+        .cardList()
+        .listSectionSpacing(.compact)
         .environment(playback)
         .onAppear {
             // Open on the inbox when there's something to check.
@@ -173,8 +185,8 @@ struct TodoRow: View {
                     withAnimation { store.setDone(todo, todo.state != .done) }
                 } label: {
                     Image(systemName: todo.state == .done ? "checkmark.circle.fill" : "circle")
-                        .font(.title3)
-                        .foregroundStyle(todo.state == .done ? Color.honey : Color.secondary)
+                        .font(.title2.weight(.light))
+                        .foregroundStyle(todo.state == .done ? Color.honey : Color.secondary.opacity(0.6))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(todo.state == .done ? "Mark as not done" : "Mark as done")
@@ -225,14 +237,23 @@ private struct LooksDone: View {
 
 /// Task, who and when, the quote (tap to hear it), and the conversation.
 private struct TodoDetails: View {
+    @Environment(BeeStore.self) private var store
     @Environment(\.modelContext) private var context
     @Environment(Playback.self) private var playback: Playback?
     var todo: TodoItem
 
+    /// Capitalized, and in the second person even for items written before the model was told to.
+    private var title: String {
+        let task = todo.task.replacingOccurrences(of: "the user's", with: "your", options: .caseInsensitive)
+        return task.prefix(1).uppercased() + task.dropFirst()
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(todo.task)
+            Text(title)
+                .font(.headline)
                 .strikethrough(todo.state == .done)
+                .foregroundStyle(todo.state == .done ? .secondary : .primary)
             HStack(spacing: 8) {
                 Text(todo.origin)
                 if let due = todo.dueText {
@@ -273,18 +294,24 @@ private struct TodoDetails: View {
             }
             if let conversation = todo.conversation {
                 NavigationLink(value: conversation) {
-                    Text(conversation.displayTitle)
-                        .font(.caption.weight(.medium))
+                    let icon = conversation.icon(assistant: store.assistant.name)
+                    HStack(spacing: 6) {
+                        Image(systemName: icon.symbol).foregroundStyle(icon.tint)
+                        Text(conversation.displayTitle).foregroundStyle(.primary)
+                    }
+                    .font(.footnote)
                 }
+                .padding(.top, 2)
             }
         }
     }
 }
 
-private struct TodoEditor: View {
+struct TodoEditor: View {
     @Environment(BeeStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    var todo: TodoItem
+    /// nil: a new to-do of your own.
+    var todo: TodoItem?
     @State private var task = ""
     @State private var hasDate = false
     @State private var date = Date.now
@@ -299,23 +326,29 @@ private struct TodoEditor: View {
                     Toggle("At a time", isOn: $hasTime)
                     DatePicker("When", selection: $date, displayedComponents: hasTime ? [.date, .hourAndMinute] : [.date])
                 }
-                if !todo.quote.isEmpty {
-                    Section("Said") { Text("\u{201C}\(todo.quote)\u{201D}").italic() }
+                if let quote = todo?.quote, !quote.isEmpty {
+                    Section("Said") { Text("\u{201C}\(quote)\u{201D}").italic() }
                 }
             }
-            .navigationTitle("Edit To-do")
+            .navigationTitle(todo == nil ? "New To-do" : "Edit To-do")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        store.edit(todo, task: task.trimmingCharacters(in: .whitespacesAndNewlines), due: hasDate ? date : nil, hasTime: hasTime)
+                        let text = task.trimmingCharacters(in: .whitespacesAndNewlines)
+                        if let todo {
+                            store.edit(todo, task: text, due: hasDate ? date : nil, hasTime: hasTime)
+                        } else {
+                            store.add(text, due: hasDate ? date : nil, hasTime: hasTime)
+                        }
                         dismiss()
                     }
                     .disabled(task.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
             .onAppear {
+                guard let todo else { return }
                 task = todo.task
                 hasDate = todo.dueDate != nil
                 date = todo.dueDate ?? .now

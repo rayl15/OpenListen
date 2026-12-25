@@ -52,6 +52,18 @@ extension BeeStore {
         refreshBrief()
     }
 
+    /// A to-do you typed yourself: straight onto the list.
+    func add(_ task: String, due: Date?, hasTime: Bool) {
+        let item = Commitment(kind: .noteToSelf, task: task, quote: "", line: 0, speaker: "Me", timePhrase: "",
+                              due: due, dueHasTime: due != nil && hasTime)
+        let todo = TodoItem(item, quoteTime: nil, created: .now)
+        todo.state = .accepted
+        mainContext.insert(todo)
+        try? mainContext.save()
+        reminders.push(todo)
+        refreshBrief()
+    }
+
     func edit(_ todo: TodoItem, task: String, due: Date?, hasTime: Bool) {
         todo.task = task
         todo.dueDate = due

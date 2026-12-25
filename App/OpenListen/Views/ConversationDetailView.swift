@@ -55,6 +55,7 @@ struct ConversationDetailView: View {
             transcript
         }
         // The title is the first thing in the content, so the bar stays empty.
+        .warmBackground()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { menu }
         .safeAreaInset(edge: .bottom) { player }

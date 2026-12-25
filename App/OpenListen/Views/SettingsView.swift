@@ -160,6 +160,7 @@ struct SettingsView: View {
                     Text("OpenListen talks only to your Bee. There's no account or server: audio, transcripts, notes, the event log and the key stay on this iPhone. The one download is the Parakeet speech model.")
                 }
             }
+            .warmBackground()
             .navigationTitle("Settings")
             .confirmationDialog(
                 store.isDemo ? "Leave the demo?" : "Forget this Bee?",
