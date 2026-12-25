@@ -84,6 +84,14 @@ public struct DayDigest: Sendable, Codable, Hashable {
     }
 }
 
+@Generable(description: "A digest of one day of the user's (\"Me\") conversations")
+struct DayGist {
+    @Guide(description: "One sentence on the day, addressed to Me as \"you\"")
+    var headline: String
+    @Guide(description: "Two or three notable things from the day's conversations, each one sentence", .maximumCount(3))
+    var highlights: [String]
+}
+
 /// Apple's on-device model (Foundation Models). Its context is about 4K tokens, so a transcript goes in
 /// as chunks, each gets its own notes in a fresh session, and the notes are merged, never the raw text.
 /// Never uses Private Cloud Compute: everything stays on the phone.
@@ -165,7 +173,9 @@ public struct NoteTaker: Sendable {
         }
         let text = entries.joined(separator: "\n")
         let prompt = "Write the digest for this day. Conversations:\n\n\(text)"
-        return try await respond(prompt, generating: DayDigest.self)
+        // Commitments come from the stored to-dos (the caller fills them in), not from the model.
+        let gist = try await respond(prompt, generating: DayGist.self)
+        return DayDigest(headline: gist.headline, commitments: [], highlights: gist.highlights)
     }
 
     // MARK: map and reduce

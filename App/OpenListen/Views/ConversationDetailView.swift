@@ -35,11 +35,10 @@ struct ConversationDetailView: View {
             }
             if !conversation.todos.isEmpty {
                 Section("To-dos") {
-                    ForEach(conversation.todos.sorted { $0.created < $1.created }) { todo in
-                        TodoRow(todo: todo)
-                            .contentShape(Rectangle())
-                            .onTapGesture { if let time = todo.quoteTime { playback.play(from: time, context: context) } }
+                    ForEach(conversation.todos.filter { $0.state != .dismissed }.sorted { $0.created < $1.created }) { todo in
+                        if todo.state == .inbox { SuggestionRow(todo: todo) } else { TodoRow(todo: todo) }
                     }
+                    .environment(playback)
                 }
             }
             if !conversation.speakers.isEmpty {

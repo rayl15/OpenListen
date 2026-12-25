@@ -276,7 +276,7 @@ public struct CommitmentExtractor: Sendable {
     }
 
     /// Shared content words over the shorter side's.
-    static func similar(_ a: String, _ b: String) -> Double {
+    public static func similar(_ a: String, _ b: String) -> Double {
         let stop: Set = ["the", "a", "an", "to", "and", "of", "for", "me", "my", "your", "by", "on", "in", "with", "will", "it"]
         let x = Set(normalized(a).split(separator: " ").map(String.init)).subtracting(stop)
         let y = Set(normalized(b).split(separator: " ").map(String.init)).subtracting(stop)

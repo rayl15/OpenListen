@@ -18,7 +18,7 @@ struct RootView: View {
                     Tab(store.assistant.name, systemImage: "sparkles") { AssistantView() }
                         .badge(store.assistant.pendingCount)
                     Tab("To-dos", systemImage: "checklist") { TodosView() }
-                        .badge(inbox.filter { $0.owner != .someoneElse }.count)
+                        .badge(inbox.count)
                     Tab("Settings", systemImage: "gearshape") { SettingsView() }
                 }
             }

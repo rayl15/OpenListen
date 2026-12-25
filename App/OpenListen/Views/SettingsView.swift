@@ -8,6 +8,10 @@ struct SettingsView: View {
     @AppStorage(Alerts.thresholdKey) private var threshold = Alerts.defaultThreshold
     @AppStorage(Alerts.disconnectKey) private var disconnect = false
     @AppStorage(Alerts.digestKey) private var digest = false
+    @AppStorage(Alerts.digestHourKey) private var digestHour = 21
+    @AppStorage(Alerts.morningKey) private var morning = false
+    @AppStorage(Alerts.morningHourKey) private var morningHour = 8
+    @AppStorage(BeeStore.autoAcceptKey) private var autoAccept = false
     @State private var confirmForget = false
     @State private var notificationsDenied = false
 
@@ -49,12 +53,44 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Toggle("Add to Apple Reminders", isOn: Binding(
+                        get: { store.reminders.enabled },
+                        set: { on in
+                            if on { Task { await store.reminders.enable() } } else { store.reminders.disable() }
+                        }
+                    ))
+                    Toggle("Add clear promises without asking", isOn: $autoAccept)
+                    Toggle("Evening digest", isOn: $digest)
+                    if digest {
+                        Picker("At", selection: $digestHour) {
+                            ForEach(17..<24, id: \.self) { Text(hourText($0)).tag($0) }
+                        }
+                    }
+                    Toggle("Morning brief", isOn: $morning)
+                    if morning {
+                        Picker("At", selection: $morningHour) {
+                            ForEach(5..<12, id: \.self) { Text(hourText($0)).tag($0) }
+                        }
+                    }
+                } header: {
+                    Text("To-dos and Reviews")
+                } footer: {
+                    if let problem = store.reminders.problem {
+                        Text(problem)
+                    } else {
+                        Text("Accepted to-dos go to a list called OpenListen in Reminders; tick them off there or here. The digest comes once in the evening and the brief once in the morning, never after every conversation.")
+                    }
+                }
+                .onChange(of: digest) { if $1 { requestNotifications() } }
+                .onChange(of: morning) { if $1 { requestNotifications() }; store.refreshBrief() }
+                .onChange(of: morningHour) { store.refreshBrief() }
+
+                Section {
                     Toggle("Low battery", isOn: $lowBattery)
                     if lowBattery {
                         Stepper("Alert at \(threshold)%", value: $threshold, in: 5...50, step: 5)
                     }
                     Toggle("Bee disconnected", isOn: $disconnect)
-                    Toggle("Day's digest", isOn: $digest)
                 } header: {
                     Text("Alerts")
                 } footer: {
@@ -66,7 +102,6 @@ struct SettingsView: View {
                 }
                 .onChange(of: lowBattery) { if $1 { requestNotifications() } }
                 .onChange(of: disconnect) { if $1 { requestNotifications() } }
-                .onChange(of: digest) { if $1 { requestNotifications() } }
 
                 Section {
                     NavigationLink("Event Log") { EventLogView() }
@@ -96,6 +131,10 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+
+    private func hourText(_ hour: Int) -> String {
+        Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: .now)!.formatted(date: .omitted, time: .shortened)
     }
 
     private func requestNotifications() {
