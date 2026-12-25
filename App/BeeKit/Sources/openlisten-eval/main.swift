@@ -17,6 +17,11 @@ struct EvalRunner {
             print("usage: openlisten-eval <folder>… [--verbose]")
             exit(2)
         }
+        if let i = arguments.firstIndex(of: "recall") {
+            arguments.remove(at: i)
+            await recall(questions: arguments[0], folders: Array(arguments.dropFirst()), verbose: verbose)
+            return
+        }
         guard NoteTaker.availability == .available else {
             print("Apple's on-device model isn't available: \(NoteTaker.availability.explanation ?? "")")
             exit(1)
@@ -76,6 +81,66 @@ struct EvalRunner {
             Owner right: \(percent(total.ownerAccuracy)) of matched
             TV/media flag right: \(total.mediaRight)/\(total.mediaLabelled); to-dos made from media: \(total.itemsFromMedia)
             Time: \(String(format: "%.1f", seconds)) s, \(String(format: "%.1f", seconds / Double(max(total.conversations, 1)))) s a conversation
+            """)
+    }
+
+    struct Question: Decodable {
+        var question: String
+        var conversation: String?
+        var quote: String?
+    }
+
+    /// `openlisten-eval recall <questions.json> <folder>…`: does search put the right moment in the top
+    /// five, and does the answer cite it (or say it couldn't find one when there is none)?
+    static func recall(questions path: String, folders: [String], verbose: Bool) async {
+        guard let data = FileManager.default.contents(atPath: path),
+              let questions = try? JSONDecoder().decode([Question].self, from: data) else {
+            print("Couldn't read \(path)")
+            exit(1)
+        }
+        // Conversations spread over the last days, a few a day, as on a phone.
+        var moments: [Moment] = []
+        let now = Date.now
+        var all: [EvalConversation] = []
+        for folder in folders { all += (try? EvalConversation.load(from: URL(fileURLWithPath: folder))) ?? [] }
+        for (n, conversation) in all.enumerated() {
+            let start = now.addingTimeInterval(-Double(all.count - n) * 6 * 3600)
+            for line in conversation.utterances {
+                moments.append(Moment(id: moments.count, conversation: conversation.id, conversationTitle: conversation.id,
+                                      start: start.addingTimeInterval(line.start), speaker: line.speaker, text: line.text))
+            }
+        }
+        let clock = ContinuousClock.now
+        let index = RecallIndex(moments: moments)
+        print("Indexed \(moments.count) lines from \(all.count) conversations in \(ContinuousClock.now - clock)")
+        var hitAt5 = 0, answerable = 0, answeredRight = 0, declinedRight = 0, unanswerable = 0, wrong = 0
+        for question in questions {
+            let hits = index.search(question.question, now: now)
+            func isTarget(_ m: Moment) -> Bool {
+                guard let c = question.conversation, let q = question.quote else { return false }
+                return m.conversation == c && m.text.lowercased().contains(q.lowercased())
+            }
+            let rank = hits.prefix(5).firstIndex { isTarget($0.moment) }
+            let answer = (try? await RecallAnswerer().answer(question.question, from: hits, in: index, now: now))
+            if question.conversation != nil {
+                answerable += 1
+                if rank != nil { hitAt5 += 1 }
+                let right = answer?.found == true && answer!.citations.contains(where: isTarget)
+                if right { answeredRight += 1 } else if answer?.found == true { wrong += 1 }
+                print("\(right ? "✓" : "✗") \(question.question) — search rank \(rank.map { "\($0 + 1)" } ?? "–")")
+            } else {
+                unanswerable += 1
+                if answer?.found != true { declinedRight += 1 } else { wrong += 1 }
+                print("\(answer?.found != true ? "✓" : "✗") \(question.question) — (no answer exists)")
+            }
+            if verbose || answer == nil {
+                print("    \(answer?.text ?? "error") \(answer?.citations.map { "[\($0.speaker): \($0.text.prefix(60))]" }.joined(separator: " ") ?? "")")
+            }
+        }
+        print("""
+
+            Search: right moment in the top 5 for \(hitAt5)/\(answerable)
+            Answers: right and citing it \(answeredRight)/\(answerable); declined when nothing fits \(declinedRight)/\(unanswerable); confidently wrong \(wrong)
             """)
     }
 
