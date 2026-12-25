@@ -1,0 +1,29 @@
+{
+  "id": "04-hypothetical",
+  "source": "synthetic",
+  "note": "Daydreaming, not a plan",
+  "utterances": [
+    {
+      "speaker": "Neha",
+      "start": 0.0,
+      "end": 4.2,
+      "text": "If we ever go to Goa again we should totally rent scooters."
+    },
+    {
+      "speaker": "Me",
+      "start": 4.6,
+      "end": 7.8,
+      "text": "Ha, yes, and maybe stay near Palolem this time."
+    },
+    {
+      "speaker": "Neha",
+      "start": 8.1,
+      "end": 11.6,
+      "text": "One day. Not this year though, too much going on."
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": []
+  }
+}

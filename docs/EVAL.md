@@ -1,0 +1,71 @@
+# Measuring OpenListen's second brain
+
+To-dos, memory and reviews are only worth building if they're right more often than they're noise.
+The [research](research/second-brain/README.md) found that the best published action-item detection
+on meeting audio is about F1 0.43, and that a model scoring 0.94 on synthetic meetings fell below 0.1
+on real ones. So every change to extraction is measured on **real conversations**, labelled by hand.
+
+## Two sets
+
+| Set | Where | In git |
+|---|---|---|
+| Synthetic: fictional conversations, each aimed at one known failure (TV, hypotheticals, tasks already done, Hinglish, other people's promises) | `tools/eval/synthetic/` | yes |
+| Real: your own conversations exported from the phone | `eval/device/` | **never**: it's your life and other people's words (`eval/` is git-ignored) |
+
+## Run it
+
+```bash
+cd App/BeeKit
+swift run openlisten-eval ../../tools/eval/synthetic          # add --verbose to see every item
+swift run openlisten-eval ../../tools/eval/synthetic ../../eval/device
+```
+
+It runs the same extractor as the phone (Apple's on-device model, so it needs a Mac with Apple
+Intelligence on) and prints precision, recall, F1, how often the owner (you or someone else) is
+right, and to-dos made from TV or other media.
+
+## Add your conversations
+
+1. Copy the app's database off the phone (`default.store` plus its `-wal` and `-shm`):
+   `xcrun devicectl device copy from --device <udid> --domain-type appDataContainer --domain-identifier <bundle id> --source "Library/Application Support/default.store" --destination /tmp/db/default.store`
+2. `python3 tools/eval/export_conversations.py /tmp/db/default.store` writes one file per conversation
+   to `eval/device/`. Files already there keep their labels.
+3. Label each file: replace `"labels": null` with what *should* come out. `appItems` shows what the app
+   produced, as a starting point. Delete the copy of the database afterwards.
+
+## Labels
+
+```json
+"labels": {
+  "media": false,
+  "items": [
+    { "task": "Send Sam the deck", "owner": "me", "quote": "I'll send you the deck by Friday", "due": "Friday" },
+    { "task": "Arjun emails the client", "owner": "other", "quote": "I'll email them tomorrow morning" }
+  ]
+}
+```
+
+- **An item** is something that should land on a list: a promise you made, a request you accepted, a
+  note to yourself (`"owner": "me"`), or something someone else agreed to do for you (`"owner": "other"`,
+  the "waiting on" list).
+- **Not an item:** hypotheticals ("if we ever…"), vague intentions ("we should catch up sometime"),
+  things already done, requests you turned down, advice from TV or podcasts, promises reported second-hand.
+- **`quote`**: words copied exactly from the transcript. Scoring matches on these.
+- **`media`**: true if the conversation is TV, a podcast, a video or a song rather than people talking with you.
+
+## Baseline (25 December 2026)
+
+Today's extractor (`NoteTaker` in `BeePipeline`, Apple's model with 4,096 tokens on macOS 26.6), synthetic set, two runs:
+
+| | Run 1 | Run 2 |
+|---|---|---|
+| Precision | 40% | 39% |
+| Recall | 75% | 88% |
+| Owner right | 83% | 86% |
+| TV/media flag right | 11/13 | 12/13 |
+
+What goes wrong:
+- It copies the example in its own instructions: "Send the slides" appears in conversations with no slides.
+- It turns hypotheticals, tasks already done, vague intentions, second-hand reports and podcast advice into to-dos.
+- Hinglish is refused outright: Apple's model reports the language as unsupported.
+- Results vary between runs of the same input.

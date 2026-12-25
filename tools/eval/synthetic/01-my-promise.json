@@ -1,0 +1,36 @@
+{
+  "id": "01-my-promise",
+  "source": "synthetic",
+  "note": "Me commits to a colleague",
+  "utterances": [
+    {
+      "speaker": "Sam",
+      "start": 0.0,
+      "end": 3.8,
+      "text": "Did you get a chance to look at the quarterly numbers?"
+    },
+    {
+      "speaker": "Me",
+      "start": 4.2,
+      "end": 9.8,
+      "text": "Yeah, mostly. I'll send you the deck by Friday, I just need to fix the charts."
+    },
+    {
+      "speaker": "Sam",
+      "start": 10.2,
+      "end": 12.3,
+      "text": "Perfect, thanks. No rush before that."
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Send Sam the deck",
+        "owner": "me",
+        "quote": "I'll send you the deck by Friday",
+        "due": "Friday"
+      }
+    ]
+  }
+}

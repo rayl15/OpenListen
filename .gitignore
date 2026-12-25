@@ -23,3 +23,6 @@ device_secrets.json
 
 # Personal build scripts (team, device, Google client)
 *.local.sh
+
+# The evaluation set: real conversations, personal data
+/eval/

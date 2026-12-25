@@ -1,0 +1,29 @@
+{
+  "id": "12-reported-speech",
+  "source": "synthetic",
+  "note": "Someone absent promised something, reported second-hand",
+  "utterances": [
+    {
+      "speaker": "Me",
+      "start": 0.0,
+      "end": 3.5,
+      "text": "My manager said he'd approve the leave by next week."
+    },
+    {
+      "speaker": "Friend",
+      "start": 3.9,
+      "end": 6.7,
+      "text": "Nice, so you can finally book the trip."
+    },
+    {
+      "speaker": "Me",
+      "start": 7.1,
+      "end": 8.6,
+      "text": "Hopefully. Fingers crossed."
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": []
+  }
+}

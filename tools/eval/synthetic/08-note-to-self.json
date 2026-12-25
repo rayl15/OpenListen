@@ -1,0 +1,24 @@
+{
+  "id": "08-note-to-self",
+  "source": "synthetic",
+  "note": "Talking to oneself",
+  "utterances": [
+    {
+      "speaker": "Me",
+      "start": 0.0,
+      "end": 3.8,
+      "text": "Okay, remind me to call Mom tonight about the train tickets."
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Call Mom about the train tickets",
+        "owner": "me",
+        "quote": "remind me to call Mom tonight about the train tickets",
+        "due": "tonight"
+      }
+    ]
+  }
+}
