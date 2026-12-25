@@ -74,11 +74,11 @@ struct ConversationDetailView: View {
         }
         .confirmationDialog("Delete this conversation?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete Conversation and Audio", role: .destructive) {
-                store.processor.delete(conversation, withAudio: true)
+                store.forget(conversation, withAudio: true)
                 dismiss()
             }
             Button("Delete Notes Only", role: .destructive) {
-                store.processor.delete(conversation, withAudio: false)
+                store.forget(conversation, withAudio: false)
                 dismiss()
             }
         }

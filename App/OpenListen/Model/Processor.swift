@@ -805,7 +805,7 @@ final class Processor {
         }
     }
 
-    private func cutAudio(from start: Date, to end: Date) {
+    func cutAudio(from start: Date, to end: Date) {
         let segments = (try? context.fetch(FetchDescriptor<AudioSegment>(predicate: #Predicate { $0.start < end && !$0.audioDeleted && !$0.isOpen }))) ?? []
         for segment in segments where segment.end > start {
             do {

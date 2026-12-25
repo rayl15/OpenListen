@@ -138,6 +138,13 @@ final class BeeStore {
         setUpCapture()
         #if DEBUG
         DebugSamples.loadIfAsked(into: container.mainContext, processor: processor)
+        if ProcessInfo.processInfo.environment["OL_EXPORT"] != nil {
+            let context = container.mainContext
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(3))
+                do { print("OL_EXPORT \(try VaultExport.make(from: context).path)") } catch { print("OL_EXPORT failed: \(error)") }
+            }
+        }
         #endif
         if preview || UserDefaults.standard.bool(forKey: BeeStore.demoKey) {
             startDemo()

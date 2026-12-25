@@ -1,5 +1,6 @@
 import BeePipeline
 import BeeProtocol
+import SwiftData
 import SwiftUI
 
 struct SettingsView: View {
@@ -13,6 +14,10 @@ struct SettingsView: View {
     @AppStorage(Alerts.morningHourKey) private var morningHour = 8
     @AppStorage(BeeStore.autoAcceptKey) private var autoAccept = false
     @State private var confirmForget = false
+    @State private var forgetMinutes: Int?
+    @State private var vault: URL?
+    @State private var exporting = false
+    @State private var exportError: String?
     @State private var notificationsDenied = false
 
     var body: some View {
@@ -84,6 +89,40 @@ struct SettingsView: View {
                 .onChange(of: digest) { if $1 { requestNotifications() } }
                 .onChange(of: morning) { if $1 { requestNotifications() }; store.refreshBrief() }
                 .onChange(of: morningHour) { store.refreshBrief() }
+
+                Section {
+                    Menu("Forget the Last…") {
+                        ForEach([5, 15, 60], id: \.self) { minutes in
+                            Button("\(minutes) Minutes", role: .destructive) { forgetMinutes = minutes }
+                        }
+                    }
+                    if let vault {
+                        ShareLink(item: vault) { Label("Share Markdown Vault", systemImage: "square.and.arrow.up") }
+                    } else {
+                        Button {
+                            exporting = true
+                            do { vault = try VaultExport.make(from: store.container.mainContext) } catch { exportError = error.localizedDescription }
+                            exporting = false
+                        } label: {
+                            HStack {
+                                Text("Export as Markdown")
+                                if exporting { Spacer(); ProgressView() }
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Your Data")
+                } footer: {
+                    Text(exportError ?? "Forgetting deletes the audio, any conversation in that time with its notes and to-dos, and voice commands. The export is a folder of linked notes, one per conversation, person and day, that opens as an Obsidian vault.")
+                }
+                .confirmationDialog("Forget the last \(forgetMinutes ?? 0) minutes?", isPresented: Binding(get: { forgetMinutes != nil }, set: { if !$0 { forgetMinutes = nil } }), titleVisibility: .visible) {
+                    Button("Forget", role: .destructive) {
+                        if let minutes = forgetMinutes { store.forgetRecent(minutes: minutes) }
+                        forgetMinutes = nil
+                    }
+                } message: {
+                    Text("The audio, conversations and voice commands from that time are deleted from this iPhone. This can't be undone.")
+                }
 
                 Section {
                     Toggle("Low battery", isOn: $lowBattery)

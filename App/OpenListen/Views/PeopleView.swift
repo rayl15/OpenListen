@@ -47,7 +47,8 @@ struct Person: Hashable, Identifiable {
         var byName: [String: (name: String, conversations: [Conversation])] = [:]
         for conversation in conversations where !conversation.soundsLikeMedia {
             for speaker in conversation.speakers where !speaker.isMe {
-                guard let name = speaker.name?.trimmingCharacters(in: .whitespaces), !name.isEmpty else { continue }
+                guard let name = speaker.name?.trimmingCharacters(in: .whitespaces), !name.isEmpty,
+                      name.range(of: #"^Speaker \d+$"#, options: .regularExpression) == nil else { continue }
                 byName[name.lowercased(), default: (name, [])].conversations.append(conversation)
             }
         }

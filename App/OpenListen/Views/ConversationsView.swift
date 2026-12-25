@@ -141,7 +141,7 @@ private struct ConversationList: View {
                         NavigationLink(value: conversation) { ConversationRow(conversation: conversation) }
                     }
                     .onDelete { offsets in
-                        for index in offsets { store.processor.delete(group.items[index], withAudio: true) }
+                        for index in offsets { store.forget(group.items[index], withAudio: true) }
                     }
                 } header: {
                     Text(dayTitle(group.day))
