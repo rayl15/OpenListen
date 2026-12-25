@@ -967,6 +967,7 @@ final class BeeStore {
     }
 
     private func foregrounded() {
+        if LockedPhoneTest.isEnabled { log(.app, "OpenListen on screen") }
         processAutomatically()
         if link != .ready {
             // A reconnect that waited in the background (or gave up there) goes now.
@@ -978,6 +979,7 @@ final class BeeStore {
     }
 
     private func backgrounded() {
+        if LockedPhoneTest.isEnabled { log(.app, "OpenListen in the background") }
         // Heavy work started in the foreground must not carry on in the background on the Bluetooth
         // keep-alive: the CPU monitor would kill the app, and the capture with it.
         if processor.isRunning && processor.owner == .foreground { processor.cancel() }
@@ -1028,6 +1030,7 @@ final class BeeStore {
         }
         assistant.isAppActive = { [weak self] in self?.isActive ?? false }
         assistant.note = { [weak self] in self?.log(.other, $0) }
+        LockedPhoneTest.watchLock { [weak self] in self?.log(.app, $0) }
         processor.onDigest = { [weak self] note in
             guard Calendar.current.isDateInToday(note.day) else { return }
             self?.alerts.digest(day: note.day, headline: note.headline, commitments: note.commitments)
@@ -1080,6 +1083,11 @@ final class BeeStore {
             row?.closeReason = reason.rawValue
             try? context.save()
             BackgroundWork.scheduleNightly()
+            if !self.isActive, let row, !row.audioDeleted {
+                LockedPhoneTest.run(file: Library.recordings.appendingPathComponent(row.file),
+                                    seconds: Double(row.frames * 1024) / Double(max(row.sampleRate, 1)),
+                                    assistantName: self.assistant.name) { [weak self] in self?.log(.other, $0) }
+            }
             self.processAutomatically()
         }
         if persists {

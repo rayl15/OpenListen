@@ -30,6 +30,9 @@ Status as of December 2026. ✅ done · 🔨 next · ⏳ later
   (fetch exactly the email, then one plain-text answer). Starts with an eval set of real spoken commands.
 - 🔨 **Locked phone**: transcribe short "OK Vision" recordings with Apple's speech engine and answer with a
   model that needs no app GPU (Apple on-device or server model, Claude, a Mac), then notify for approval.
+  Not an option: LFM3 on the CPU. MLX on an M-series Mac's CPU took 6 minutes for one token (December 2026).
+  Settings → Processing → Experiment → "Test on a locked phone" logs whether Apple Speech and Apple's model
+  run for a recording that ends while the app is in the background.
 - ✅ Each processed conversation (summary + transcript) goes into `MemoryStore` for the assistant to search.
 - 🔨 **Models screen**: test the connection, set the ceiling per task. Defaults: everything on-device.
 - 🔨 In `Processor.summarize`, use `NoteTaker` when the summarize task routes to on-device, and
