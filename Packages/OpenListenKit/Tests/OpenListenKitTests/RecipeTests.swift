@@ -91,13 +91,13 @@ import OpenListenAI
 
     @Test func draftsAReplyAfterApproval() async throws {
         let inbox = Inbox()
-        let (recipes, writer, confirmations) = recipes(inbox, writes: ["Subject: Re: Lunch\nHi Priya,\n\nFriday works for me.\n\nSee you then!"])
+        let (recipes, writer, confirmations) = recipes(inbox, writes: ["Subject: Re: Lunch\nHi Sam,\n\nFriday works for me.\n\nSee you then!"])
         let result = try #require(try await recipes.run(.draftReply(to: "Priya", saying: "Friday works")))
         #expect(inbox.queries == ["from:Priya"])
         #expect(writer.requests.first?.messages.last?.content.contains("What the user wants to say: Friday works") == true)
         let preview = try #require(confirmations.shown.first)
         #expect(preview.toolName == "gmail_draft_reply")
-        #expect(preview.detail.hasSuffix("Hi Priya,\n\nFriday works for me.\n\nSee you then!")) // subject line dropped
+        #expect(preview.detail.hasSuffix("Hi Priya,\n\nFriday works for me.\n\nSee you then!")) // our greeting, not the model's
         #expect(inbox.drafts.count == 1)
         #expect(result.answer == "Saved a draft reply to Priya in Gmail. It hasn't been sent.")
     }
@@ -118,6 +118,17 @@ import OpenListenAI
         #expect(writer.requests.isEmpty)
         #expect(confirmations.shown.isEmpty)
         #expect(inbox.drafts.isEmpty)
+    }
+
+    @Test func greetsPeopleByNameAndShopsPlainly() {
+        #expect(GmailRecipes.greeting(for: "Priya Nair <priya@example.com>") == "Hi Priya,")
+        #expect(GmailRecipes.greeting(for: "PRIYA NAIR <priya@example.com>") == "Hi Priya,")
+        #expect(GmailRecipes.greeting(for: "Best Buy Year-End Sale <BestBuy@email.bestbuy.com>") == "Hi,")
+        #expect(GmailRecipes.greeting(for: "Thomas Cook <offers@thomascook.in>") == "Hi,")
+        #expect(GmailRecipes.greeting(for: "Apollo 24|7 <updates@updates.apollo247.com>") == "Hi,")
+        #expect(GmailRecipes.greeting(for: "priya@example.com") == "Hi,")
+        #expect(GmailRecipes.withoutGreeting("Hi Sam,\n\nThanks!") == "Thanks!")
+        #expect(GmailRecipes.withoutGreeting("Hiking on Friday works.") == "Hiking on Friday works.")
     }
 
     @Test func leavesOtherCommandsToTheAgent() async throws {
@@ -152,6 +163,31 @@ struct AppleRouterLiveTests {
         #expect(confirmations.shown.first?.detail.localizedCaseInsensitiveContains("friday") == true)
         #expect(inbox.drafts.count == 1)
         #expect(reply.answer.hasPrefix("Saved a draft reply to Priya"))
+    }
+
+    /// The case that went wrong on the phone: a shop's email addressed to the user by name.
+    @Test func greetsTheSenderNotTheUser() async throws {
+        let shop: JSONValue = ["id": "m1", "threadId": "t1", "snippet": "", "payload": [
+            "mimeType": "text/plain",
+            "headers": [["name": "From", "value": "Best Buy Year-End Sale <BestBuy@email.bestbuy.com>"],
+                        ["name": "To", "value": "SAM LEE <sam@example.com>"], ["name": "Subject", "value": "Your Year-End Sale starts here"],
+                        ["name": "Message-ID", "value": "<m1@example.com>"]],
+            "body": ["data": .string(GmailConnector.base64URLEncode(Data("Hi Sam, our biggest sale of the year is on. Shop now.".utf8)))],
+        ]]
+        let session = MockURLProtocol.session { request in
+            switch (request.httpMethod ?? "", request.url?.path() ?? "") {
+            case ("GET", "/gmail/v1/users/me/messages"): (200, [:], json(["messages": [["id": "m1"]]]))
+            case ("GET", "/gmail/v1/users/me/messages/m1"): (200, [:], json(shop))
+            default: (200, [:], json(["id": "d1"]))
+            }
+        }
+        let confirmations = RecordingConfirmations(.reject(reason: nil))
+        let recipes = GmailRecipes(gmail: GmailConnector(tokens: StaticToken("tok"), bodyLimit: 1_200, http: HTTPClient(session: session)),
+                                   writer: AppleOnDeviceProvider(), confirmations: confirmations)
+        _ = try await recipes.run(.draftReply(to: nil, saying: "thank you"))
+        let draft = try #require(confirmations.shown.first?.detail)
+        print("SHOP DRAFT \(draft)")
+        #expect(!draft.contains("Hi Sam"))
     }
 
     @Test(arguments: [

@@ -53,14 +53,21 @@ public struct GmailRecipes: Sendable {
         }
         let email = message.text(limit: gmail.bodyLimit)
         var events: [AgentEvent] = [.usedTool(name: "gmail_latest", arguments: ["query": .string(query)], result: email)]
-        let body = Self.withoutSubject(try await write(Self.replyInstructions,
-                                                      "The email:\n\(email)\n\nWhat the user wants to say: \(saying)"))
+        let sender = Self.displayName(message.from)
+        // The greeting is ours: a small model copies the one in the email, which greets the user.
+        let text = Self.withoutGreeting(Self.withoutSubject(try await write(Self.replyInstructions, """
+            The email:
+            \(email)
+
+            What the user wants to say: \(saying)
+            """)))
+        let body = Self.greeting(for: message.from) + "\n\n" + text
         guard let draft = try await gmail.tools().first(where: { $0.spec.name == "gmail_draft_reply" }) else {
             throw ToolError("Gmail drafts aren't available.")
         }
         var arguments: JSONValue = ["id": .string(message.id), "body": .string(body)]
         let preview = await draft.preview(arguments)
-        let name = Self.displayName(message.from)
+        let name = sender
         switch await confirmations.confirm(preview) {
         case .approve:
             events.append(.confirmed(preview))
@@ -101,11 +108,35 @@ public struct GmailRecipes: Sendable {
         """
 
     static let replyInstructions = """
-        Write the body of the user's reply to this email, in their voice. Plain text, short and ready to send: \
-        a greeting with the sender's first name, what the user wants to say, and a short closing line, without \
-        a signature or name. Say only what the user asked to say; don't add promises, dates or details they \
+        Write the user's reply to this email, in their voice, without a greeting (it's added separately): what \
+        the user wants to say, then a short closing line such as "Thanks" or "Best", without a name. Plain text, \
+        short and ready to send. Say only what the user asked to say; don't add promises, dates or details they \
         didn't give. No subject line, no markdown.
         """
+
+    /// "Hi Priya," for a person; "Hi," for a shop, a team or a no-reply address.
+    static func greeting(for from: String) -> String {
+        let name = displayName(from)
+        let address = from.split(separator: "<").dropFirst().first.map { $0.lowercased() } ?? from.lowercased()
+        let mailbox = address.split(separator: "@").first.map(String.init) ?? ""
+        let roles = ["noreply", "no-reply", "donotreply", "info", "update", "alert", "offer", "newsletter", "news", "hello",
+                     "support", "team", "marketing", "notification", "mailer", "sales", "estatement", "service", "contact", "admin"]
+        let words = name.split(separator: " ")
+        let personLike = (1...3).contains(words.count) && words.allSatisfy { $0.allSatisfy { $0.isLetter || $0 == "-" || $0 == "'" } }
+        guard personLike, !roles.contains(where: { mailbox.contains($0) }), name != from, let first = words.first else { return "Hi," }
+        return "Hi \(first.prefix(1).uppercased() + first.dropFirst().lowercased()),"
+    }
+
+    /// A greeting line the model wrote anyway.
+    static func withoutGreeting(_ text: String) -> String {
+        var lines = text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        if let first = lines.first?.trimmingCharacters(in: .whitespaces).lowercased(),
+           ["hi", "hello", "hey", "dear"].contains(where: { first == $0 || first.hasPrefix($0 + " ") || first.hasPrefix($0 + ",") }),
+           first.count < 40 {
+            lines.removeFirst()
+        }
+        return lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 
     /// "Priya Nair <priya@example.com>" → "Priya Nair".
     static func displayName(_ from: String) -> String {
