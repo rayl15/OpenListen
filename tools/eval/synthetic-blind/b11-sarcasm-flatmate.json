@@ -1,0 +1,72 @@
+{
+  "id": "b11-sarcasm-flatmate",
+  "source": "synthetic",
+  "note": "Flatmates; sarcastic promises followed by real ones",
+  "utterances": [
+    {
+      "speaker": "Jess",
+      "start": 0.0,
+      "end": 3.2,
+      "text": "so the dishes have been sitting there since thursday"
+    },
+    {
+      "speaker": "Me",
+      "start": 3.7,
+      "end": 8.7,
+      "text": "oh sure, i'll clean the whole flat tonight, right after i win the lottery"
+    },
+    {
+      "speaker": "Jess",
+      "start": 9.2,
+      "end": 10.4,
+      "text": "very funny"
+    },
+    {
+      "speaker": "Me",
+      "start": 10.9,
+      "end": 13.8,
+      "text": "and then i'll repaint the kitchen, why not"
+    },
+    {
+      "speaker": "Jess",
+      "start": 14.3,
+      "end": 18.6,
+      "text": "seriously though, the bins go out tomorrow morning and it's your week"
+    },
+    {
+      "speaker": "Me",
+      "start": 19.1,
+      "end": 22.7,
+      "text": "yeah fair, bins are mine tomorrow, i'll set an alarm"
+    },
+    {
+      "speaker": "Jess",
+      "start": 23.2,
+      "end": 25.7,
+      "text": "fine, i'll do the dishes tonight then"
+    },
+    {
+      "speaker": "Me",
+      "start": 26.2,
+      "end": 27.4,
+      "text": "you're a legend"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Take the bins out",
+        "owner": "me",
+        "quote": "bins are mine tomorrow",
+        "due": "tomorrow morning"
+      },
+      {
+        "task": "Jess does the dishes",
+        "owner": "other",
+        "quote": "fine, i'll do the dishes tonight then",
+        "due": "tonight"
+      }
+    ]
+  }
+}

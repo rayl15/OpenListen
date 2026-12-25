@@ -1,0 +1,66 @@
+{
+  "id": "h11-hinglish-udhaar",
+  "source": "synthetic",
+  "note": "Hinglish with a friend: he promises to return money; Me declines a match invite",
+  "utterances": [
+    {
+      "speaker": "Vikram",
+      "start": 0.0,
+      "end": 3.2,
+      "text": "Bhai, sorry yaar, abhi tak paise nahi lautaye"
+    },
+    {
+      "speaker": "Me",
+      "start": 3.8,
+      "end": 5.7,
+      "text": "Arre koi baat nahi"
+    },
+    {
+      "speaker": "Vikram",
+      "start": 6.5,
+      "end": 11.4,
+      "text": "Nahi nahi, tere paise main salary aate hi lauta dunga, 1st tak pakka"
+    },
+    {
+      "speaker": "Me",
+      "start": 11.8,
+      "end": 14.0,
+      "text": "Koi tension nahi, aaram se"
+    },
+    {
+      "speaker": "Vikram",
+      "start": 14.6,
+      "end": 19.2,
+      "text": "Aur sun, kal match dekhne chalein? Stadium ke tickets hain mere paas"
+    },
+    {
+      "speaker": "Me",
+      "start": 20.0,
+      "end": 23.9,
+      "text": "Nahi yaar kal nahi ho payega, office mein release hai"
+    },
+    {
+      "speaker": "Vikram",
+      "start": 24.3,
+      "end": 26.9,
+      "text": "Arre yaar, theek hai, next time"
+    },
+    {
+      "speaker": "Me",
+      "start": 27.5,
+      "end": 29.1,
+      "text": "pakka next time"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Vikram returns the money",
+        "owner": "other",
+        "quote": "tere paise main salary aate hi lauta dunga, 1st tak pakka",
+        "due": "1st tak"
+      }
+    ]
+  }
+}

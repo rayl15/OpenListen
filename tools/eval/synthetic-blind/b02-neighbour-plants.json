@@ -1,0 +1,71 @@
+{
+  "id": "b02-neighbour-plants",
+  "source": "synthetic",
+  "note": "Neighbour leaving town; 'consider it done' acceptance, neighbour leaves the key, one thing already done",
+  "utterances": [
+    {
+      "speaker": "Mrs. Kapoor",
+      "start": 0.0,
+      "end": 3.6,
+      "text": "beta we're off to shimla on friday for ten days"
+    },
+    {
+      "speaker": "Me",
+      "start": 4.1,
+      "end": 5.5,
+      "text": "oh nice lucky you"
+    },
+    {
+      "speaker": "Mrs. Kapoor",
+      "start": 6.0,
+      "end": 11.0,
+      "text": "the only worry is the plants, the tulsa especially, it needs water every evening"
+    },
+    {
+      "speaker": "Me",
+      "start": 11.5,
+      "end": 14.4,
+      "text": "consider it done aunty, every evening after work"
+    },
+    {
+      "speaker": "Mrs. Kapoor",
+      "start": 14.9,
+      "end": 19.9,
+      "text": "you're a gem. i'll leave the spare key with the watchman before we go"
+    },
+    {
+      "speaker": "Me",
+      "start": 20.4,
+      "end": 21.6,
+      "text": "perfect"
+    },
+    {
+      "speaker": "Mrs. Kapoor",
+      "start": 22.1,
+      "end": 25.7,
+      "text": "the newspaper i've already stopped, so don't worry about that"
+    },
+    {
+      "speaker": "Me",
+      "start": 26.2,
+      "end": 28.0,
+      "text": "okay have a lovely trip"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Water Mrs. Kapoor's plants every evening while she's away",
+        "owner": "me",
+        "quote": "consider it done aunty, every evening after work"
+      },
+      {
+        "task": "Mrs. Kapoor leaves the spare key with the watchman",
+        "owner": "other",
+        "quote": "i'll leave the spare key with the watchman before we go",
+        "due": "before we go"
+      }
+    ]
+  }
+}

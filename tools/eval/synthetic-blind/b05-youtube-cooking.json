@@ -1,0 +1,59 @@
+{
+  "id": "b05-youtube-cooking",
+  "source": "synthetic",
+  "note": "YouTube cooking video playing; instructions and creator promises, nothing for Me",
+  "utterances": [
+    {
+      "speaker": "Speaker 1",
+      "start": 0.0,
+      "end": 4.7,
+      "text": "hey guys welcome back to the channel, today we're making punjabi rajma chawal"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 5.2,
+      "end": 11.0,
+      "text": "so first thing you're gonna want to do is soak the rajma overnight, don't skip this"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 11.5,
+      "end": 16.5,
+      "text": "if you forget just pressure cook it for an extra ten minutes, no stress"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 17.0,
+      "end": 22.0,
+      "text": "now heat ghee, add cumin, then the onions, cook them till they're golden brown"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 22.5,
+      "end": 26.1,
+      "text": "i'll link my homemade garam masala recipe in the description"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 26.6,
+      "end": 32.4,
+      "text": "and if you're enjoying this make sure you smash that subscribe button and hit the bell"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 32.9,
+      "end": 37.2,
+      "text": "next week i'm doing a full hyderabadi biryani video so stay tuned"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 37.7,
+      "end": 41.3,
+      "text": "you should definitely try this with jeera rice, trust me"
+    }
+  ],
+  "labels": {
+    "media": true,
+    "items": []
+  }
+}

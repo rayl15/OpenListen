@@ -1,0 +1,72 @@
+{
+  "id": "b24-kid-permission-slip",
+  "source": "synthetic",
+  "note": "Child's requests accepted with 'yep' and 'no worries'; one declined; the other parent's promise reported",
+  "utterances": [
+    {
+      "speaker": "Aarav",
+      "start": 0.0,
+      "end": 5.8,
+      "text": "papa my permission slip for the zoo trip has to be signed tonight, it's due tomorrow"
+    },
+    {
+      "speaker": "Me",
+      "start": 6.3,
+      "end": 8.5,
+      "text": "yep, leave it on the table"
+    },
+    {
+      "speaker": "Aarav",
+      "start": 9.0,
+      "end": 13.3,
+      "text": "and i need two hundred rupees for the bake sale on thursday"
+    },
+    {
+      "speaker": "Me",
+      "start": 13.8,
+      "end": 15.0,
+      "text": "no worries"
+    },
+    {
+      "speaker": "Aarav",
+      "start": 15.5,
+      "end": 17.7,
+      "text": "and can we get a dog"
+    },
+    {
+      "speaker": "Me",
+      "start": 18.2,
+      "end": 19.4,
+      "text": "nice try"
+    },
+    {
+      "speaker": "Aarav",
+      "start": 19.9,
+      "end": 23.5,
+      "text": "mumma said she'll take me for the haircut on sunday"
+    },
+    {
+      "speaker": "Me",
+      "start": 24.0,
+      "end": 25.2,
+      "text": "ok good"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Sign Aarav's zoo trip permission slip",
+        "owner": "me",
+        "quote": "my permission slip for the zoo trip has to be signed tonight, it's due tomorrow",
+        "due": "tonight"
+      },
+      {
+        "task": "Give Aarav 200 rupees for the bake sale",
+        "owner": "me",
+        "quote": "and i need two hundred rupees for the bake sale on thursday",
+        "due": "thursday"
+      }
+    ]
+  }
+}

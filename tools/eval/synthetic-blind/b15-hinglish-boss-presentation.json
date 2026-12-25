@@ -1,0 +1,60 @@
+{
+  "id": "b15-hinglish-boss-presentation",
+  "source": "synthetic",
+  "note": "Hinglish with boss: 'ji sir', 'ho jayega', plus a hypothetical extra task",
+  "utterances": [
+    {
+      "speaker": "Sharma Sir",
+      "start": 0.0,
+      "end": 5.0,
+      "text": "haan suno, friday ko board meeting hai, quarterly numbers ki presentation tumhe banani hai"
+    },
+    {
+      "speaker": "Me",
+      "start": 5.5,
+      "end": 6.7,
+      "text": "ji sir"
+    },
+    {
+      "speaker": "Sharma Sir",
+      "start": 7.2,
+      "end": 11.5,
+      "text": "aur last time jaisa nahi, slides kam rakhna, das se zyada nahi"
+    },
+    {
+      "speaker": "Me",
+      "start": 12.0,
+      "end": 16.0,
+      "text": "ji sir, ho jayega, thursday shaam tak aapko draft bhej dunga"
+    },
+    {
+      "speaker": "Sharma Sir",
+      "start": 16.5,
+      "end": 21.9,
+      "text": "achha. aur agar cfo aaye toh unke liye ek alag summary bhi banana padega shayad"
+    },
+    {
+      "speaker": "Me",
+      "start": 22.4,
+      "end": 25.6,
+      "text": "theek hai sir, woh confirm ho toh bata dijiye"
+    },
+    {
+      "speaker": "Sharma Sir",
+      "start": 26.1,
+      "end": 27.3,
+      "text": "dekhte hain. chalo"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Make the quarterly numbers presentation for the board meeting",
+        "owner": "me",
+        "quote": "ji sir, ho jayega, thursday shaam tak aapko draft bhej dunga",
+        "due": "thursday shaam"
+      }
+    ]
+  }
+}

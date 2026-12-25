@@ -1,0 +1,78 @@
+{
+  "id": "h24-ca-taxes",
+  "source": "synthetic",
+  "note": "Call with a chartered accountant: Me accepts sending documents with a bare 'ok'; the CA promises to file; podcast advice is not an item",
+  "utterances": [
+    {
+      "speaker": "CA Gupta",
+      "start": 0.0,
+      "end": 4.9,
+      "text": "Hello, so for this year's return I need a few things from you"
+    },
+    {
+      "speaker": "Me",
+      "start": 5.5,
+      "end": 7.1,
+      "text": "Yes tell me"
+    },
+    {
+      "speaker": "CA Gupta",
+      "start": 7.9,
+      "end": 12.5,
+      "text": "Send me your Form 16 and the rent receipts by the 15th"
+    },
+    {
+      "speaker": "Me",
+      "start": 12.9,
+      "end": 13.8,
+      "text": "ok"
+    },
+    {
+      "speaker": "CA Gupta",
+      "start": 14.4,
+      "end": 18.6,
+      "text": "Once I get them I'll file your return within the week"
+    },
+    {
+      "speaker": "Me",
+      "start": 19.4,
+      "end": 26.3,
+      "text": "Great. One question, someone on a podcast said I should put everything in ELSS for tax saving, should I?"
+    },
+    {
+      "speaker": "CA Gupta",
+      "start": 26.7,
+      "end": 32.2,
+      "text": "It depends, we can discuss when you come in. Don't do anything based on podcasts"
+    },
+    {
+      "speaker": "Me",
+      "start": 32.8,
+      "end": 34.1,
+      "text": "haha okay"
+    },
+    {
+      "speaker": "CA Gupta",
+      "start": 34.9,
+      "end": 36.5,
+      "text": "Okay then, bye"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Send the CA Form 16 and rent receipts",
+        "owner": "me",
+        "quote": "Send me your Form 16 and the rent receipts by the 15th",
+        "due": "by the 15th"
+      },
+      {
+        "task": "CA Gupta files the income tax return",
+        "owner": "other",
+        "quote": "Once I get them I'll file your return within the week",
+        "due": "within the week"
+      }
+    ]
+  }
+}

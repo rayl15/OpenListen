@@ -1,0 +1,78 @@
+{
+  "id": "b27-gp-appointment",
+  "source": "synthetic",
+  "note": "GP appointment in London: Me books a test, doctor sends a referral, doctor relays TV health advice",
+  "utterances": [
+    {
+      "speaker": "Dr. Patel",
+      "start": 0.0,
+      "end": 4.7,
+      "text": "so the bloods from last time look mostly fine, cholesterol's a touch high"
+    },
+    {
+      "speaker": "Me",
+      "start": 5.2,
+      "end": 6.4,
+      "text": "ok"
+    },
+    {
+      "speaker": "Dr. Patel",
+      "start": 6.9,
+      "end": 10.1,
+      "text": "i'd like to repeat them in six weeks, fasting"
+    },
+    {
+      "speaker": "Me",
+      "start": 10.6,
+      "end": 13.5,
+      "text": "sure, i'll book the fasting test online tonight"
+    },
+    {
+      "speaker": "Dr. Patel",
+      "start": 14.0,
+      "end": 19.8,
+      "text": "and the mole on your back, i'll send a referral to the dermatology clinic this week"
+    },
+    {
+      "speaker": "Me",
+      "start": 20.3,
+      "end": 22.1,
+      "text": "how long's the wait usually"
+    },
+    {
+      "speaker": "Dr. Patel",
+      "start": 22.6,
+      "end": 24.4,
+      "text": "a few weeks, it varies"
+    },
+    {
+      "speaker": "Dr. Patel",
+      "start": 24.9,
+      "end": 32.8,
+      "text": "there was a programme on the bbc last night saying everyone should take vitamin d in winter, not a bad idea honestly"
+    },
+    {
+      "speaker": "Me",
+      "start": 33.3,
+      "end": 34.5,
+      "text": "noted"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Book the fasting blood test",
+        "owner": "me",
+        "quote": "i'll book the fasting test online tonight",
+        "due": "tonight"
+      },
+      {
+        "task": "Dr. Patel sends the dermatology referral",
+        "owner": "other",
+        "quote": "i'll send a referral to the dermatology clinic this week",
+        "due": "this week"
+      }
+    ]
+  }
+}

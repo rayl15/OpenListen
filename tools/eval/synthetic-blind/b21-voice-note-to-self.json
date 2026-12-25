@@ -1,0 +1,66 @@
+{
+  "id": "b21-voice-note-to-self",
+  "source": "synthetic",
+  "note": "Me alone dictating reminders, one already done",
+  "utterances": [
+    {
+      "speaker": "Me",
+      "start": 0.0,
+      "end": 2.5,
+      "text": "ok note to self while i remember"
+    },
+    {
+      "speaker": "Me",
+      "start": 3.0,
+      "end": 7.0,
+      "text": "tomorrow i'm calling the bank first thing about that double charge"
+    },
+    {
+      "speaker": "Me",
+      "start": 7.5,
+      "end": 12.9,
+      "text": "and the passport expires in march so the renewal has to go in before february"
+    },
+    {
+      "speaker": "Me",
+      "start": 13.4,
+      "end": 17.7,
+      "text": "remind me to pick up dad's prescription on the way home friday"
+    },
+    {
+      "speaker": "Me",
+      "start": 18.2,
+      "end": 22.2,
+      "text": "oh and i already paid the electricity bill so that's sorted"
+    },
+    {
+      "speaker": "Me",
+      "start": 22.7,
+      "end": 23.9,
+      "text": "ok that's it"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Call the bank about the double charge",
+        "owner": "me",
+        "quote": "tomorrow i'm calling the bank first thing about that double charge",
+        "due": "tomorrow"
+      },
+      {
+        "task": "Submit passport renewal",
+        "owner": "me",
+        "quote": "the passport expires in march so the renewal has to go in before february",
+        "due": "before february"
+      },
+      {
+        "task": "Pick up dad's prescription",
+        "owner": "me",
+        "quote": "remind me to pick up dad's prescription on the way home friday",
+        "due": "friday"
+      }
+    ]
+  }
+}

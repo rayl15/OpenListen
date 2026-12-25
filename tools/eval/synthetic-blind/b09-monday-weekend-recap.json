@@ -1,0 +1,72 @@
+{
+  "id": "b09-monday-weekend-recap",
+  "source": "synthetic",
+  "note": "Colleague narrates his weekend; one real promise at the end without 'I'll'",
+  "utterances": [
+    {
+      "speaker": "Tom",
+      "start": 0.0,
+      "end": 1.2,
+      "text": "morning, good weekend"
+    },
+    {
+      "speaker": "Me",
+      "start": 1.7,
+      "end": 2.9,
+      "text": "quiet one, you"
+    },
+    {
+      "speaker": "Tom",
+      "start": 3.4,
+      "end": 7.7,
+      "text": "went up to the lake district, did the scafell hike on saturday"
+    },
+    {
+      "speaker": "Me",
+      "start": 8.2,
+      "end": 10.0,
+      "text": "nice how was the weather"
+    },
+    {
+      "speaker": "Tom",
+      "start": 10.5,
+      "end": 14.5,
+      "text": "awful, rained the whole way up, my boots are still drying"
+    },
+    {
+      "speaker": "Tom",
+      "start": 15.0,
+      "end": 18.2,
+      "text": "sunday we just did the pub and drove back"
+    },
+    {
+      "speaker": "Me",
+      "start": 18.7,
+      "end": 19.9,
+      "text": "sounds about right"
+    },
+    {
+      "speaker": "Tom",
+      "start": 20.4,
+      "end": 24.7,
+      "text": "oh by the way you've still got my laptop charger from thursday"
+    },
+    {
+      "speaker": "Me",
+      "start": 25.2,
+      "end": 28.8,
+      "text": "oh god yes, it's in my car, tomorrow for sure"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Return Tom's laptop charger",
+        "owner": "me",
+        "quote": "it's in my car, tomorrow for sure",
+        "due": "tomorrow"
+      }
+    ]
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "id": "h03-family-dinner",
+  "source": "synthetic",
+  "note": "Long family dinner, mostly chit-chat; one accepted request and one promise from the sister buried in it, plus a hypothetical trip",
+  "utterances": [
+    {
+      "speaker": "Mom",
+      "start": 0.0,
+      "end": 4.6,
+      "text": "Pass the dal, and who wants more rotis, I'm making two more"
+    },
+    {
+      "speaker": "Dad",
+      "start": 5.2,
+      "end": 7.4,
+      "text": "Not for me, I'm full"
+    },
+    {
+      "speaker": "Riya",
+      "start": 8.2,
+      "end": 9.8,
+      "text": "I'll take one"
+    },
+    {
+      "speaker": "Me",
+      "start": 10.2,
+      "end": 12.1,
+      "text": "One for me also"
+    },
+    {
+      "speaker": "Dad",
+      "start": 12.7,
+      "end": 16.3,
+      "text": "Did you see the match yesterday? What a finish"
+    },
+    {
+      "speaker": "Me",
+      "start": 17.1,
+      "end": 22.3,
+      "text": "I saw only the last two overs, the office call went on till ten"
+    },
+    {
+      "speaker": "Riya",
+      "start": 22.7,
+      "end": 24.9,
+      "text": "Your office calls never end"
+    },
+    {
+      "speaker": "Me",
+      "start": 25.5,
+      "end": 27.4,
+      "text": "tell me about it"
+    },
+    {
+      "speaker": "Dad",
+      "start": 28.2,
+      "end": 32.4,
+      "text": "That boy, the new opener, he's going to be very good"
+    },
+    {
+      "speaker": "Mom",
+      "start": 32.8,
+      "end": 36.7,
+      "text": "Enough cricket. Did anyone call Bua? It was her anniversary"
+    },
+    {
+      "speaker": "Riya",
+      "start": 37.3,
+      "end": 39.9,
+      "text": "I messaged her in the morning"
+    },
+    {
+      "speaker": "Mom",
+      "start": 40.7,
+      "end": 44.6,
+      "text": "Good. Nani is coming for Diwali, did I tell you?"
+    },
+    {
+      "speaker": "Me",
+      "start": 45.0,
+      "end": 46.3,
+      "text": "No, when?"
+    },
+    {
+      "speaker": "Mom",
+      "start": 46.9,
+      "end": 51.5,
+      "text": "Second week, she wants to come by train, she doesn't like flying"
+    },
+    {
+      "speaker": "Dad",
+      "start": 52.3,
+      "end": 55.5,
+      "text": "She says the plane makes her ears hurt"
+    },
+    {
+      "speaker": "Mom",
+      "start": 55.9,
+      "end": 63.1,
+      "text": "Beta, can you book her train tickets, the AC two tier, you know how to do it on the app"
+    },
+    {
+      "speaker": "Me",
+      "start": 63.7,
+      "end": 66.3,
+      "text": "Okay I'll book it this weekend"
+    },
+    {
+      "speaker": "Mom",
+      "start": 67.1,
+      "end": 69.7,
+      "text": "Lower berth, remember, she can't climb"
+    },
+    {
+      "speaker": "Me",
+      "start": 70.1,
+      "end": 73.3,
+      "text": "I'll need her ID details for the booking"
+    },
+    {
+      "speaker": "Riya",
+      "start": 73.9,
+      "end": 80.1,
+      "text": "I have a photo of her Aadhaar on my phone, I'll send it to you after dinner"
+    },
+    {
+      "speaker": "Me",
+      "start": 80.9,
+      "end": 81.8,
+      "text": "perfect"
+    },
+    {
+      "speaker": "Dad",
+      "start": 82.2,
+      "end": 84.8,
+      "text": "This sabzi is very good today"
+    },
+    {
+      "speaker": "Mom",
+      "start": 85.4,
+      "end": 89.3,
+      "text": "It's the new masala from the shop near the temple"
+    },
+    {
+      "speaker": "Riya",
+      "start": 90.1,
+      "end": 97.3,
+      "text": "Remember the fish curry we had in Goa? If we ever go back we should stay at that same homestay"
+    },
+    {
+      "speaker": "Dad",
+      "start": 97.7,
+      "end": 101.3,
+      "text": "That place was nice, the owner was very friendly"
+    },
+    {
+      "speaker": "Me",
+      "start": 101.9,
+      "end": 104.5,
+      "text": "And the beach was right there"
+    },
+    {
+      "speaker": "Mom",
+      "start": 105.3,
+      "end": 106.9,
+      "text": "Who wants kheer"
+    },
+    {
+      "speaker": "Riya",
+      "start": 107.3,
+      "end": 108.2,
+      "text": "Me"
+    },
+    {
+      "speaker": "Me",
+      "start": 108.8,
+      "end": 110.4,
+      "text": "half bowl only"
+    },
+    {
+      "speaker": "Dad",
+      "start": 111.2,
+      "end": 114.8,
+      "text": "Half bowl, he says. Then he'll take another half"
+    },
+    {
+      "speaker": "Me",
+      "start": 115.2,
+      "end": 116.1,
+      "text": "probably"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Book Nani's train tickets for Diwali",
+        "owner": "me",
+        "quote": "can you book her train tickets",
+        "due": "this weekend"
+      },
+      {
+        "task": "Riya sends a photo of Nani's Aadhaar",
+        "owner": "other",
+        "quote": "I'll send it to you after dinner",
+        "due": "after dinner"
+      }
+    ]
+  }
+}

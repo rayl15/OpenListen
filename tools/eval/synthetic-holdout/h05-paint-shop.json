@@ -1,0 +1,84 @@
+{
+  "id": "h05-paint-shop",
+  "source": "synthetic",
+  "note": "Hardware shop counter: shopkeeper keeps an item aside, Me promises to pick it up",
+  "utterances": [
+    {
+      "speaker": "Shopkeeper",
+      "start": 0.0,
+      "end": 2.9,
+      "text": "Haan sir, bataiye, what do you need?"
+    },
+    {
+      "speaker": "Me",
+      "start": 3.5,
+      "end": 7.7,
+      "text": "Asian paints, the five litre can, shade code is ivory mist"
+    },
+    {
+      "speaker": "Shopkeeper",
+      "start": 8.5,
+      "end": 12.7,
+      "text": "Five litre is finished sir, only one litre cans are there"
+    },
+    {
+      "speaker": "Me",
+      "start": 13.1,
+      "end": 16.0,
+      "text": "oh. when will the five litre come"
+    },
+    {
+      "speaker": "Shopkeeper",
+      "start": 16.6,
+      "end": 22.1,
+      "text": "Stock comes on Tuesday. I'll keep one aside for you when it comes, don't worry."
+    },
+    {
+      "speaker": "Me",
+      "start": 22.9,
+      "end": 26.1,
+      "text": "Okay, I'll come pick it up Wednesday evening."
+    },
+    {
+      "speaker": "Shopkeeper",
+      "start": 26.5,
+      "end": 29.7,
+      "text": "Fine sir. Brush and roller also you want?"
+    },
+    {
+      "speaker": "Me",
+      "start": 30.3,
+      "end": 34.2,
+      "text": "I have those, just give me the masking tape now"
+    },
+    {
+      "speaker": "Shopkeeper",
+      "start": 35.0,
+      "end": 36.3,
+      "text": "Sixty rupees"
+    },
+    {
+      "speaker": "Me",
+      "start": 36.7,
+      "end": 38.3,
+      "text": "Here, UPI done"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Shopkeeper keeps a five litre can of paint aside",
+        "owner": "other",
+        "quote": "I'll keep one aside for you when it comes",
+        "due": "Tuesday"
+      },
+      {
+        "task": "Pick up the paint from the shop",
+        "owner": "me",
+        "quote": "I'll come pick it up Wednesday evening",
+        "due": "Wednesday evening"
+      }
+    ]
+  }
+}

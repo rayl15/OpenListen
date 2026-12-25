@@ -1,0 +1,185 @@
+{
+  "id": "h19-coffee-catchup",
+  "source": "synthetic",
+  "note": "Long coffee catch-up, zero items: vague intentions, a hypothetical, a second-hand promise and past narration",
+  "utterances": [
+    {
+      "speaker": "Nikhil",
+      "start": 0.0,
+      "end": 2.6,
+      "text": "Man, it's been what, eight months?"
+    },
+    {
+      "speaker": "Me",
+      "start": 3.2,
+      "end": 6.8,
+      "text": "More, I think the last time was your birthday"
+    },
+    {
+      "speaker": "Nikhil",
+      "start": 7.6,
+      "end": 10.2,
+      "text": "Right. So how's the new job"
+    },
+    {
+      "speaker": "Me",
+      "start": 10.6,
+      "end": 14.5,
+      "text": "Good, busy. The team is nice, the commute is terrible"
+    },
+    {
+      "speaker": "Nikhil",
+      "start": 15.1,
+      "end": 16.7,
+      "text": "Still in Whitefield?"
+    },
+    {
+      "speaker": "Me",
+      "start": 17.5,
+      "end": 21.4,
+      "text": "Yeah, one and a half hours each way some days"
+    },
+    {
+      "speaker": "Nikhil",
+      "start": 21.8,
+      "end": 28.3,
+      "text": "If I ever move to Bangalore I'll take a flat right next to the office, no matter what"
+    },
+    {
+      "speaker": "Me",
+      "start": 28.9,
+      "end": 30.5,
+      "text": "Everyone says that"
+    },
+    {
+      "speaker": "Nikhil",
+      "start": 31.3,
+      "end": 33.9,
+      "text": "Did you go for Rajesh's wedding?"
+    },
+    {
+      "speaker": "Me",
+      "start": 34.3,
+      "end": 37.5,
+      "text": "Yes, it was crazy, three days of functions"
+    },
+    {
+      "speaker": "Nikhil",
+      "start": 38.1,
+      "end": 41.0,
+      "text": "I couldn't make it, I felt bad"
+    },
+    {
+      "speaker": "Me",
+      "start": 41.8,
+      "end": 46.0,
+      "text": "Rajesh said he'll send everyone the wedding photos, so you'll see"
+    },
+    {
+      "speaker": "Nikhil",
+      "start": 46.4,
+      "end": 50.0,
+      "text": "He said that about his housewarming too, still waiting"
+    },
+    {
+      "speaker": "Me",
+      "start": 50.6,
+      "end": 51.9,
+      "text": "Classic Rajesh"
+    },
+    {
+      "speaker": "Nikhil",
+      "start": 52.7,
+      "end": 54.6,
+      "text": "How's your mom's knee?"
+    },
+    {
+      "speaker": "Me",
+      "start": 55.0,
+      "end": 58.2,
+      "text": "Better, the surgery went well. She's walking now"
+    },
+    {
+      "speaker": "Nikhil",
+      "start": 58.8,
+      "end": 60.7,
+      "text": "That's great to hear"
+    },
+    {
+      "speaker": "Me",
+      "start": 61.5,
+      "end": 67.7,
+      "text": "I told her I'd take her to Rishikesh after she recovers, and we actually went last month"
+    },
+    {
+      "speaker": "Nikhil",
+      "start": 68.1,
+      "end": 70.0,
+      "text": "Nice, how was it"
+    },
+    {
+      "speaker": "Me",
+      "start": 70.6,
+      "end": 72.2,
+      "text": "Beautiful, cold though"
+    },
+    {
+      "speaker": "Nikhil",
+      "start": 73.0,
+      "end": 76.6,
+      "text": "We should do a trip sometime, the old gang"
+    },
+    {
+      "speaker": "Me",
+      "start": 77.0,
+      "end": 78.6,
+      "text": "We should, yeah"
+    },
+    {
+      "speaker": "Nikhil",
+      "start": 79.2,
+      "end": 81.8,
+      "text": "Maybe next year, Ladakh or something"
+    },
+    {
+      "speaker": "Me",
+      "start": 82.6,
+      "end": 84.5,
+      "text": "Ladakh would be amazing"
+    },
+    {
+      "speaker": "Nikhil",
+      "start": 84.9,
+      "end": 87.1,
+      "text": "This coffee is too sweet"
+    },
+    {
+      "speaker": "Me",
+      "start": 87.7,
+      "end": 90.3,
+      "text": "You asked for the caramel one"
+    },
+    {
+      "speaker": "Nikhil",
+      "start": 91.1,
+      "end": 93.3,
+      "text": "I know, I regret it"
+    },
+    {
+      "speaker": "Me",
+      "start": 93.7,
+      "end": 96.6,
+      "text": "We should catch up more often man"
+    },
+    {
+      "speaker": "Nikhil",
+      "start": 97.2,
+      "end": 100.4,
+      "text": "Totally. Okay I have to run, parking meter"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": []
+  }
+}

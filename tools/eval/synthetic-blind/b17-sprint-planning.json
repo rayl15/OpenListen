@@ -1,0 +1,234 @@
+{
+  "id": "b17-sprint-planning",
+  "source": "synthetic",
+  "note": "Long sprint planning meeting: four items buried among status updates, a vague idea, a hypothetical, done work and a second-hand promise",
+  "utterances": [
+    {
+      "speaker": "Arjun",
+      "start": 0.0,
+      "end": 4.3,
+      "text": "ok let's get started, sprint forty two planning, kavya you're first right"
+    },
+    {
+      "speaker": "Kavya",
+      "start": 4.8,
+      "end": 10.2,
+      "text": "yeah so quick status, the payments retry logic is merged and on staging since monday"
+    },
+    {
+      "speaker": "Arjun",
+      "start": 10.7,
+      "end": 12.5,
+      "text": "nice, any issues on staging"
+    },
+    {
+      "speaker": "Kavya",
+      "start": 13.0,
+      "end": 17.7,
+      "text": "staging was flaky tuesday but that was the database migration, it's fine now"
+    },
+    {
+      "speaker": "Rohit",
+      "start": 18.2,
+      "end": 22.9,
+      "text": "yeah that was me, sorry, i already rolled back the bad index yesterday"
+    },
+    {
+      "speaker": "Arjun",
+      "start": 23.4,
+      "end": 25.9,
+      "text": "no worries. ok your turn, onboarding flow"
+    },
+    {
+      "speaker": "Me",
+      "start": 26.4,
+      "end": 32.9,
+      "text": "onboarding is about eighty percent, the pan card verification screen is done, aadhaar otp is still in review"
+    },
+    {
+      "speaker": "Arjun",
+      "start": 33.4,
+      "end": 34.6,
+      "text": "who's reviewing"
+    },
+    {
+      "speaker": "Me",
+      "start": 35.1,
+      "end": 38.0,
+      "text": "sameer, he said he'd look at it today"
+    },
+    {
+      "speaker": "Arjun",
+      "start": 38.5,
+      "end": 43.5,
+      "text": "ok. the other thing is the login test is failing like every third run"
+    },
+    {
+      "speaker": "Kavya",
+      "start": 44.0,
+      "end": 46.9,
+      "text": "it's been doing that for two weeks honestly"
+    },
+    {
+      "speaker": "Me",
+      "start": 47.4,
+      "end": 52.8,
+      "text": "leave the flaky login test with me, should have a fix up before thursday's cut"
+    },
+    {
+      "speaker": "Arjun",
+      "start": 53.3,
+      "end": 55.1,
+      "text": "great. rohit, the bank sandbox"
+    },
+    {
+      "speaker": "Rohit",
+      "start": 55.6,
+      "end": 58.1,
+      "text": "still blocked, their sandbox creds expired again"
+    },
+    {
+      "speaker": "Arjun",
+      "start": 58.6,
+      "end": 59.8,
+      "text": "classic"
+    },
+    {
+      "speaker": "Rohit",
+      "start": 60.3,
+      "end": 64.3,
+      "text": "i'll ping the banks integration team about the sandbox creds today"
+    },
+    {
+      "speaker": "Arjun",
+      "start": 64.8,
+      "end": 67.3,
+      "text": "please do, we can't demo without it"
+    },
+    {
+      "speaker": "Kavya",
+      "start": 67.8,
+      "end": 71.4,
+      "text": "on design, the new kyc screens are still not finalised"
+    },
+    {
+      "speaker": "Me",
+      "start": 71.9,
+      "end": 75.1,
+      "text": "yeah i'm waiting on those for the error states"
+    },
+    {
+      "speaker": "Kavya",
+      "start": 75.6,
+      "end": 80.3,
+      "text": "i'll pair with the design folks and get you final specs by wednesday"
+    },
+    {
+      "speaker": "Me",
+      "start": 80.8,
+      "end": 82.0,
+      "text": "that works"
+    },
+    {
+      "speaker": "Arjun",
+      "start": 82.5,
+      "end": 86.1,
+      "text": "alerting, we got paged four times last weekend for nothing"
+    },
+    {
+      "speaker": "Rohit",
+      "start": 86.6,
+      "end": 89.5,
+      "text": "we should really revisit the alerting setup someday"
+    },
+    {
+      "speaker": "Arjun",
+      "start": 90.0,
+      "end": 91.8,
+      "text": "agreed, not this sprint though"
+    },
+    {
+      "speaker": "Kavya",
+      "start": 92.3,
+      "end": 97.7,
+      "text": "and if traffic doubles during diwali we might need another node for the cash layer"
+    },
+    {
+      "speaker": "Arjun",
+      "start": 98.2,
+      "end": 100.0,
+      "text": "let's cross that bridge later"
+    },
+    {
+      "speaker": "Arjun",
+      "start": 100.5,
+      "end": 105.5,
+      "text": "last thing, the kyc runbook still needs updating after last weeks outage, any takers"
+    },
+    {
+      "speaker": "Me",
+      "start": 106.0,
+      "end": 108.2,
+      "text": "yeah i'll grab it, by friday"
+    },
+    {
+      "speaker": "Arjun",
+      "start": 108.7,
+      "end": 109.9,
+      "text": "thanks. anything else"
+    },
+    {
+      "speaker": "Rohit",
+      "start": 110.4,
+      "end": 114.7,
+      "text": "the api keys, i rotated them yesterday so update your local env"
+    },
+    {
+      "speaker": "Kavya",
+      "start": 115.2,
+      "end": 116.4,
+      "text": "already did"
+    },
+    {
+      "speaker": "Me",
+      "start": 116.9,
+      "end": 119.1,
+      "text": "yeah saw the slack message, done"
+    },
+    {
+      "speaker": "Arjun",
+      "start": 119.6,
+      "end": 121.8,
+      "text": "ok cool that's it, thanks everyone"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Fix the flaky login test",
+        "owner": "me",
+        "quote": "leave the flaky login test with me, should have a fix up before thursday's cut",
+        "due": "thursday"
+      },
+      {
+        "task": "Rohit pings the bank's integration team about sandbox credentials",
+        "owner": "other",
+        "quote": "i'll ping the banks integration team about the sandbox creds today",
+        "due": "today"
+      },
+      {
+        "task": "Kavya gets final KYC screen specs from design",
+        "owner": "other",
+        "quote": "i'll pair with the design folks and get you final specs by wednesday",
+        "due": "wednesday"
+      },
+      {
+        "task": "Update the KYC outage runbook",
+        "owner": "me",
+        "quote": "yeah i'll grab it, by friday",
+        "due": "friday"
+      }
+    ]
+  }
+}

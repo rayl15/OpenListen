@@ -1,0 +1,78 @@
+{
+  "id": "h09-hinglish-manager",
+  "source": "synthetic",
+  "note": "Hinglish chat with a manager: Me accepts a deck request with 'theek hai', manager agrees to get budget approval",
+  "utterances": [
+    {
+      "speaker": "Sunil",
+      "start": 0.0,
+      "end": 3.2,
+      "text": "Yaar, client wala deck ka kya status hai?"
+    },
+    {
+      "speaker": "Me",
+      "start": 3.8,
+      "end": 7.4,
+      "text": "Draft almost ready hai, bas numbers update karne hain"
+    },
+    {
+      "speaker": "Sunil",
+      "start": 8.2,
+      "end": 13.4,
+      "text": "Achha, toh woh draft kal subah tak bhej dena, Mehta ji ko dikhana hai"
+    },
+    {
+      "speaker": "Me",
+      "start": 13.8,
+      "end": 16.0,
+      "text": "Haan theek hai, kar dunga"
+    },
+    {
+      "speaker": "Sunil",
+      "start": 16.6,
+      "end": 20.8,
+      "text": "Aur haan, slide mein last quarter ka comparison bhi daal dena"
+    },
+    {
+      "speaker": "Me",
+      "start": 21.6,
+      "end": 28.5,
+      "text": "Okay. Sunil, ek cheez, aap finance se budget approval le loge? Mere request pe woh reply nahi kar rahe"
+    },
+    {
+      "speaker": "Sunil",
+      "start": 28.9,
+      "end": 32.5,
+      "text": "Haan main aaj hi baat kar leta hoon unse"
+    },
+    {
+      "speaker": "Me",
+      "start": 33.1,
+      "end": 34.4,
+      "text": "Thanks yaar"
+    },
+    {
+      "speaker": "Sunil",
+      "start": 35.2,
+      "end": 37.4,
+      "text": "Chal, lunch pe milte hain"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Send Sunil the client deck draft with the last-quarter comparison",
+        "owner": "me",
+        "quote": "toh woh draft kal subah tak bhej dena",
+        "due": "kal subah"
+      },
+      {
+        "task": "Sunil gets budget approval from finance",
+        "owner": "other",
+        "quote": "main aaj hi baat kar leta hoon unse",
+        "due": "aaj"
+      }
+    ]
+  }
+}

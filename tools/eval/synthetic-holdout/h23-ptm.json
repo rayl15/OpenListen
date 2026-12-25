@@ -1,0 +1,89 @@
+{
+  "id": "h23-ptm",
+  "source": "synthetic",
+  "note": "Parent-teacher meeting: Me accepts signing a form with 'sure'; the teacher promises two things",
+  "utterances": [
+    {
+      "speaker": "Ms. Fernandes",
+      "start": 0.0,
+      "end": 4.2,
+      "text": "Good morning, please sit. Aarav is doing quite well this term."
+    },
+    {
+      "speaker": "Me",
+      "start": 4.8,
+      "end": 9.7,
+      "text": "Thank you ma'am, good to hear. Any areas he needs to work on?"
+    },
+    {
+      "speaker": "Ms. Fernandes",
+      "start": 10.5,
+      "end": 14.1,
+      "text": "Handwriting, and he rushes through maths sometimes. Careless mistakes."
+    },
+    {
+      "speaker": "Me",
+      "start": 14.5,
+      "end": 17.4,
+      "text": "Yes, we see that at home too."
+    },
+    {
+      "speaker": "Ms. Fernandes",
+      "start": 18.0,
+      "end": 24.2,
+      "text": "There's a science trip next month. Please sign the consent form and send it back by Wednesday."
+    },
+    {
+      "speaker": "Me",
+      "start": 25.0,
+      "end": 25.9,
+      "text": "sure"
+    },
+    {
+      "speaker": "Ms. Fernandes",
+      "start": 26.3,
+      "end": 30.5,
+      "text": "I'll share the practice worksheet list on the class WhatsApp group."
+    },
+    {
+      "speaker": "Me",
+      "start": 31.1,
+      "end": 36.3,
+      "text": "Could you also let me know how he does in the maths unit test?"
+    },
+    {
+      "speaker": "Ms. Fernandes",
+      "start": 37.1,
+      "end": 40.7,
+      "text": "Yes, I'll message you after the test next week."
+    },
+    {
+      "speaker": "Me",
+      "start": 41.1,
+      "end": 43.3,
+      "text": "Thank you so much ma'am."
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Sign and return the science trip consent form",
+        "owner": "me",
+        "quote": "Please sign the consent form and send it back by Wednesday",
+        "due": "by Wednesday"
+      },
+      {
+        "task": "Ms. Fernandes shares the practice worksheet list",
+        "owner": "other",
+        "quote": "I'll share the practice worksheet list on the class WhatsApp group"
+      },
+      {
+        "task": "Ms. Fernandes messages about the maths unit test",
+        "owner": "other",
+        "quote": "I'll message you after the test next week",
+        "due": "next week"
+      }
+    ]
+  }
+}

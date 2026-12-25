@@ -24,6 +24,23 @@ public struct ConversationNotes: Sendable, Codable, Hashable {
     }
 }
 
+/// What the model writes for each chunk. To-dos come from `CommitmentExtractor`, separately.
+@Generable(description: "Notes on a conversation picked up by a microphone the user (\"Me\") wears")
+struct ConversationGist {
+    @Guide(description: "A short title, 3 to 7 words, naming what the conversation was about")
+    var title: String
+    @Guide(description: "Two to four plain, factual sentences on what was discussed and decided")
+    var summary: String
+    @Guide(description: "Up to 4 topics, one or two words each", .maximumCount(4))
+    var topics: [String]
+    @Guide(description: "True if this sounds like a TV show, podcast, video or song playing, not people talking with Me")
+    var soundsLikeMedia: Bool
+
+    var notes: ConversationNotes {
+        ConversationNotes(title: title, summary: summary, actionItems: [], topics: topics, soundsLikeMedia: soundsLikeMedia)
+    }
+}
+
 @Generable
 public struct ActionItemNote: Sendable, Codable, Hashable {
     @Guide(description: "The task as a short imperative, for example \"Send Sam the slides\"")
@@ -93,9 +110,8 @@ public struct NoteTaker: Sendable {
         You write notes on conversations recorded by a small microphone the user wears. In transcripts, "Me" \
         is the user. Other speakers are named when known, otherwise "Speaker 2" and so on. The transcript \
         comes from speech recognition and can have mistakes. Be brief and factual. Use only what was said; \
-        never invent tasks, names or facts. A task only counts if Me agreed to do it or was asked to do it. \
-        Me pressed a button to bookmark lines marked [bookmarked]: make sure the notes cover them. \
-        In what you write, call Me "you" (for example "You agreed to send the slides"), never "Me".
+        never invent names or facts. Me pressed a button to bookmark lines marked [bookmarked]: make sure \
+        the notes cover them. In what you write, address Me as "you", never "Me".
         """
 
     private var model: SystemLanguageModel { SystemLanguageModel(useCase: .general, guardrails: .permissiveContentTransformations) }
@@ -159,7 +175,7 @@ public struct NoteTaker: Sendable {
 
     private func extract(_ transcript: String, context: String) async throws -> ConversationNotes {
         do {
-            return try await respond("\(context)Transcript:\n\n\(transcript)", generating: ConversationNotes.self)
+            return try await respond("\(context)Transcript:\n\n\(transcript)", generating: ConversationGist.self).notes
         } catch let error as ContextTooLong {
             // The estimate was off. Halve and merge.
             let lines = transcript.split(separator: "\n").map(String.init)
@@ -198,7 +214,7 @@ public struct NoteTaker: Sendable {
 
             \(listed)
             """
-        var notes = try await respond(prompt, generating: ConversationNotes.self)
+        var notes = try await respond(prompt, generating: ConversationGist.self).notes
         notes.soundsLikeMedia = notes.soundsLikeMedia || parts.allSatisfy(\.soundsLikeMedia)
         return notes
     }
@@ -206,7 +222,7 @@ public struct NoteTaker: Sendable {
     private func respond<T: Generable>(_ prompt: String, generating type: T.Type) async throws -> T {
         let session = LanguageModelSession(model: model, instructions: Instructions(Self.instructions))
         do {
-            return try await session.respond(to: prompt, generating: type, options: GenerationOptions(temperature: 0.2)).content
+            return try await session.respond(to: prompt, generating: type, options: GenerationOptions(sampling: .greedy)).content
         } catch {
             throw Self.translate(error)
         }
@@ -214,7 +230,7 @@ public struct NoteTaker: Sendable {
 
     /// Foundation Models errors as pipeline errors. iOS 27 reports `LanguageModelError` (with a reset date
     /// when rate limited); iOS 26 reports `LanguageModelSession.GenerationError`. Handle both.
-    private static func translate(_ error: Error) -> Error {
+    static func translate(_ error: Error) -> Error {
         let unsupportedLanguage = PipelineError.notesUnavailable("Apple Intelligence doesn't support this conversation's language yet.")
         #if compiler(>=6.4)
         if #available(iOS 27, macOS 27, *), let error = error as? LanguageModelError {
@@ -241,7 +257,7 @@ public struct NoteTaker: Sendable {
         return error
     }
 
-    private struct ContextTooLong: Error {
+    struct ContextTooLong: Error {
         var underlying: Error
     }
 

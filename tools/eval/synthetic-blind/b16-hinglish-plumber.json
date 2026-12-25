@@ -1,0 +1,71 @@
+{
+  "id": "b16-hinglish-plumber",
+  "source": "synthetic",
+  "note": "Hinglish with a plumber: 'pakka' promise from him, Me will inform the neighbour",
+  "utterances": [
+    {
+      "speaker": "Me",
+      "start": 0.0,
+      "end": 6.5,
+      "text": "bhaiya bathroom ka tap phir se leak ho raha hai, neeche wale flat mein paani ja raha hai"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 7.0,
+      "end": 11.3,
+      "text": "haan ji washer gaya hoga, aaj toh saman nahi hai mere paas"
+    },
+    {
+      "speaker": "Me",
+      "start": 11.8,
+      "end": 13.6,
+      "text": "toh kab aa sakte ho"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 14.1,
+      "end": 16.6,
+      "text": "kal subah das baje aa jaunga, pakka"
+    },
+    {
+      "speaker": "Me",
+      "start": 17.1,
+      "end": 20.3,
+      "text": "pakka na, last time aapne do din wait karwaya"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 20.8,
+      "end": 23.0,
+      "text": "nahi nahi is baar pakka sir"
+    },
+    {
+      "speaker": "Me",
+      "start": 23.5,
+      "end": 29.3,
+      "text": "theek hai, main neeche wale sharma ji ko bata deta hoon ki kal theek ho jayega"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 29.8,
+      "end": 31.0,
+      "text": "haan bata do"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Plumber comes to fix the leaking tap",
+        "owner": "other",
+        "quote": "kal subah das baje aa jaunga, pakka",
+        "due": "kal subah das baje"
+      },
+      {
+        "task": "Tell Sharma ji downstairs the leak will be fixed tomorrow",
+        "owner": "me",
+        "quote": "main neeche wale sharma ji ko bata deta hoon ki kal theek ho jayega"
+      }
+    ]
+  }
+}

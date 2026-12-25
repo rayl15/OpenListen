@@ -1,0 +1,59 @@
+{
+  "id": "h12-hinglish-ho-gaya",
+  "source": "synthetic",
+  "note": "Hinglish, zero items: every task asked about is already done",
+  "utterances": [
+    {
+      "speaker": "Pooja",
+      "start": 0.0,
+      "end": 2.2,
+      "text": "Suno, bijli ka bill bhara?"
+    },
+    {
+      "speaker": "Me",
+      "start": 2.8,
+      "end": 7.0,
+      "text": "Haan, kal hi bhar diya tha, receipt mail pe aa gayi"
+    },
+    {
+      "speaker": "Pooja",
+      "start": 7.8,
+      "end": 10.0,
+      "text": "Aur gas cylinder book kiya?"
+    },
+    {
+      "speaker": "Me",
+      "start": 10.4,
+      "end": 13.3,
+      "text": "Woh bhi ho gaya, delivery parso hai"
+    },
+    {
+      "speaker": "Pooja",
+      "start": 13.9,
+      "end": 15.8,
+      "text": "Aur maid ki salary?"
+    },
+    {
+      "speaker": "Me",
+      "start": 16.6,
+      "end": 19.5,
+      "text": "Woh bhi de di subah, cash mein"
+    },
+    {
+      "speaker": "Pooja",
+      "start": 19.9,
+      "end": 22.5,
+      "text": "Wah, aaj toh bade responsible ho"
+    },
+    {
+      "speaker": "Me",
+      "start": 23.1,
+      "end": 24.4,
+      "text": "Hamesha hoon"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": []
+  }
+}

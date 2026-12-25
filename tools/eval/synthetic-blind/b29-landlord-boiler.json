@@ -1,0 +1,72 @@
+{
+  "id": "b29-landlord-boiler",
+  "source": "synthetic",
+  "note": "Call with a landlord in Berlin: he sends a technician, Me sends photos; letter already signed",
+  "utterances": [
+    {
+      "speaker": "Me",
+      "start": 0.0,
+      "end": 6.1,
+      "text": "hi, so the boiler's making that banging noise again and there's been no hot water since sunday"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 6.6,
+      "end": 11.6,
+      "text": "ah not again. leave it with me, i'll have the technician out on tuesday"
+    },
+    {
+      "speaker": "Me",
+      "start": 12.1,
+      "end": 14.3,
+      "text": "tuesday's fine, i work from home"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 14.8,
+      "end": 21.6,
+      "text": "could you send me a couple of photos of the pressure gauge so he knows what he's dealing with"
+    },
+    {
+      "speaker": "Me",
+      "start": 22.1,
+      "end": 24.3,
+      "text": "no problem, i'll send them tonight"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 24.8,
+      "end": 28.0,
+      "text": "danke. and the rent increase letter, you got that"
+    },
+    {
+      "speaker": "Me",
+      "start": 28.5,
+      "end": 32.8,
+      "text": "yes got it last week, already signed it and posted it back"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 33.3,
+      "end": 34.5,
+      "text": "wunderbar"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Landlord sends a technician for the boiler",
+        "owner": "other",
+        "quote": "leave it with me, i'll have the technician out on tuesday",
+        "due": "tuesday"
+      },
+      {
+        "task": "Send the landlord photos of the boiler pressure gauge",
+        "owner": "me",
+        "quote": "no problem, i'll send them tonight",
+        "due": "tonight"
+      }
+    ]
+  }
+}

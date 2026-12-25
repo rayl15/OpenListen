@@ -1,0 +1,82 @@
+{
+  "id": "b14-hinglish-rishikesh-trip",
+  "source": "synthetic",
+  "note": "Hinglish trip planning: 'pakka', friend says 'dekh leti hoon' and 'kar dungi', a hypothetical",
+  "utterances": [
+    {
+      "speaker": "Sneha",
+      "start": 0.0,
+      "end": 2.5,
+      "text": "toh december end mein rishikesh final na"
+    },
+    {
+      "speaker": "Me",
+      "start": 3.0,
+      "end": 5.5,
+      "text": "haan yaar final, is baar cancel nahi"
+    },
+    {
+      "speaker": "Sneha",
+      "start": 6.0,
+      "end": 8.9,
+      "text": "train tickets tu karega? tatkal mein mushkil hoga"
+    },
+    {
+      "speaker": "Me",
+      "start": 9.4,
+      "end": 13.0,
+      "text": "pakka, kal subah das baje tatkal khulte hi kar dunga"
+    },
+    {
+      "speaker": "Sneha",
+      "start": 13.5,
+      "end": 17.1,
+      "text": "aur hostel main dekh leti hoon, zostel ya koi camp"
+    },
+    {
+      "speaker": "Me",
+      "start": 17.6,
+      "end": 19.0,
+      "text": "rafting ka bhi dekhna"
+    },
+    {
+      "speaker": "Sneha",
+      "start": 19.5,
+      "end": 23.1,
+      "text": "haan woh bhi kar dungi, rafting bhi book kar dungi"
+    },
+    {
+      "speaker": "Me",
+      "start": 23.6,
+      "end": 26.1,
+      "text": "aur agar barish hui toh mussoorie chalenge"
+    },
+    {
+      "speaker": "Sneha",
+      "start": 26.6,
+      "end": 27.8,
+      "text": "dekhte hain"
+    }
+  ],
+  "labels": {
+    "media": false,
+    "items": [
+      {
+        "task": "Book Tatkal train tickets to Rishikesh",
+        "owner": "me",
+        "quote": "pakka, kal subah das baje tatkal khulte hi kar dunga",
+        "due": "kal subah das baje"
+      },
+      {
+        "task": "Sneha books the hostel",
+        "owner": "other",
+        "quote": "aur hostel main dekh leti hoon, zostel ya koi camp"
+      },
+      {
+        "task": "Sneha books rafting",
+        "owner": "other",
+        "quote": "haan woh bhi kar dungi, rafting bhi book kar dungi"
+      }
+    ]
+  }
+}

@@ -9,14 +9,16 @@ on real ones. So every change to extraction is measured on **real conversations*
 
 | Set | Where | In git |
 |---|---|---|
-| Synthetic: fictional conversations, each aimed at one known failure (TV, hypotheticals, tasks already done, Hinglish, other people's promises) | `tools/eval/synthetic/` | yes |
+| Synthetic: fictional conversations, each aimed at one known failure (TV, hypotheticals, tasks already done, Hinglish, other people's promises) | `tools/eval/synthetic/` (14) | yes |
+| Synthetic, written by a separate agent that never saw the extractor: everyday Indian and international settings, long chats, Hinglish | `tools/eval/synthetic-holdout/` (24) | yes |
+| Synthetic, written blind (no access to the extractor or the other sets), with phrasings rules tend to miss ("consider it done", "count me in", "ho jayega") | `tools/eval/synthetic-blind/` (30) | yes |
 | Real: your own conversations exported from the phone | `eval/device/` | **never**: it's your life and other people's words (`eval/` is git-ignored) |
 
 ## Run it
 
 ```bash
 cd App/BeeKit
-swift run openlisten-eval ../../tools/eval/synthetic          # add --verbose to see every item
+swift run openlisten-eval ../../tools/eval/synthetic          # --verbose: every item; --trace: every step
 swift run openlisten-eval ../../tools/eval/synthetic ../../eval/device
 ```
 
@@ -69,3 +71,29 @@ What goes wrong:
 - It turns hypotheticals, tasks already done, vague intentions, second-hand reports and podcast advice into to-dos.
 - Hinglish is refused outright: Apple's model reports the language as unsupported.
 - Results vary between runs of the same input.
+
+## The commitment extractor (December 2026)
+
+`CommitmentExtractor` in `BeePipeline` replaced the to-dos the notes model wrote. Code picks candidate
+turns (promises, reminders, requests the other side accepted) and decides whose they are from who
+spoke; Apple's model judges one candidate at a time with three turns before and two after, reason
+first; code resolves "by Friday" to a date. An item is **firm** only when the words and the model agree
+and there is an action, an accepted request or a stated day; everything else is a *maybe* in the inbox,
+never a notification.
+
+| Set | | Precision | Recall | F1 | Firm precision | Owner right | To-dos from TV |
+|---|---|---|---|---|---|---|---|
+| Synthetic + holdout (38) | old notes model | 45% (with blind) | 75% | 56% | – | 71% | 14 (with blind) |
+| | extractor | 82% | 98% | 89% | 97% | 98% | 0 |
+| Blind (30), first and only untuned run | old notes model | 41% | 75% | 53% | – | 67% | 10 |
+| | extractor | 87% | 59% | 70% | 100% | 96% | 0 |
+| | extractor after fixing what that run showed* | 87% | 87% | 87% | 92% | 100% | 0 |
+
+\* The blind set is no longer blind after this: the fixes were general (more ways to say "I'll do it",
+a reply that is itself a promise, the model refusing medical talk), but treat 70% as the honest
+out-of-sample number until real conversations are labelled. Synthetic sets are easier than life: the
+research saw a model fall from 0.94 to under 0.1 on real meetings.
+
+What still goes wrong: the model sometimes describes a nearby line instead of the marked one (code
+catches it when they share no words); Hinglish the model refuses falls back to rules, so the task is
+the line itself; trivial "I'll take one" can still be a *maybe*.
