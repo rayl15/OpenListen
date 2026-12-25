@@ -243,7 +243,8 @@ final class AssistantStore {
     static func timing(model: String, seconds: Double, result: AgentResult) -> String {
         let tools = result.events.filter { if case .usedTool = $0 { true } else { false } }.count
         var line = "Vision answered in \(seconds.formatted(.number.precision(.fractionLength(1)))) s with \(model): "
-            + "\(tools) tool call\(tools == 1 ? "" : "s"), prompt up to ~\(result.promptTokens.formatted()) tokens"
+            + "\(tools) tool call\(tools == 1 ? "" : "s")"
+        if result.promptTokens > 0 { line += ", prompt up to ~\(result.promptTokens.formatted()) tokens" } else { line += " (fixed steps)" }
         if result.droppedExchanges > 0 { line += ", left out \(result.droppedExchanges) earlier exchange\(result.droppedExchanges == 1 ? "" : "s")" }
         if result.shortenedResults > 0 { line += ", shortened \(result.shortenedResults) result\(result.shortenedResults == 1 ? "" : "s") to fit" }
         return line

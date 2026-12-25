@@ -96,7 +96,8 @@ public struct GmailRecipes: Sendable {
     static let summaryInstructions = """
         Summarise this email for the user, to be read aloud. Two or three plain sentences: who it's from, \
         what it's about, and whether the user needs to do anything and by when (or that it's just for \
-        information). Use only what the email says. No lists, no markdown, no greeting.
+        information). Talk to the user as "you", never "the recipient". Use only what the email says. No lists, \
+        no markdown, no greeting.
         """
 
     static let replyInstructions = """

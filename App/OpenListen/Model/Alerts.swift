@@ -114,15 +114,23 @@ final class Alerts: NSObject, UNUserNotificationCenterDelegate {
         [.banner, .list, .sound]
     }
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        guard response.notification.request.content.categoryIdentifier == Alerts.draftCategory,
-              let id = (response.notification.request.content.userInfo["card"] as? String).flatMap(UUID.init(uuidString:)) else { return }
-        let approve: Bool
-        switch response.actionIdentifier {
-        case Alerts.approveAction: approve = true
-        case Alerts.declineAction: approve = false
-        default: return // tapped: the app opens on the thread, where the card waits
+    // The completion-handler form, called back on the main thread: UIKit asserts that it is, and the async
+    // form of this method calls it from a background thread (which crashed the app on every tap).
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+        nonisolated(unsafe) let finish = completionHandler
+        let content = response.notification.request.content
+        let card = (content.userInfo["card"] as? String).flatMap(UUID.init(uuidString:))
+        let approve: Bool? = switch response.actionIdentifier {
+        case Alerts.approveAction: true
+        case Alerts.declineAction: false
+        default: nil // tapped: the app opens on the thread, where the card waits
         }
-        await onDraftAnswer(id, approve)
+        Task { @MainActor in
+            if content.categoryIdentifier == Alerts.draftCategory, let card, let approve {
+                await self.onDraftAnswer(card, approve)
+            }
+            finish()
+        }
     }
 }
