@@ -40,7 +40,7 @@ public enum DueDate {
             // Monday of next week.
             let weekday = calendar.component(.weekday, from: today)
             date = day((9 - weekday) % 7 == 0 ? 7 : (9 - weekday) % 7)
-        } else if text.contains("end of the week") || text.contains("end of week") || text.contains("this week") {
+        } else if text.contains("end of the week") || text.contains("end of week") || text.contains("this week") || text.contains("within the week") || text.contains("within a week") {
             date = upcoming(weekday: 6, from: today, calendar: calendar, allowToday: true)
         } else if text.contains("weekend") {
             date = upcoming(weekday: 7, from: today, calendar: calendar, allowToday: true)
@@ -50,6 +50,17 @@ public enum DueDate {
         } else if let match = text.firstMatch(of: /\bin (\d+|a|one|two|three) (day|days|week|weeks)\b/) {
             let count = Int(match.1) ?? ["a": 1, "one": 1, "two": 2, "three": 3][String(match.1)] ?? 1
             date = day(match.2.hasPrefix("week") ? count * 7 : count)
+        } else if let match = text.firstMatch(of: /\b(?:the |on |by |before )?(\d{1,2})(?:st|nd|rd|th)\b(?! (?:of )?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))/),
+                  let number = Int(match.1), (1...31).contains(number) {
+            // "By the 15th", "1st tak": that day of this month, or next month if it's past.
+            var parts = calendar.dateComponents([.year, .month], from: today)
+            parts.day = number
+            if let candidate = calendar.date(from: parts), calendar.component(.day, from: candidate) == number, candidate >= today {
+                date = candidate
+            } else {
+                parts.month = (parts.month ?? 1) + 1
+                date = calendar.date(from: parts)
+            }
         } else if let index = weekdayIndex(in: text) {
             var found = upcoming(weekday: index + 1, from: today, calendar: calendar, allowToday: !has("next"))
             // "Next Friday" said early in the week means the one after this week's.

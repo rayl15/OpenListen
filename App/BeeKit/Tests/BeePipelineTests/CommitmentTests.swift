@@ -30,6 +30,10 @@ import Testing
         #expect(day("in two days") == "12/26")
         #expect(day("today") == "12/24")
         #expect(day("Thursday") == "12/24")
+        #expect(day("by the 15th") == "1/15")
+        #expect(day("1st tak") == "1/1")
+        #expect(day("by the 28th") == "12/28")
+        #expect(day("within the week") == "12/25")
     }
 
     @Test func resolvesTimes() {

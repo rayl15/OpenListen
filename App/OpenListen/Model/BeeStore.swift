@@ -134,6 +134,9 @@ final class BeeStore {
         reminders = RemindersSync(context: container.mainContext)
         audio = AudioCapture(recorder: recorder)
         setUpCapture()
+        #if DEBUG
+        DebugSamples.loadIfAsked(into: container.mainContext, processor: processor)
+        #endif
         if preview || UserDefaults.standard.bool(forKey: BeeStore.demoKey) {
             startDemo()
         } else {

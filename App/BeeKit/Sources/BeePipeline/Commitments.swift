@@ -243,6 +243,10 @@ public struct CommitmentExtractor: Sendable {
         trace?("[\(i)] \(candidate.kind.rawValue) \(lines[i].speaker): \(lines[i].text.prefix(70)) → \(judgment.status.rawValue): \(judgment.task) (\(judgment.reason))")
         var task = judgment.task.replacingOccurrences(of: #"^\s*[\w.' ]{1,20}:\s+"#, with: "", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ".")))
+        // Addressed to the wearer: "file your return", not "file the user's return".
+        for (from, to) in [("the user's", "your"), ("The user's", "Your"), ("Me's", "your"), ("the user", "you"), ("The user", "You")] {
+            task = task.replacingOccurrences(of: from, with: to)
+        }
         // A task that shares no words with its line (or the line that accepted it) describes another line.
         let source = lines[i].text + " " + (candidate.acceptedAt.map { lines[$0].text } ?? "")
         var offTarget = false

@@ -124,7 +124,8 @@ struct SuggestionRow: View {
                 Button {
                     withAnimation { store.accept(todo) }
                 } label: {
-                    Label(todo.isWaitingOn ? "Track" : "Add", systemImage: "plus.circle.fill")
+                    Text(todo.isWaitingOn ? "Track" : "Add")
+                        .fontWeight(.semibold)
                 }
                 .buttonStyle(.borderedProminent)
                 Menu {
@@ -132,7 +133,7 @@ struct SuggestionRow: View {
                         Button(reason.title) { withAnimation { store.dismiss(todo, because: reason) } }
                     }
                 } label: {
-                    Label("Dismiss", systemImage: "xmark")
+                    Text("Dismiss")
                 }
                 .buttonStyle(.bordered)
                 Spacer()
@@ -190,7 +191,7 @@ private struct TodoDetails: View {
             HStack(spacing: 8) {
                 Text(todo.origin)
                 if let due = todo.dueText {
-                    Label(due, systemImage: "calendar")
+                    Text("\(Image(systemName: "calendar")) \(due)")
                         .foregroundStyle(todo.isOverdue ? Color.red : Color.secondary)
                 }
                 if todo.mentions > 1 {
