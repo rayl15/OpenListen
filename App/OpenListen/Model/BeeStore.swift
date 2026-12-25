@@ -1027,6 +1027,7 @@ final class BeeStore {
             }
         }
         assistant.isAppActive = { [weak self] in self?.isActive ?? false }
+        assistant.note = { [weak self] in self?.log(.other, $0) }
         processor.onDigest = { [weak self] note in
             guard Calendar.current.isDateInToday(note.day) else { return }
             self?.alerts.digest(day: note.day, headline: note.headline, commitments: note.commitments)

@@ -15,7 +15,8 @@ private let modelDirectory = ProcessInfo.processInfo.environment["OPENLISTEN_MLX
 
 @Suite(.serialized, .enabled(if: modelDirectory != nil))
 struct LocalModelAgentTests {
-    let gmail = GmailConnector(tokens: FixedToken(), http: HTTPClient(session: FakeGmail.session()))
+    // The app gives LFM3 emails up to 12,000 characters.
+    let gmail = GmailConnector(tokens: FixedToken(), bodyLimit: 12_000, http: HTTPClient(session: FakeGmail.session()))
     let memory = ClosureTool(ToolSpec(
         name: "search_memory", description: "Search what the user said in past conversations.",
         parameters: Schema.object(["query": Schema.string("Words to look for")], required: ["query"])
@@ -26,6 +27,7 @@ struct LocalModelAgentTests {
     }
 
     func report(_ name: String, _ result: AgentResult, started: Date) {
+        print("[\(name)] prompt up to ~\(result.promptTokens) tokens, \(result.droppedExchanges) exchanges left out, \(result.shortenedResults) results shortened")
         let steps = result.events.compactMap { event -> String? in
             if case let .usedTool(name, arguments, _) = event { return "\(name) \(arguments.jsonString)" }
             if case let .toolFailed(name, error) = event { return "\(name) failed: \(error)" }
@@ -54,6 +56,20 @@ struct LocalModelAgentTests {
         #expect(preview.detail.contains("Priya"))
         #expect(preview.detail.localizedCaseInsensitiveContains("friday"))
         #expect(!approvals.shown.contains { $0.toolName == "gmail_send_draft" })
+    }
+
+    /// A long email with the one thing to do near its end, after a long chat: the larger window at work.
+    @Test func findsTheActionInALongEmailAfterALongChat() async throws {
+        var history: [ChatMessage] = []
+        for day in 1...10 {
+            history.append(.user("what did we decide in the design review on day \(day)?"))
+            history.append(.assistant("On day \(day) the team agreed to keep the onboarding flow short and revisit the pricing page. " + FakeGmail.filler(3)))
+        }
+        let started = Date.now
+        let result = try await agent(Approvals()).run("find the offsite email from Arjun and tell me if I need to do anything", history: history)
+        report("long", result, started: started)
+        #expect(result.events.contains { if case let .usedTool(name, _, _) = $0 { name == "gmail_read" || name == "gmail_latest" } else { false } })
+        #expect(result.answer.localizedCaseInsensitiveContains("hotel") || result.answer.contains("28"))
     }
 
     @Test func listsEmailsFromASender() async throws {
@@ -89,7 +105,24 @@ final class FakeGmail: URLProtocol, @unchecked Sendable {
          "Hi! We're planning a team lunch next week. Can you make it on Friday or Saturday? Let me know by Monday."),
         ("m3", "Bank of Baroda Card <alerts@bobcard.co.in>", "OTP for your transaction", "Wed, 24 Dec 2026 11:45",
          "Your one-time password for the INR 5,062.35 transaction is 482913. Do not share it with anyone."),
+        ("m4", "Arjun Mehta <arjun@example.com>", "Offsite plan: agenda, travel and rooms", "Tue, 23 Dec 2026 16:20",
+         "Hi all, here is everything about the January offsite in Goa. " + filler(28)
+            + " One thing I need from each of you: reply by 28 December to say whether you need a hotel room,"
+            + " otherwise I can't hold one for you. " + filler(2) + " Thanks, Arjun"),
     ]
+
+    /// Paragraphs of plausible agenda text, about 400 characters each.
+    static func filler(_ paragraphs: Int) -> String {
+        let topics = ["the product roadmap", "customer interviews", "the hiring plan", "the Q1 budget", "support tooling",
+                      "the mobile release", "pricing experiments", "the partner programme"]
+        return (0..<paragraphs).map { i in
+            let topic = topics[i % topics.count]
+            return "Session \(i + 1) covers \(topic). We'll start with a short recap of where things stand, then split into"
+                + " small groups to list what worked, what didn't and what we should stop doing. Each group presents for ten"
+                + " minutes and we keep a shared list of decisions and owners. Lunch is on the terrace if the weather holds,"
+                + " otherwise in the main hall. Slides are optional; a one-page note is better."
+        }.joined(separator: " ")
+    }
 
     static func session() -> URLSession {
         let configuration = URLSessionConfiguration.ephemeral

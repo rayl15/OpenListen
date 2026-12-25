@@ -66,6 +66,8 @@ final class AssistantStore {
     @ObservationIgnored private var chain: [Task<Void, Never>] = []
     /// Lets a spoken command arrive while the app is open but not on this tab.
     @ObservationIgnored var isAppActive: () -> Bool = { true }
+    /// Writes a line to the event log.
+    @ObservationIgnored var note: (String) -> Void = { _ in }
 
     init(context: ModelContext) {
         self.context = context
@@ -156,11 +158,14 @@ final class AssistantStore {
                 confirmations: ChatConfirmations(store: self),
                 memory: memory
             )
-            // Small on-device context: keep only the last exchange as history.
-            let keep = provider is AppleOnDeviceProvider ? 2 : provider is MLXProvider ? 6 : 12
+            // Earlier exchanges sent along. The agent also drops the oldest when the prompt gets too
+            // big for the model; Apple's model is small enough that more than the last one rarely fits.
+            let keep = provider is AppleOnDeviceProvider ? 2 : 12
+            let started = ContinuousClock.now
             let result = try await assistant.handle(message.text, from: CommandSource(rawValue: message.sourceRaw ?? "") ?? .app,
                                                     history: Array(history.suffix(keep)))
             history = result.transcript.filter { $0.role == .user || ($0.role == .assistant && $0.toolCalls.isEmpty) }
+            note(Self.timing(model: provider.displayName, seconds: (ContinuousClock.now - started) / .seconds(1), result: result))
             message.status = .done
             let steps = Self.steps(result.events)
             context.insert(AssistantMessage(role: .assistant, text: result.answer.isEmpty ? "Done." : result.answer,
@@ -184,6 +189,15 @@ final class AssistantStore {
         case "remember": "Saving to memory…"
         default: "Working…"
         }
+    }
+
+    static func timing(model: String, seconds: Double, result: AgentResult) -> String {
+        let tools = result.events.filter { if case .usedTool = $0 { true } else { false } }.count
+        var line = "Vision answered in \(seconds.formatted(.number.precision(.fractionLength(1)))) s with \(model): "
+            + "\(tools) tool call\(tools == 1 ? "" : "s"), prompt up to ~\(result.promptTokens.formatted()) tokens"
+        if result.droppedExchanges > 0 { line += ", left out \(result.droppedExchanges) earlier exchange\(result.droppedExchanges == 1 ? "" : "s")" }
+        if result.shortenedResults > 0 { line += ", shortened \(result.shortenedResults) result\(result.shortenedResults == 1 ? "" : "s") to fit" }
+        return line
     }
 
     static func steps(_ events: [AgentEvent]) -> String {
@@ -317,7 +331,7 @@ final class AssistantStore {
         var connectors: [any Connector] = []
         if let memory { connectors.append(MemoryConnector(store: memory)) }
         if let account = googleAccount() {
-            connectors.append(GmailConnector(tokens: account, bodyLimit: provider is AppleOnDeviceProvider ? 1_200 : provider is MLXProvider ? 3_000 : 4_000))
+            connectors.append(GmailConnector(tokens: account, bodyLimit: provider is AppleOnDeviceProvider ? 1_200 : provider is MLXProvider ? 12_000 : 4_000))
         }
         let (tools, failures) = await connectors.allTools()
         if let failure = failures.first { lastError = "\(failure.key): \(failure.value)" }
