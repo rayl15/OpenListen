@@ -1,5 +1,14 @@
 # OpenListen
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Platform: iOS 26+](https://img.shields.io/badge/platform-iOS%2026%2B-lightgrey.svg)](App/README.md)
+[![Swift 6](https://img.shields.io/badge/Swift-6-orange.svg)](https://swift.org)
+[![On-device AI](https://img.shields.io/badge/AI-on--device-green.svg)](docs/ARCHITECTURE.md)
+
+**A private, open-source second brain for the Bee AI wearable, running on your iPhone.** On-device
+transcription, conversation notes, to-dos and memory, and a voice assistant that reads your email and
+drafts replies, with no account and no cloud.
+
 An open-source iPhone companion for the **Bee** wearable (Pioneer and Frontier) that keeps everything
 on your phone. It listens all day, writes notes on your conversations, builds a searchable second brain,
 and does things when you ask: *"OK Vision, check my email from Priya and draft a reply."* It drafts;
