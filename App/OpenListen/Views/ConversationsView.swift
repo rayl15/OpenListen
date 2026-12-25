@@ -4,14 +4,32 @@ import SwiftUI
 
 /// Conversations by day, each with the day's digest, and search across everything said.
 struct ConversationsView: View {
-    @State private var search = ""
+    @Environment(BeeStore.self) private var store
+    /// Debug builds can start with a question asked (`OL_ASK`), for simulator screenshots.
+    @State private var search = ProcessInfo.processInfo.environment["OL_ASK"] ?? ""
 
     var body: some View {
         NavigationStack {
             ConversationList(search: search)
+                .task {
+                    if ProcessInfo.processInfo.environment["OL_ASK"] != nil { await store.recall.ask(search) }
+                }
                 .navigationTitle("Conversations")
-                .searchable(text: $search, prompt: "Search what was said")
+                .searchable(text: $search, prompt: "Ask or search what was said")
+                .onSubmit(of: .search) { Task { await store.recall.ask(search) } }
+                .task(id: search) {
+                    // Moments as you type, after a pause.
+                    try? await Task.sleep(for: .milliseconds(300))
+                    guard !Task.isCancelled else { return }
+                    await store.recall.search(search)
+                }
                 .navigationDestination(for: Conversation.self) { ConversationDetailView(conversation: $0) }
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        NavigationLink { PeopleView() } label: { Image(systemName: "person.2") }
+                            .accessibilityLabel("People")
+                    }
+                }
         }
     }
 }
@@ -98,7 +116,11 @@ private struct ConversationList: View {
 
     var body: some View {
         List {
-            Section { ProcessingCard() }
+            if search.isEmpty {
+                Section { ProcessingCard() }
+            } else {
+                RecallSection()
+            }
             let shown = filtered
             if shown.isEmpty {
                 ContentUnavailableView {
@@ -224,4 +246,76 @@ struct ConversationRow: View {
         .opacity(conversation.soundsLikeMedia ? 0.6 : 1)
     }
 
+}
+
+
+/// Answers and moments for what's typed in search: return asks for an answer with citations; each
+/// moment plays from where it was said.
+private struct RecallSection: View {
+    @Environment(BeeStore.self) private var store
+    @Environment(\.modelContext) private var context
+    @State private var playback = Playback()
+
+    var body: some View {
+        if let result = store.recall.result {
+            if result.answering || result.answer != nil || result.error != nil {
+                Section("Answer") {
+                    if result.answering {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                            Text("Looking through your conversations…").foregroundStyle(.secondary)
+                        }
+                    } else if let error = result.error {
+                        Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.secondary)
+                    } else if let answer = result.answer {
+                        Text(answer.text)
+                        ForEach(answer.citations) { moment in momentRow(moment, compact: true) }
+                    }
+                }
+            }
+            Section {
+                if result.hits.isEmpty {
+                    Text("Nothing said matches.").foregroundStyle(.secondary)
+                }
+                ForEach(result.hits.prefix(6), id: \.moment.id) { hit in momentRow(hit.moment, compact: false) }
+                if let error = playback.error {
+                    Text(error).font(.footnote).foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Moments")
+            } footer: {
+                if result.answer == nil && !result.answering {
+                    Text("Press return to ask: the answer cites what was said, from your conversations only.")
+                }
+            }
+        }
+    }
+
+    private func momentRow(_ moment: Moment, compact: Bool) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Button {
+                if playback.playing == moment.start { playback.stop() } else { playback.play(from: moment.start, context: context) }
+            } label: {
+                Image(systemName: playback.playing == moment.start ? "speaker.wave.2.fill" : "play.circle")
+                    .font(.title3)
+                    .foregroundStyle(Color.honey)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Play")
+            VStack(alignment: .leading, spacing: 3) {
+                Text("\(moment.speaker) · \(moment.start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute()))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text("\u{201C}\(moment.text)\u{201D}")
+                    .font(.system(compact ? .footnote : .subheadline, design: .serif))
+                    .italic()
+                    .lineLimit(compact ? 2 : 4)
+                if let conversation = store.recall.conversation(for: moment) {
+                    NavigationLink(value: conversation) {
+                        Text(conversation.displayTitle).font(.caption.weight(.medium))
+                    }
+                }
+            }
+        }
+    }
 }

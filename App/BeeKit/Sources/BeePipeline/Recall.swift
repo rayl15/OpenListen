@@ -36,7 +36,8 @@ public struct RecallIndex: Sendable {
     private let lengths: [Int]
     private let documentFrequency: [String: Int]
     private let averageLength: Double
-    private let vectors: [[Float]?]
+    /// Sentence vectors, parallel to `moments`, for storing so they're computed once.
+    public let vectors: [[Float]?]
 
     /// `vectors`: precomputed sentence vectors, parallel to `moments` (nil entries are computed).
     public init(moments: [Moment], vectors: [[Float]?]? = nil) {

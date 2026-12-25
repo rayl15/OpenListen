@@ -172,6 +172,8 @@ final class TranscriptLine {
     var end: Date
     var speaker: String
     var text: String
+    /// Sentence vector for recall (`[Float]` bytes), computed once.
+    var vectorData: Data?
 
     init(index: Int, start: Date, end: Date, speaker: String, text: String) {
         self.index = index

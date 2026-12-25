@@ -77,6 +77,7 @@ final class BeeStore {
     /// "OK Vision": commands, connectors and the chat thread.
     let assistant: AssistantStore
     let reminders: RemindersSync
+    let recall: RecallStore
 
     var isDemo: Bool { known?.isDemo == true }
     /// The pretend Bee in demo mode. It outlives its connections, so powering it off and on keeps its state.
@@ -132,6 +133,7 @@ final class BeeStore {
         processor = Processor(context: container.mainContext)
         assistant = AssistantStore(context: container.mainContext)
         reminders = RemindersSync(context: container.mainContext)
+        recall = RecallStore(context: container.mainContext)
         audio = AudioCapture(recorder: recorder)
         setUpCapture()
         #if DEBUG
