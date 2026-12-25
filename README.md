@@ -17,6 +17,18 @@ you confirm.
 No Bee account, no Amazon servers. Models run on the iPhone by default. You can point any task at a model on
 your own Mac (Ollama, LM Studio) or, if you choose, a cloud model.
 
+<p align="center">
+  <img src="docs/images/bee.png" width="200" alt="The Bee tab: the Bee recording, with its battery and today's recording time">
+  <img src="docs/images/conversations.png" width="200" alt="Conversations as cards with filter chips">
+  <img src="docs/images/todos.png" width="200" alt="To-dos to check, each with the quote it came from">
+</p>
+<p align="center">
+  <img src="docs/images/ask.png" width="200" alt="Asking who is coming for Diwali: the answer cites the moment, which you can play">
+  <img src="docs/images/weekly-review.png" width="200" alt="The weekly review">
+  <img src="docs/images/bee-dark.png" width="200" alt="The Bee tab in dark mode">
+</p>
+<p align="center"><sub>In the simulator with sample conversations: the Bee, conversations, to-dos with their quotes, an answer that cites the moment, the weekly review, and dark mode.</sub></p>
+
 ## What it does
 
 | | |
