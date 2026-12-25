@@ -17,6 +17,21 @@ public struct AgentResult: Sendable {
     public var events: [AgentEvent]
     /// The whole exchange, for a follow-up command ("now send it").
     public var transcript: [ChatMessage]
+    /// The largest prompt sent to the model, estimated in tokens.
+    public var promptTokens = 0
+    /// Earlier exchanges dropped and tool results shortened to fit the model's window.
+    public var droppedExchanges = 0
+    public var shortenedResults = 0
+
+    public init(answer: String, events: [AgentEvent], transcript: [ChatMessage] = [], promptTokens: Int = 0,
+                droppedExchanges: Int = 0, shortenedResults: Int = 0) {
+        self.answer = answer
+        self.events = events
+        self.transcript = transcript
+        self.promptTokens = promptTokens
+        self.droppedExchanges = droppedExchanges
+        self.shortenedResults = shortenedResults
+    }
 
     public var actionsTaken: [AgentEvent] {
         events.filter { if case .confirmed = $0 { true } else if case .edited = $0 { true } else { false } }
@@ -32,6 +47,8 @@ public struct Agent: Sendable {
     public var confirmations: any ConfirmationHandler
     public var instructions: String
     public var maxSteps: Int
+    /// Room for each reply: an answer, a tool call or a draft. At most a quarter of a small model's window.
+    public var replyTokens = 1_024
 
     public init(provider: any LanguageModelProvider, tools: [any AgentTool], confirmations: any ConfirmationHandler,
                 instructions: String = Agent.defaultInstructions(), maxSteps: Int = 8) {
@@ -59,19 +76,32 @@ public struct Agent: Sendable {
 
     public func run(_ command: String, history: [ChatMessage] = []) async throws -> AgentResult {
         var messages: [ChatMessage] = [.system(instructions)] + history.filter { $0.role != .system } + [.user(command)]
+        let current = messages.count - 1
         var events: [AgentEvent] = []
         let specs = tools.map(\.spec)
+        let reply = min(replyTokens, max(256, provider.contextTokens / 4))
+        let budget = ContextBudget(contextTokens: provider.contextTokens, replyTokens: reply)
+        var stats = (tokens: 0, dropped: 0, shortened: 0)
+        func finish(_ answer: String) -> AgentResult {
+            AgentResult(answer: answer, events: events, transcript: messages, promptTokens: stats.tokens,
+                        droppedExchanges: stats.dropped, shortenedResults: stats.shortened)
+        }
         var done: Set<String> = []
         // Set once the model repeats a call: from then on it gets no tools, so it has to answer.
         var mustAnswer = false
 
         for _ in 0..<maxSteps {
             try Task.checkCancellation()
-            let response = try await provider.respond(to: ChatRequest(messages: messages, tools: mustAnswer ? [] : specs, temperature: 0.2))
+            let offered = mustAnswer ? [] : specs
+            // Only what's sent is cut: the transcript keeps every result whole.
+            let fit = budget.fit(messages, current: current, tools: offered)
+            stats = (max(stats.tokens, fit.tokens), max(stats.dropped, fit.droppedExchanges), max(stats.shortened, fit.shortenedResults))
+            let response = try await provider.respond(to: ChatRequest(messages: fit.messages, tools: offered, temperature: 0.2,
+                                                                      maxTokens: reply))
             messages.append(response.message)
             guard !response.toolCalls.isEmpty else {
                 events.append(.answered(response.text))
-                return AgentResult(answer: response.text, events: events, transcript: messages)
+                return finish(response.text)
             }
             for call in response.toolCalls {
                 // Small models repeat a call they already made instead of answering. Don't run it again
@@ -89,7 +119,7 @@ public struct Agent: Sendable {
         }
         let answer = "I stopped after \(maxSteps) steps without finishing. Try asking in smaller pieces."
         events.append(.answered(answer))
-        return AgentResult(answer: answer, events: events, transcript: messages)
+        return finish(answer)
     }
 
     /// Arguments without empty values: {"query": ""} asks the same as {}.

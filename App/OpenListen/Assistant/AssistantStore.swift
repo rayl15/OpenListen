@@ -37,6 +37,8 @@ final class AssistantStore {
     var googleClientID: String { didSet { UserDefaults.standard.set(googleClientID, forKey: "googleClientID") } }
     /// Run commands found in recordings automatically (otherwise they wait with a Run button).
     var runSpokenCommands: Bool { didSet { UserDefaults.standard.set(runSpokenCommands, forKey: "runSpokenCommands") } }
+    /// Commands said while the phone is locked are answered right away, by notification.
+    var answerWhenLocked: Bool { didSet { UserDefaults.standard.set(answerWhenLocked, forKey: "answerWhenLocked") } }
 
     var claudeKey: String {
         get { SecretStore.string("anthropic.key") ?? "" }
@@ -66,6 +68,10 @@ final class AssistantStore {
     @ObservationIgnored private var chain: [Task<Void, Never>] = []
     /// Lets a spoken command arrive while the app is open but not on this tab.
     @ObservationIgnored var isAppActive: () -> Bool = { true }
+    /// Writes a line to the event log.
+    @ObservationIgnored var note: (String) -> Void = { _ in }
+    /// Shows an answer or a draft as a notification, for commands answered while the app isn't on screen.
+    @ObservationIgnored var notify: (AssistantNotice) -> Void = { _ in }
 
     init(context: ModelContext) {
         self.context = context
@@ -77,6 +83,7 @@ final class AssistantStore {
         ollamaModel = defaults.string(forKey: "ollamaModel") ?? "qwen3:8b"
         googleClientID = defaults.string(forKey: "googleClientID") ?? ""
         runSpokenCommands = defaults.object(forKey: "runSpokenCommands") as? Bool ?? true
+        answerWhenLocked = defaults.object(forKey: "answerWhenLocked") as? Bool ?? true
         let url = URL.applicationSupportDirectory.appending(path: "memory.sqlite")
         memory = try? MemoryStore(url: url)
         googleEmail = Self.loadGoogleTokens()?.email
@@ -92,6 +99,18 @@ final class AssistantStore {
         let id = conversation.id
         let already = (try? context.fetchCount(FetchDescriptor<AssistantMessage>(predicate: #Predicate { $0.conversationID == id }))) ?? 0
         guard already == 0 else { return }
+        // Commands already answered while the phone was locked, from the recording this came from.
+        let locked = CommandSource.lockedPhone.rawValue
+        let from = conversation.start.addingTimeInterval(-Self.lockedRecordingLimit - 60)
+        let to = conversation.end
+        let answered = (try? context.fetch(FetchDescriptor<AssistantMessage>(predicate: #Predicate {
+            $0.sourceRaw == locked && $0.conversationID == nil && $0.date >= from && $0.date <= to
+        }))) ?? []
+        if !answered.isEmpty {
+            for message in answered { message.conversationID = id }
+            try? context.save()
+            return
+        }
         let text = conversation.lines.sorted { $0.index < $1.index }.map(\.text).joined(separator: " ")
         for found in wakePhrases.detectAll(in: text) {
             // Someone who keeps talking after the command shouldn't send the whole conversation along.
@@ -116,6 +135,29 @@ final class AssistantStore {
         context.insert(message)
         try? context.save()
         enqueue(message)
+    }
+
+    /// Longest recording transcribed for commands while locked: a command is a short recording, and
+    /// the work has to fit in the background time iOS gives.
+    static let lockedRecordingLimit: TimeInterval = 180
+
+    /// A command heard while the phone is locked (see `LockedListener`). Runs now, on a model that works
+    /// in the background; the answer, or a draft to approve, arrives as a notification.
+    func runLocked(_ command: String, recordedAt date: Date) {
+        let trimmed = command.split(separator: " ").prefix(60).joined(separator: " ")
+        guard !trimmed.isEmpty else { return }
+        let message = AssistantMessage(role: .user, text: trimmed, status: .queued, source: CommandSource.lockedPhone.rawValue, date: date)
+        context.insert(message)
+        try? context.save()
+        enqueue(message)
+    }
+
+    /// Waits until every queued command has finished or is waiting for approval.
+    func settled() async {
+        while let current = queue {
+            await current.value
+            if queue == current { return }
+        }
     }
 
     /// A queued command's Run button.
@@ -144,39 +186,51 @@ final class AssistantStore {
             status = nil
             try? context.save()
         }
+        let onScreen = isAppActive()
         do {
-            let provider = try makeProvider()
+            let provider = try makeProvider(onScreen: onScreen)
             let tools = await makeTools(for: provider).map { tool in
                 ObservedTool(base: tool) { [weak self] name in await self?.setStatus(for: name) } as any AgentTool
             }
-            let assistant = Assistant(
+            var assistant = Assistant(
                 name: name,
                 router: ModelRouter(providers: [provider], ceilings: [.assistant: provider.locality]),
                 tools: tools,
                 confirmations: ChatConfirmations(store: self),
                 memory: memory
             )
-            // Small on-device context: keep only the last exchange as history.
-            let keep = provider is AppleOnDeviceProvider ? 2 : provider is MLXProvider ? 6 : 12
+            if provider is AppleOnDeviceProvider, let gmail = gmailConnector(for: provider) {
+                // Apple's model plans tool calls poorly: the common email commands run as fixed steps.
+                let recipes = GmailRecipes(gmail: gmail, writer: provider, confirmations: ChatConfirmations(store: self))
+                assistant.recipe = { command in try await recipes.run(try await AppleIntentRouter().route(command)) }
+            }
+            // Earlier exchanges sent along. The agent also drops the oldest when the prompt gets too
+            // big for the model; Apple's model is small enough that more than the last one rarely fits.
+            let keep = provider is AppleOnDeviceProvider ? 2 : 12
+            let started = ContinuousClock.now
             let result = try await assistant.handle(message.text, from: CommandSource(rawValue: message.sourceRaw ?? "") ?? .app,
                                                     history: Array(history.suffix(keep)))
             history = result.transcript.filter { $0.role == .user || ($0.role == .assistant && $0.toolCalls.isEmpty) }
+            note(Self.timing(model: provider.displayName, seconds: (ContinuousClock.now - started) / .seconds(1), result: result))
             message.status = .done
             let steps = Self.steps(result.events)
             context.insert(AssistantMessage(role: .assistant, text: result.answer.isEmpty ? "Done." : result.answer,
                                             detail: steps.isEmpty ? nil : steps, conversationID: message.conversationID))
+            if !isAppActive() { notify(.answer(name: name, text: result.answer.isEmpty ? "Done." : result.answer)) }
         } catch is CancellationError {
             message.status = .queued
         } catch {
             message.status = .done
             let text = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
             context.insert(AssistantMessage(role: .error, text: text, conversationID: message.conversationID))
+            if !isAppActive() { notify(.answer(name: name, text: "Couldn't do that: \(text)")) }
         }
     }
 
     private func setStatus(for tool: String) {
         status = switch tool {
         case "gmail_search": "Searching Gmail…"
+        case "gmail_latest": "Reading your latest email…"
         case "gmail_read": "Reading the email…"
         case "gmail_draft_reply": "Saving the draft…"
         case "gmail_send_draft": "Sending…"
@@ -186,12 +240,23 @@ final class AssistantStore {
         }
     }
 
+    static func timing(model: String, seconds: Double, result: AgentResult) -> String {
+        let tools = result.events.filter { if case .usedTool = $0 { true } else { false } }.count
+        var line = "Vision answered in \(seconds.formatted(.number.precision(.fractionLength(1)))) s with \(model): "
+            + "\(tools) tool call\(tools == 1 ? "" : "s")"
+        if result.promptTokens > 0 { line += ", prompt up to ~\(result.promptTokens.formatted()) tokens" } else { line += " (fixed steps)" }
+        if result.droppedExchanges > 0 { line += ", left out \(result.droppedExchanges) earlier exchange\(result.droppedExchanges == 1 ? "" : "s")" }
+        if result.shortenedResults > 0 { line += ", shortened \(result.shortenedResults) result\(result.shortenedResults == 1 ? "" : "s") to fit" }
+        return line
+    }
+
     static func steps(_ events: [AgentEvent]) -> String {
         events.compactMap { event -> String? in
             switch event {
             case let .usedTool(name, arguments, _):
                 switch name {
                 case "gmail_search": "Searched Gmail: \(arguments["query"]?.string ?? "")"
+                case "gmail_latest": (arguments["query"]?.string).flatMap { $0.isEmpty ? nil : "Read the latest email \($0)" } ?? "Read your latest email"
                 case "gmail_read": "Read an email"
                 case "gmail_draft_reply": "Saved a draft in Gmail"
                 case "gmail_send_draft": "Sent the email"
@@ -232,6 +297,7 @@ final class AssistantStore {
                                     toolName: preview.toolName, argumentsJSON: preview.arguments.jsonString)
         context.insert(card)
         try? context.save()
+        if !isAppActive() { notify(.draft(cardID: card.id, title: preview.title, body: editableText(of: card))) }
         status = "Waiting for you"
         pendingCount = waiting.count + 1
         return await withCheckedContinuation { continuation in
@@ -296,9 +362,13 @@ final class AssistantStore {
 
     // MARK: models and tools
 
-    private func makeProvider() throws -> any LanguageModelProvider {
+    /// The chosen model; off screen, Apple's in place of LFM3, which needs the GPU iOS keeps from background apps.
+    private func makeProvider(onScreen: Bool = true) throws -> any LanguageModelProvider {
         switch model {
         case .apple:
+            if let reason = AppleOnDeviceProvider.unavailableReason { throw ProviderError.unavailable(reason) }
+            return AppleOnDeviceProvider()
+        case .lfm3 where !onScreen:
             if let reason = AppleOnDeviceProvider.unavailableReason { throw ProviderError.unavailable(reason) }
             return AppleOnDeviceProvider()
         case .lfm3:
@@ -316,12 +386,52 @@ final class AssistantStore {
     private func makeTools(for provider: any LanguageModelProvider) async -> [any AgentTool] {
         var connectors: [any Connector] = []
         if let memory { connectors.append(MemoryConnector(store: memory)) }
-        if let account = googleAccount() {
-            connectors.append(GmailConnector(tokens: account, bodyLimit: provider is AppleOnDeviceProvider ? 1_200 : provider is MLXProvider ? 3_000 : 4_000))
-        }
+        if let gmail = gmailConnector(for: provider) { connectors.append(gmail) }
         let (tools, failures) = await connectors.allTools()
         if let failure = failures.first { lastError = "\(failure.key): \(failure.value)" }
         return tools
+    }
+
+    private func gmailConnector(for provider: any LanguageModelProvider) -> GmailConnector? {
+        guard let account = googleAccount() else { return nil }
+        return GmailConnector(tokens: account, bodyLimit: provider is AppleOnDeviceProvider ? 1_200 : provider is MLXProvider ? 12_000 : 4_000)
+    }
+
+    // MARK: notifications
+
+    /// Approve or Decline from a draft's notification. A card whose command is still waiting resumes it;
+    /// one left from before the app was closed runs (or is dropped) on its own.
+    func answerFromNotification(cardID: UUID, approve: Bool) async {
+        let card = (try? context.fetch(FetchDescriptor<AssistantMessage>(predicate: #Predicate { $0.id == cardID })))?.first
+        guard let card, card.role == .action else { return }
+        if waiting[card.id] != nil {
+            approve ? self.approve(card) : decline(card)
+            await settled()
+            return
+        }
+        guard card.status == .pending || card.status == .expired else { return }
+        guard approve else {
+            card.status = .declined
+            try? context.save()
+            return
+        }
+        do {
+            guard let name = card.toolName, let arguments = card.argumentsJSON.flatMap({ try? JSONValue.parse($0) }),
+                  let gmail = gmailConnector(for: AppleOnDeviceProvider()),
+                  let tool = try await gmail.tools().first(where: { $0.spec.name == name }) else {
+                throw ToolError("That draft can't be saved any more. Ask again.")
+            }
+            _ = try await tool.run(arguments)
+            card.status = .approved
+            let answer = "Saved the draft in Gmail. It hasn't been sent."
+            context.insert(AssistantMessage(role: .assistant, text: answer, conversationID: card.conversationID))
+            notify(.answer(name: self.name, text: answer))
+        } catch {
+            let text = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            context.insert(AssistantMessage(role: .error, text: text, conversationID: card.conversationID))
+            notify(.answer(name: self.name, text: "Couldn't save the draft: \(text)"))
+        }
+        try? context.save()
     }
 
     // MARK: open model
@@ -449,4 +559,11 @@ nonisolated struct ObservedTool: AgentTool {
         await onStart(base.spec.name)
         return try await base.run(arguments)
     }
+}
+
+/// What the assistant tells you while the app isn't on screen.
+enum AssistantNotice {
+    case answer(name: String, text: String)
+    /// A draft waiting for Approve or Decline.
+    case draft(cardID: UUID, title: String, body: String)
 }

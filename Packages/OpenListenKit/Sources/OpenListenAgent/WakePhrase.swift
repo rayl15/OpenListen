@@ -11,6 +11,8 @@ public enum CommandSource: String, Sendable, Codable {
     case transcript
     /// Typed or spoken in the app.
     case app
+    /// Said while the phone was locked: heard by Apple Speech as the recording ended, answered by notification.
+    case lockedPhone
 }
 
 public struct DetectedCommand: Sendable, Hashable {

@@ -16,10 +16,19 @@ final class Alerts: NSObject, UNUserNotificationCenterDelegate {
     private let defaults = UserDefaults.standard
     private var lowBatteryNotified = false
     private let disconnectID = "bee.disconnected"
+    static let draftCategory = "vision.draft"
+    static let approveAction = "vision.approve"
+    static let declineAction = "vision.decline"
+    /// Approve or Decline on a draft's notification: the card's id, and which.
+    var onDraftAnswer: @MainActor (UUID, Bool) async -> Void = { _, _ in }
 
     override init() {
         super.init()
         center.delegate = self
+        // Approve needs the phone unlocked (Face ID): nobody else saves mail from your lock screen.
+        let approve = UNNotificationAction(identifier: Alerts.approveAction, title: "Approve", options: [.authenticationRequired])
+        let decline = UNNotificationAction(identifier: Alerts.declineAction, title: "Decline", options: [.destructive])
+        center.setNotificationCategories([UNNotificationCategory(identifier: Alerts.draftCategory, actions: [approve, decline], intentIdentifiers: [])])
         defaults.register(defaults: [Alerts.thresholdKey: Alerts.defaultThreshold])
     }
 
@@ -61,6 +70,29 @@ final class Alerts: NSObject, UNUserNotificationCenterDelegate {
         post(id: "bee.digest.\(Int(day.timeIntervalSince1970))", title: commitments.isEmpty ? "Your day" : "Your day: \(commitments.count) to follow up", body: body)
     }
 
+    /// The assistant's answer, or a draft to approve, for a command answered while the app wasn't on screen.
+    func assistant(_ notice: AssistantNotice) {
+        let content = UNMutableNotificationContent()
+        content.sound = .default
+        content.threadIdentifier = "vision"
+        switch notice {
+        case let .answer(name, text):
+            content.title = name
+            content.body = text
+            center.add(UNNotificationRequest(identifier: "vision.answer.\(UUID().uuidString)", content: content, trigger: nil))
+        case let .draft(cardID, title, body):
+            content.title = title
+            content.body = String(body.prefix(600))
+            content.categoryIdentifier = Alerts.draftCategory
+            content.userInfo = ["card": cardID.uuidString]
+            center.add(UNNotificationRequest(identifier: "vision.draft.\(cardID.uuidString)", content: content, trigger: nil))
+        }
+    }
+
+    func requestAuthorizationIfNeeded() async {
+        if await center.notificationSettings().authorizationStatus == .notDetermined { _ = await requestAuthorization() }
+    }
+
     func reconnected() {
         center.removePendingNotificationRequests(withIdentifiers: [disconnectID])
     }
@@ -80,5 +112,25 @@ final class Alerts: NSObject, UNUserNotificationCenterDelegate {
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
         [.banner, .list, .sound]
+    }
+
+    // The completion-handler form, called back on the main thread: UIKit asserts that it is, and the async
+    // form of this method calls it from a background thread (which crashed the app on every tap).
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+        nonisolated(unsafe) let finish = completionHandler
+        let content = response.notification.request.content
+        let card = (content.userInfo["card"] as? String).flatMap(UUID.init(uuidString:))
+        let approve: Bool? = switch response.actionIdentifier {
+        case Alerts.approveAction: true
+        case Alerts.declineAction: false
+        default: nil // tapped: the app opens on the thread, where the card waits
+        }
+        Task { @MainActor in
+            if content.categoryIdentifier == Alerts.draftCategory, let card, let approve {
+                await self.onDraftAnswer(card, approve)
+            }
+            finish()
+        }
     }
 }

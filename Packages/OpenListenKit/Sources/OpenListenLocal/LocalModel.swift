@@ -52,7 +52,7 @@ public struct LocalModel: Sendable, Hashable, Identifiable {
         ],
         license: "LFM Open License 1.0: free to use, including commercially for anyone under US$10M annual revenue.",
         licenseURL: URL(string: "https://huggingface.co/LiquidAI/LFM3-1.7B-MLX-4bit/blob/main/LICENSE")!,
-        contextTokens: 8_000
+        contextTokens: 32_000
     )
 
     public static let all: [LocalModel] = [.lfm3]
