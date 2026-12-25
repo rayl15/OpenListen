@@ -16,6 +16,7 @@
 		BEE000000000000000000005 /* BeeProtocol in Frameworks */ = {isa = PBXBuildFile; productRef = BEE000000000000000000003 /* BeeProtocol */; };
 		BEE00000000000000000002A /* BeeWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BEE000000000000000000020 /* BeeWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		BEE000000000000000000041 /* BeePipeline in Frameworks */ = {isa = PBXBuildFile; productRef = BEE000000000000000000040 /* BeePipeline */; };
+		WATCH0000000000000000003 /* OpenListenWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = WATCH0000000000000000001 /* OpenListenWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -33,6 +34,13 @@
 			remoteGlobalIDString = 000000000000000100000000;
 			remoteInfo = OpenListen;
 		};
+		WATCH0000000000000000012 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = WATCH0000000000000000005;
+			remoteInfo = OpenListenWatch;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -45,6 +53,15 @@
 			);
 			name = "Embed Foundation Extensions";
 		};
+		WATCH0000000000000000004 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				WATCH0000000000000000003 /* OpenListenWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -52,6 +69,7 @@
 		BEE000000000000000000006 /* BeeKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = BeeKit; sourceTree = "<group>"; };
 		BEE000000000000000000020 /* BeeWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BeeWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		BEE000000000000000000031 /* BeeUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BeeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		WATCH0000000000000000001 /* OpenListenWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenListenWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -80,6 +98,16 @@
 			path = BeeUITests;
 			sourceTree = "<group>";
 		};
+		WATCH0000000000000000002 /* OpenListenWatch */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = OpenListenWatch;
+			sourceTree = "<group>";
+		};
+		WATCH0000000000000000014 /* WatchShared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WatchShared;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -106,6 +134,11 @@
 			files = (
 			);
 		};
+		WATCH0000000000000000007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -117,6 +150,8 @@
 				BEE000000000000000000011 /* Shared */,
 				BEE000000000000000000012 /* Support */,
 				BEE000000000000000000030 /* BeeUITests */,
+				WATCH0000000000000000002 /* OpenListenWatch */,
+				WATCH0000000000000000014 /* WatchShared */,
 				BEE000000000000000000006 /* BeeKit */,
 				000000000000000000000020 /* Products */,
 			);
@@ -128,6 +163,7 @@
 				000000000000000000000120 /* OpenListen.app */,
 				BEE000000000000000000020 /* BeeWidgetExtension.appex */,
 				BEE000000000000000000031 /* BeeUITests.xctest */,
+				WATCH0000000000000000001 /* OpenListenWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -143,15 +179,18 @@
 				000000000000000130000000 /* Frameworks */,
 				000000000000000140000000 /* Resources */,
 				BEE00000000000000000002B /* Embed Foundation Extensions */,
+				WATCH0000000000000000004 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				BEE000000000000000000029 /* PBXTargetDependency */,
+				WATCH0000000000000000013 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				000000000000000000000010 /* OpenListen */,
 				BEE000000000000000000011 /* Shared */,
+				WATCH0000000000000000014 /* WatchShared */,
 			);
 			name = OpenListen;
 			packageProductDependencies = (
@@ -208,6 +247,25 @@
 			productReference = BEE000000000000000000031 /* BeeUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		WATCH0000000000000000005 /* OpenListenWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = WATCH0000000000000000009 /* Build configuration list for PBXNativeTarget "OpenListenWatch" */;
+			buildPhases = (
+				WATCH0000000000000000006 /* Sources */,
+				WATCH0000000000000000007 /* Frameworks */,
+				WATCH0000000000000000008 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				WATCH0000000000000000002 /* OpenListenWatch */,
+				WATCH0000000000000000014 /* WatchShared */,
+			);
+			name = OpenListenWatch;
+			productName = OpenListenWatch;
+			productReference = WATCH0000000000000000001 /* OpenListenWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -227,6 +285,9 @@
 					BEE000000000000000000032 = {
 						CreatedOnToolsVersion = 27.1;
 						TestTargetID = 000000000000000100000000;
+					};
+					WATCH0000000000000000005 = {
+						CreatedOnToolsVersion = 26.6;
 					};
 				};
 			};
@@ -251,6 +312,7 @@
 				000000000000000100000000 /* OpenListen */,
 				BEE000000000000000000021 /* BeeWidgetExtension */,
 				BEE000000000000000000032 /* BeeUITests */,
+				WATCH0000000000000000005 /* OpenListenWatch */,
 			);
 		};
 /* End PBXProject section */
@@ -267,6 +329,11 @@
 			);
 		};
 		BEE000000000000000000035 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		WATCH0000000000000000008 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
 			);
@@ -289,6 +356,11 @@
 			files = (
 			);
 		};
+		WATCH0000000000000000006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -301,6 +373,11 @@
 			isa = PBXTargetDependency;
 			target = 000000000000000100000000 /* OpenListen */;
 			targetProxy = BEE000000000000000000039 /* PBXContainerItemProxy */;
+		};
+		WATCH0000000000000000013 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = WATCH0000000000000000005 /* OpenListenWatch */;
+			targetProxy = WATCH0000000000000000012 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -639,6 +716,78 @@
 			};
 			name = Release;
 		};
+		WATCH0000000000000000010 /* Debug configuration for PBXNativeTarget "OpenListenWatch" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Support/Watch-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = OpenListen;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "OpenListen records notes, conversations and questions for Vision when you tap Record. The audio goes to your iPhone and is processed there.";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(BEE_APP_BUNDLE_ID)";
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BEE_APP_BUNDLE_ID).watchkitapp";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		WATCH0000000000000000011 /* Release configuration for PBXNativeTarget "OpenListenWatch" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Support/Watch-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = OpenListen;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "OpenListen records notes, conversations and questions for Vision when you tap Record. The audio goes to your iPhone and is processed there.";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(BEE_APP_BUNDLE_ID)";
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BEE_APP_BUNDLE_ID).watchkitapp";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -671,6 +820,14 @@
 			buildConfigurations = (
 				BEE000000000000000000037 /* Debug configuration for PBXNativeTarget "BeeUITests" */,
 				BEE000000000000000000038 /* Release configuration for PBXNativeTarget "BeeUITests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		WATCH0000000000000000009 /* Build configuration list for PBXNativeTarget "OpenListenWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				WATCH0000000000000000010 /* Debug configuration for PBXNativeTarget "OpenListenWatch" */,
+				WATCH0000000000000000011 /* Release configuration for PBXNativeTarget "OpenListenWatch" */,
 			);
 			defaultConfigurationName = Release;
 		};

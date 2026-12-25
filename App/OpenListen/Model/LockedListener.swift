@@ -13,6 +13,42 @@ import UIKit
 enum LockedListener {
     private static var busy = false
 
+    /// A question asked with "Ask Vision" on the Apple Watch: all of it is the command (after a wake
+    /// phrase, if one was said anyway). Runs right away, whether or not the app is open; the answer, or a
+    /// draft to approve, comes as a notification and in the thread.
+    static func askedOnWatch(file: URL, start: Date, assistant: AssistantStore, log: @escaping @MainActor (String) -> Void) {
+        withBackgroundTime("Answer a question from Apple Watch", log: log) {
+            do {
+                let samples = try await Task.detached(priority: .userInitiated) { try AudioLoader.samples(from: file) }.value
+                let text = try await AppleSpeechEngine().transcribe(samples).map(\.text).joined(separator: " ")
+                let command = assistant.wakePhrases.detectAll(in: text).first?.command ?? text
+                guard !command.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                    log("Apple Watch: heard nothing to ask")
+                    return
+                }
+                log("Apple Watch: asked \(assistant.name)")
+                assistant.runLocked(command, recordedAt: start)
+                await assistant.settled()
+            } catch {
+                log("Apple Watch: couldn't transcribe the question: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    /// Runs `work` with background time, so it finishes if the app is in the background.
+    private static func withBackgroundTime(_ name: String, log: @escaping @MainActor (String) -> Void, work: @escaping @MainActor () async -> Void) {
+        let app = UIApplication.shared
+        var hold = UIBackgroundTaskIdentifier.invalid
+        hold = app.beginBackgroundTask(withName: name) {
+            log("iOS ended the background time before \(name.lowercased()) finished")
+            if hold != .invalid { app.endBackgroundTask(hold); hold = .invalid }
+        }
+        Task {
+            await work()
+            if hold != .invalid { app.endBackgroundTask(hold); hold = .invalid }
+        }
+    }
+
     static func recordingEnded(file: URL, seconds: Double, start: Date, assistant: AssistantStore,
                                log: @escaping @MainActor (String) -> Void) {
         guard assistant.answerWhenLocked, assistant.runSpokenCommands, !busy, seconds >= 1 else { return }

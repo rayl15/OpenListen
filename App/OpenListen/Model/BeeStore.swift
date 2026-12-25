@@ -78,6 +78,8 @@ final class BeeStore {
     let assistant: AssistantStore
     let reminders: RemindersSync
     let recall: RecallStore
+    /// The Apple Watch app: a second microphone, and your to-dos on your wrist.
+    @ObservationIgnored private(set) var watch: WatchLink!
 
     var isDemo: Bool { known?.isDemo == true }
     /// The pretend Bee in demo mode. It outlives its connections, so powering it off and on keeps its state.
@@ -136,6 +138,8 @@ final class BeeStore {
         recall = RecallStore(context: container.mainContext)
         audio = AudioCapture(recorder: recorder)
         setUpCapture()
+        watch = WatchLink(store: self)
+        if persists { watch.activate() }
         #if DEBUG
         DebugSamples.loadIfAsked(into: container.mainContext, processor: processor)
         if ProcessInfo.processInfo.environment["OL_EXPORT"] != nil {
@@ -1017,6 +1021,9 @@ final class BeeStore {
               !processor.isRunning, processor.downloading == nil, !processor.backlog.isEmpty else { return }
         Task { await processor.process() }
     }
+
+    /// For recordings that arrive from elsewhere (the Watch): processed now if the app is open.
+    func processWhenOpen() { processAutomatically() }
 
     /// "Process now": a continued background task if the system takes one, else right here.
     func processNow() {

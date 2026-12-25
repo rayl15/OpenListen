@@ -242,15 +242,9 @@ private struct TodoDetails: View {
     @Environment(Playback.self) private var playback: Playback?
     var todo: TodoItem
 
-    /// Capitalized, and in the second person even for items written before the model was told to.
-    private var title: String {
-        let task = todo.task.replacingOccurrences(of: "the user's", with: "your", options: .caseInsensitive)
-        return task.prefix(1).uppercased() + task.dropFirst()
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title)
+            Text(todo.displayTask)
                 .font(.headline)
                 .strikethrough(todo.state == .done)
                 .foregroundStyle(todo.state == .done ? .secondary : .primary)

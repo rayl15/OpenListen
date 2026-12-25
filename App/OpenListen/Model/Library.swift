@@ -41,6 +41,21 @@ final class AudioSegment {
         isOpen = true
     }
 
+    /// A recording made on the Apple Watch, already finished.
+    init(watchFile file: String, start: Date, frames: Int, bytes: Int, sampleRate: Int) {
+        id = UUID()
+        deviceID = WatchLink.deviceID
+        self.file = file
+        self.start = start
+        self.sampleRate = sampleRate
+        self.frames = frames
+        self.bytes = bytes
+        lastArrival = start.addingTimeInterval(Double(frames * ADTSHeader.samplesPerFrame) / Double(max(sampleRate, 1)))
+        lostPackets = 0
+        isOpen = false
+        closeReason = "watch"
+    }
+
     /// What's left after a conversation was cut from the middle of `segment`, saved as `file`. The caller
     /// sets its start, frames and speech.
     init(remainderOf segment: AudioSegment, file: String) {
@@ -272,6 +287,13 @@ final class TodoItem {
     var dismissReason: DismissReason? {
         get { dismissReasonRaw.flatMap(DismissReason.init) }
         set { dismissReasonRaw = newValue?.rawValue }
+    }
+
+    /// The task as shown: capitalized, and in the second person even for items written before the model
+    /// was told to ("the user's return" → "your return").
+    var displayTask: String {
+        let text = task.replacingOccurrences(of: "the user's", with: "your", options: .caseInsensitive)
+        return text.prefix(1).uppercased() + text.dropFirst()
     }
 
     /// "You promised", "Priya asked you", "Note to self", "Arjun promised".

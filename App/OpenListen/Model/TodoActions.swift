@@ -87,5 +87,6 @@ extension BeeStore {
         let suggestions = all.filter { $0.state == .inbox }.count
         alerts.morningBrief(due: due, overdue: overdue, waiting: waiting, suggestions: suggestions)
         alerts.weeklyReview(toCheck: suggestions, overdue: overdue)
+        watch?.push()
     }
 }
