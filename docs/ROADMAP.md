@@ -64,13 +64,32 @@ Status as of December 2026. ✅ done · 🔨 next · ⏳ later
 - ⏳ "Muse"-style proactive drafts: after a conversation where you promised to email someone, prepare the
   draft and put it in the inbox for one-tap confirm.
 
-## 4. Second brain
+## 4. Second brain 🔨
 
-- ⏳ Facts need two independent conversations before they're shown (avoids the official app's "25 dubious facts a day").
-- ⏳ People pages: who you talked to, when, what about, open commitments both ways.
-- ⏳ Semantic search: on-device embeddings + hybrid ranking with FTS5.
-- ⏳ Daily and weekly rollups with a larger model (MLX on device while charging, or a Mac on the network).
-- ⏳ Export everything (Markdown + JSON + audio); Obsidian-friendly.
+Built from the research in [`docs/research/second-brain/`](research/second-brain/README.md) and measured
+with [`docs/EVAL.md`](EVAL.md). The aim: do a few things more reliably than Bee does, on the phone.
+
+- ✅ **Evaluation set and runner** (`openlisten-eval`): synthetic, held-out and blind conversations; your
+  own exported to `eval/` (git-ignored). Scores to-dos, recall and completion.
+- ✅ **Commitment extractor**: code picks candidate turns and decides whose they are, Apple's model judges
+  each one, code resolves dates. Blind set: precision 87% (was 41%), no to-dos from TV (was 10).
+- ✅ **Suggestion inbox**: Add or Dismiss with a reason; "Maybe" when words and model disagree; repeats
+  across conversations count as mentions, not copies.
+- ✅ **To do / Waiting on / Done**, edit task and date, quote plays the moment.
+- ✅ **Apple Reminders**, one way, completion mirrored back.
+- ✅ **Evening digest** once a day at a set hour (commitments first, from the to-dos), **morning brief**,
+  **weekly review** with a Sunday reminder. No ping after every conversation.
+- ✅ **Ask your conversations**: hybrid keyword + on-device vector search over every line, time words parsed
+  in code, answers that cite moments you can play, "I couldn't find that" over a guess.
+- ✅ **People pages**: last talked, open loops both ways, topics, quotes. Names from the speakers you named.
+- ✅ **Looks done?**: a later "I sent it" suggests closing the matching to-do; you confirm.
+- ✅ **Forget the last 5/15/60 minutes**; deleting a conversation clears its memory and reminders too.
+- ✅ **Markdown vault export** (Obsidian): a note per conversation, person and day, linked.
+- 🔨 Label 60–100 of your own conversations; measure on them before trusting any number above.
+- 🔨 Own-voice mode (keep only conversations you speak in); TV detection beyond "you never spoke".
+- ⏳ Meeting prep before a Calendar event with someone you've talked to; relationship nudges (opt-in).
+- ⏳ Facts as index keys, confirmed only when they'd drive an answer; consolidation while charging.
+- ⏳ Recall with LFM3 when the app is open (longer context); Spotlight and Siri for people and to-dos.
 
 ## 5. More models
 

@@ -97,3 +97,30 @@ research saw a model fall from 0.94 to under 0.1 on real meetings.
 What still goes wrong: the model sometimes describes a nearby line instead of the marked one (code
 catches it when they share no words); Hinglish the model refuses falls back to rules, so the task is
 the line itself; trivial "I'll take one" can still be a *maybe*.
+
+## Recall and "looks done?"
+
+```bash
+swift run openlisten-eval recall ../../tools/eval/recall-questions.json ../../tools/eval/synthetic ../../tools/eval/synthetic-holdout
+swift run openlisten-eval completion ../../tools/eval/completion.json
+```
+
+| | Result (December 2026) |
+|---|---|
+| Recall search: right moment in the top 5 | 13 of 16 questions |
+| Recall answers: right and citing that moment | 12 of 16; declined both unanswerable questions; 0 confidently wrong |
+| Looks done: cases right | 8 of 8; none wrongly marked done (tuned on these 8: small and not independent) |
+
+Recall prefers "I couldn't find that" to a guess: the answer has to cite lines that were shown, the
+question's own words have to be in them, and the model checks the cited lines answer it.
+
+## Trying it without a Bee
+
+Debug builds read these when launched in the simulator:
+
+```bash
+xcrun simctl spawn booted defaults write <bundle id> demo -bool YES
+SIMCTL_CHILD_OL_SAMPLES=$PWD/tools/eval/synthetic-holdout xcrun simctl launch booted <bundle id>   # load and process them
+SIMCTL_CHILD_OL_TAB=todos SIMCTL_CHILD_OL_REVIEW=1 xcrun simctl launch booted <bundle id>         # open a tab, the review
+SIMCTL_CHILD_OL_TAB=conversations SIMCTL_CHILD_OL_ASK="When is the plumber coming?" xcrun simctl launch booted <bundle id>
+```
