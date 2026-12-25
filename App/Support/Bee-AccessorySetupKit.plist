@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).nightly</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).process.*</string>
+	</array>
+	<key>BeeAppGroup</key>
+	<string>$(BEE_APP_GROUP)</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>beekit key file</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.json</string>
+				<string>public.plain-text</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSAccessorySetupBluetoothServices</key>
+	<array>
+		<string>D5C4</string>
+	</array>
+	<key>NSAccessorySetupKitSupports</key>
+	<array>
+		<string>Bluetooth</string>
+	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>OpenListen talks to the model server you set up on your own network (Ollama or LM Studio) for assistant commands.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>OpenListen transcribes your Bee's recordings on this iPhone.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>OLGoogleClientID</key>
+	<string>$(OPENLISTEN_GOOGLE_CLIENT_ID)</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-central</string>
+		<string>processing</string>
+	</array>
+</dict>
+</plist>

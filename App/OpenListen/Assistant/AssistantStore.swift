@@ -1,0 +1,452 @@
+import Foundation
+import Observation
+import OpenListenAgent
+import OpenListenAI
+import OpenListenConnectors
+import OpenListenLocal
+import OpenListenMemory
+import SwiftData
+
+/// Which model answers commands.
+enum AssistantModel: String, CaseIterable, Identifiable {
+    case apple, lfm3, claude, ollama
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .apple: "Apple Intelligence (on this iPhone)"
+        case .lfm3: "LFM3 1.7B (open model, on this iPhone)"
+        case .claude: "Claude (Anthropic API)"
+        case .ollama: "Ollama / LM Studio (your network)"
+        }
+    }
+}
+
+/// "OK Vision": finds commands in what the Bee heard (or what you type), runs them through the agent
+/// with your connectors, and keeps the thread. Anything that writes outside OpenListen (a Gmail draft)
+/// shows up as a card and waits for your yes.
+@MainActor
+@Observable
+final class AssistantStore {
+    // MARK: settings
+
+    var name: String { didSet { UserDefaults.standard.set(name, forKey: "assistantName") } }
+    var model: AssistantModel { didSet { UserDefaults.standard.set(model.rawValue, forKey: "assistantModel") } }
+    var claudeModel: String { didSet { UserDefaults.standard.set(claudeModel, forKey: "claudeModel") } }
+    var ollamaURL: String { didSet { UserDefaults.standard.set(ollamaURL, forKey: "ollamaURL") } }
+    var ollamaModel: String { didSet { UserDefaults.standard.set(ollamaModel, forKey: "ollamaModel") } }
+    var googleClientID: String { didSet { UserDefaults.standard.set(googleClientID, forKey: "googleClientID") } }
+    /// Run commands found in recordings automatically (otherwise they wait with a Run button).
+    var runSpokenCommands: Bool { didSet { UserDefaults.standard.set(runSpokenCommands, forKey: "runSpokenCommands") } }
+
+    var claudeKey: String {
+        get { SecretStore.string("anthropic.key") ?? "" }
+        set { SecretStore.setString(newValue, for: "anthropic.key") }
+    }
+
+    // MARK: state
+
+    private(set) var googleEmail: String?
+    /// Cards waiting for your yes, for the tab badge.
+    private(set) var pendingCount = 0
+    private(set) var status: String?
+    private(set) var isRunning = false
+    var lastError: String?
+    /// The open model's weights are on the phone.
+    private(set) var localModelInstalled = LocalModelStorage.isInstalled(.lfm3)
+    /// 0...1 while the open model downloads.
+    private(set) var downloadProgress: Double?
+
+    @ObservationIgnored private let context: ModelContext
+    @ObservationIgnored let memory: MemoryStore?
+    @ObservationIgnored private var queue: Task<Void, Never>?
+    @ObservationIgnored private var waiting: [UUID: CheckedContinuation<ConfirmationDecision, Never>] = [:]
+    @ObservationIgnored private var history: [ChatMessage] = []
+    @ObservationIgnored private var download: Task<Void, Never>?
+    /// Every command task since the app last went to the background, so they can all be stopped.
+    @ObservationIgnored private var chain: [Task<Void, Never>] = []
+    /// Lets a spoken command arrive while the app is open but not on this tab.
+    @ObservationIgnored var isAppActive: () -> Bool = { true }
+
+    init(context: ModelContext) {
+        self.context = context
+        let defaults = UserDefaults.standard
+        name = defaults.string(forKey: "assistantName") ?? "Vision"
+        model = defaults.string(forKey: "assistantModel").flatMap(AssistantModel.init(rawValue:)) ?? .apple
+        claudeModel = defaults.string(forKey: "claudeModel") ?? "claude-sonnet-5-6"
+        ollamaURL = defaults.string(forKey: "ollamaURL") ?? "http://my-mac.local:11434"
+        ollamaModel = defaults.string(forKey: "ollamaModel") ?? "qwen3:8b"
+        googleClientID = defaults.string(forKey: "googleClientID") ?? ""
+        runSpokenCommands = defaults.object(forKey: "runSpokenCommands") as? Bool ?? true
+        let url = URL.applicationSupportDirectory.appending(path: "memory.sqlite")
+        memory = try? MemoryStore(url: url)
+        googleEmail = Self.loadGoogleTokens()?.email
+        expireStaleCards()
+    }
+
+    var wakePhrases: WakePhraseDetector { WakePhraseDetector(name: name) }
+
+    // MARK: commands
+
+    /// Commands said in a recording ("OK Vision, ..."), run once per conversation.
+    func handleTranscript(of conversation: Conversation) {
+        let id = conversation.id
+        let already = (try? context.fetchCount(FetchDescriptor<AssistantMessage>(predicate: #Predicate { $0.conversationID == id }))) ?? 0
+        guard already == 0 else { return }
+        let text = conversation.lines.sorted { $0.index < $1.index }.map(\.text).joined(separator: " ")
+        for found in wakePhrases.detectAll(in: text) {
+            // Someone who keeps talking after the command shouldn't send the whole conversation along.
+            let command = found.command.split(separator: " ").prefix(60).joined(separator: " ")
+            let offset = conversation.start
+            if runSpokenCommands && isAppActive() {
+                submit(command, source: .transcript, conversationID: id, at: offset)
+            } else {
+                let message = AssistantMessage(role: .user, text: command, status: .queued, source: CommandSource.transcript.rawValue,
+                                               conversationID: id, date: offset)
+                context.insert(message)
+                try? context.save()
+            }
+        }
+    }
+
+    /// Runs a command after any already running.
+    func submit(_ command: String, source: CommandSource, conversationID: UUID? = nil, at date: Date = .now) {
+        let trimmed = command.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let message = AssistantMessage(role: .user, text: trimmed, status: .queued, source: source.rawValue, conversationID: conversationID, date: date)
+        context.insert(message)
+        try? context.save()
+        enqueue(message)
+    }
+
+    /// A queued command's Run button.
+    func run(_ message: AssistantMessage) {
+        guard message.status == .queued else { return }
+        enqueue(message)
+    }
+
+    private func enqueue(_ message: AssistantMessage) {
+        let previous = queue
+        let task = Task {
+            await previous?.value
+            await self.perform(message)
+        }
+        queue = task
+        chain.append(task)
+    }
+
+    private func perform(_ message: AssistantMessage) async {
+        guard !Task.isCancelled else { return } // stays queued, with its Run button
+        message.status = .running
+        isRunning = true
+        status = "Thinking…"
+        defer {
+            isRunning = false
+            status = nil
+            try? context.save()
+        }
+        do {
+            let provider = try makeProvider()
+            let tools = await makeTools(for: provider).map { tool in
+                ObservedTool(base: tool) { [weak self] name in await self?.setStatus(for: name) } as any AgentTool
+            }
+            let assistant = Assistant(
+                name: name,
+                router: ModelRouter(providers: [provider], ceilings: [.assistant: provider.locality]),
+                tools: tools,
+                confirmations: ChatConfirmations(store: self),
+                memory: memory
+            )
+            // Small on-device context: keep only the last exchange as history.
+            let keep = provider is AppleOnDeviceProvider ? 2 : provider is MLXProvider ? 6 : 12
+            let result = try await assistant.handle(message.text, from: CommandSource(rawValue: message.sourceRaw ?? "") ?? .app,
+                                                    history: Array(history.suffix(keep)))
+            history = result.transcript.filter { $0.role == .user || ($0.role == .assistant && $0.toolCalls.isEmpty) }
+            message.status = .done
+            let steps = Self.steps(result.events)
+            context.insert(AssistantMessage(role: .assistant, text: result.answer.isEmpty ? "Done." : result.answer,
+                                            detail: steps.isEmpty ? nil : steps, conversationID: message.conversationID))
+        } catch is CancellationError {
+            message.status = .queued
+        } catch {
+            message.status = .done
+            let text = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            context.insert(AssistantMessage(role: .error, text: text, conversationID: message.conversationID))
+        }
+    }
+
+    private func setStatus(for tool: String) {
+        status = switch tool {
+        case "gmail_search": "Searching Gmail…"
+        case "gmail_read": "Reading the email…"
+        case "gmail_draft_reply": "Saving the draft…"
+        case "gmail_send_draft": "Sending…"
+        case "search_memory": "Searching your memory…"
+        case "remember": "Saving to memory…"
+        default: "Working…"
+        }
+    }
+
+    static func steps(_ events: [AgentEvent]) -> String {
+        events.compactMap { event -> String? in
+            switch event {
+            case let .usedTool(name, arguments, _):
+                switch name {
+                case "gmail_search": "Searched Gmail: \(arguments["query"]?.string ?? "")"
+                case "gmail_read": "Read an email"
+                case "gmail_draft_reply": "Saved a draft in Gmail"
+                case "gmail_send_draft": "Sent the email"
+                case "search_memory": "Searched memory: \(arguments["query"]?.string ?? "")"
+                case "remember": "Saved to memory"
+                default: "Used \(name)"
+                }
+            case let .toolFailed(name, error): "\(name) failed: \(error)"
+            case let .declined(preview, _): "You declined: \(preview.title)"
+            default: nil
+            }
+        }.joined(separator: "\n")
+    }
+
+    // MARK: memory
+
+    /// A summarized conversation goes into the memory the assistant searches ("what did Priya say about…").
+    func remember(_ conversation: Conversation) {
+        guard let memory, !conversation.lines.isEmpty else { return }
+        let lines = conversation.lines.sorted { $0.index < $1.index }
+        let names = conversation.speakerNames
+        var text = conversation.summary.map { "Summary: \($0)\n\n" } ?? ""
+        text += lines.map { "\(names[$0.speaker] ?? $0.speaker): \($0.text)" }.joined(separator: "\n")
+        let entry = Memory(kind: .conversation, title: conversation.title ?? "Conversation", text: text,
+                           occurredAt: conversation.start, sourceID: conversation.id.uuidString,
+                           people: Array(Set(names.values)).sorted(), tags: conversation.topics)
+        Task {
+            try? await memory.delete(sourceID: entry.sourceID ?? "")
+            try? await memory.save(entry)
+        }
+    }
+
+    // MARK: confirmations
+
+    /// Called by the agent before a write: posts a card and waits for Approve, Edit or Decline.
+    func ask(_ preview: ActionPreview) async -> ConfirmationDecision {
+        let card = AssistantMessage(role: .action, text: preview.title, detail: preview.detail, status: .pending,
+                                    toolName: preview.toolName, argumentsJSON: preview.arguments.jsonString)
+        context.insert(card)
+        try? context.save()
+        status = "Waiting for you"
+        pendingCount = waiting.count + 1
+        return await withCheckedContinuation { continuation in
+            waiting[card.id] = continuation
+        }
+    }
+
+    func approve(_ card: AssistantMessage) {
+        resolve(card, .approve, status: .approved)
+    }
+
+    /// Approve with your changes to the draft text.
+    func approve(_ card: AssistantMessage, editedText: String) {
+        guard var arguments = card.argumentsJSON.flatMap({ try? JSONValue.parse($0) })?.object else { return approve(card) }
+        let key = arguments["body"] != nil ? "body" : arguments["text"] != nil ? "text" : "body"
+        arguments[key] = .string(editedText)
+        card.detail = Self.replacingBody(in: card.detail ?? "", with: editedText)
+        resolve(card, .approveEdited(.object(arguments)), status: .edited)
+    }
+
+    func decline(_ card: AssistantMessage) {
+        resolve(card, .reject(reason: nil), status: .declined)
+    }
+
+    private func resolve(_ card: AssistantMessage, _ decision: ConfirmationDecision, status: AssistantMessage.Status) {
+        guard let continuation = waiting.removeValue(forKey: card.id) else { return }
+        pendingCount = waiting.count
+        card.status = status
+        try? context.save()
+        self.status = "Working…"
+        continuation.resume(returning: decision)
+    }
+
+    /// The draft text of a card, for the editor: the arguments' body, else the preview below the headers.
+    func editableText(of card: AssistantMessage) -> String {
+        if let arguments = card.argumentsJSON.flatMap({ try? JSONValue.parse($0) }),
+           let body = arguments["body"]?.string ?? arguments["text"]?.string {
+            return body
+        }
+        return card.detail ?? ""
+    }
+
+    static func replacingBody(in detail: String, with body: String) -> String {
+        guard let range = detail.range(of: "\n\n") else { return body }
+        return detail[..<range.upperBound] + body
+    }
+
+    /// Cards left pending when the app was closed can't be answered any more.
+    private func expireStaleCards() {
+        let pending = AssistantMessage.Status.pending.rawValue
+        let running = AssistantMessage.Status.running.rawValue
+        let stale = (try? context.fetch(FetchDescriptor<AssistantMessage>(predicate: #Predicate { $0.statusRaw == pending || $0.statusRaw == running }))) ?? []
+        for message in stale { message.status = message.role == .action ? .expired : .queued }
+        try? context.save()
+    }
+
+    func clearThread() {
+        try? context.delete(model: AssistantMessage.self)
+        try? context.save()
+        history = []
+    }
+
+    // MARK: models and tools
+
+    private func makeProvider() throws -> any LanguageModelProvider {
+        switch model {
+        case .apple:
+            if let reason = AppleOnDeviceProvider.unavailableReason { throw ProviderError.unavailable(reason) }
+            return AppleOnDeviceProvider()
+        case .lfm3:
+            guard localModelInstalled else { throw ProviderError.unavailable("Download LFM3 in Settings → Assistant first.") }
+            return MLXProvider(model: .lfm3)
+        case .claude:
+            guard !claudeKey.isEmpty else { throw ProviderError.notAllowed("Add your Anthropic API key in Settings → Assistant.") }
+            return AnthropicProvider(model: claudeModel, apiKey: claudeKey)
+        case .ollama:
+            guard let url = URL(string: ollamaURL), url.scheme != nil else { throw ProviderError.notAllowed("Check the Ollama address in Settings → Assistant.") }
+            return OpenAICompatibleProvider.ollama(host: url, model: ollamaModel)
+        }
+    }
+
+    private func makeTools(for provider: any LanguageModelProvider) async -> [any AgentTool] {
+        var connectors: [any Connector] = []
+        if let memory { connectors.append(MemoryConnector(store: memory)) }
+        if let account = googleAccount() {
+            connectors.append(GmailConnector(tokens: account, bodyLimit: provider is AppleOnDeviceProvider ? 1_200 : provider is MLXProvider ? 3_000 : 4_000))
+        }
+        let (tools, failures) = await connectors.allTools()
+        if let failure = failures.first { lastError = "\(failure.key): \(failure.value)" }
+        return tools
+    }
+
+    // MARK: open model
+
+    /// Fetches the open model (about 1 GB) into the app's storage. Keep the app open meanwhile.
+    func downloadLocalModel() {
+        guard download == nil else { return }
+        downloadProgress = 0
+        lastError = nil
+        download = Task {
+            do {
+                try await LocalModelStorage.download(.lfm3) { fraction in
+                    Task { @MainActor in if self.download != nil { self.downloadProgress = fraction } }
+                }
+                localModelInstalled = true
+            } catch is CancellationError {
+            } catch let error as URLError where error.code == .cancelled {
+            } catch {
+                lastError = error.localizedDescription
+            }
+            downloadProgress = nil
+            download = nil
+        }
+    }
+
+    func cancelLocalModelDownload() {
+        download?.cancel()
+    }
+
+    func deleteLocalModel() {
+        Task {
+            await LocalModelRuntime.shared.unload()
+            try? LocalModelStorage.remove(.lfm3)
+            localModelInstalled = LocalModelStorage.isInstalled(.lfm3)
+        }
+    }
+
+    /// iOS doesn't let apps use the GPU in the background: stop a command the open model is working on
+    /// and free its memory. The command can be run again from the thread.
+    func appBackgrounded() {
+        guard model == .lfm3 else { return }
+        chain.forEach { $0.cancel() }
+        chain = []
+        queue = nil
+        Task { await LocalModelRuntime.shared.unload() }
+    }
+
+    // MARK: Google
+
+    /// A client ID built into the app (build setting `OPENLISTEN_GOOGLE_CLIENT_ID`): then sign-in is one
+    /// button, like any app. Without one, Settings asks for your own.
+    static let builtInGoogleClientID: String? = {
+        let id = (Bundle.main.object(forInfoDictionaryKey: "OLGoogleClientID") as? String)?.trimmingCharacters(in: .whitespaces) ?? ""
+        return GoogleOAuthConfig(clientID: id).isValid ? id : nil
+    }()
+
+    var hasBuiltInGoogleClient: Bool { Self.builtInGoogleClientID != nil }
+
+    var googleConfig: GoogleOAuthConfig { GoogleOAuthConfig(clientID: Self.builtInGoogleClientID ?? googleClientID) }
+
+    private func googleAccount() -> GoogleAccount? {
+        guard googleEmail != nil, googleConfig.isValid else { return nil }
+        return GoogleAccount(config: googleConfig, load: { Self.loadGoogleTokens() }, save: { Self.saveGoogleTokens($0) })
+    }
+
+    nonisolated static func loadGoogleTokens() -> GoogleTokens? {
+        SecretStore.data("google.tokens").flatMap { try? JSONDecoder().decode(GoogleTokens.self, from: $0) }
+    }
+
+    nonisolated static func saveGoogleTokens(_ tokens: GoogleTokens?) {
+        SecretStore.set(tokens.flatMap { try? JSONEncoder().encode($0) }, for: "google.tokens")
+    }
+
+    /// Step 1 of sign-in: where to send the browser, and what to check on the way back.
+    func googleSignInRequest() -> (url: URL, scheme: String, verifier: String, state: String)? {
+        let config = googleConfig
+        guard config.isValid else {
+            lastError = "That doesn't look like an iOS OAuth client ID (it ends in .apps.googleusercontent.com)."
+            return nil
+        }
+        let verifier = GoogleOAuth.makeVerifier()
+        let state = UUID().uuidString
+        return (GoogleOAuth.authorizationURL(config, verifier: verifier, state: state), config.redirectScheme, verifier, state)
+    }
+
+    /// Step 2: Google sent us back with a code.
+    func finishGoogleSignIn(callback: URL, verifier: String, state: String) async {
+        do {
+            let code = try GoogleOAuth.code(from: callback, state: state)
+            var tokens = try await GoogleOAuth.exchange(code: code, verifier: verifier, config: googleConfig)
+            Self.saveGoogleTokens(tokens)
+            let email = try? await GmailConnector(tokens: StaticToken(tokens.accessToken)).emailAddress()
+            tokens.email = email ?? "Google account"
+            Self.saveGoogleTokens(tokens)
+            googleEmail = tokens.email
+            lastError = nil
+        } catch {
+            lastError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        }
+    }
+
+    func signOutOfGoogle() {
+        Self.saveGoogleTokens(nil)
+        googleEmail = nil
+    }
+}
+
+/// Bridges the agent's confirmation requests to the chat's cards.
+nonisolated struct ChatConfirmations: ConfirmationHandler {
+    let store: AssistantStore
+    func confirm(_ preview: ActionPreview) async -> ConfirmationDecision {
+        await store.ask(preview)
+    }
+}
+
+/// Reports which tool is running, so the chat can say "Searching Gmail…".
+nonisolated struct ObservedTool: AgentTool {
+    let base: any AgentTool
+    let onStart: @Sendable (String) async -> Void
+
+    var spec: ToolSpec { base.spec }
+    var risk: ToolRisk { base.risk }
+    func preview(_ arguments: JSONValue) async -> ActionPreview { await base.preview(arguments) }
+    func run(_ arguments: JSONValue) async throws -> String {
+        await onStart(base.spec.name)
+        return try await base.run(arguments)
+    }
+}

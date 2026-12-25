@@ -1,0 +1,74 @@
+# OpenListen
+
+An open-source iPhone companion for the **Bee** wearable (Pioneer and Frontier) that keeps everything
+on your phone. It listens all day, writes notes on your conversations, builds a searchable second brain,
+and does things when you ask: *"OK Vision, check my email from Priya and draft a reply."* It drafts;
+you confirm.
+
+No Bee account, no Amazon servers. Models run on the iPhone by default. You can point any task at a model on
+your own Mac (Ollama, LM Studio) or, if you choose, a cloud model.
+
+## What it does
+
+| | |
+|---|---|
+| **Listen** | Pairs with your Bee, stays connected in the background, captures the encrypted audio stream and stores it on the phone. |
+| **Understand** | Transcribes on device (Parakeet or Apple's SpeechTranscriber), tells your voice from others, and writes a title, summary, to-dos with the quote they came from, and a daily digest. |
+| **Remember** | A second brain: conversations, facts, people, notes and to-dos in a local full-text index. Ask "what did Sam say about the offsite?" and get an answer that links to the moment. |
+| **Act** | Say "OK Vision" to the Bee and ask (holding the button to talk is next). The assistant searches your memory, email and calendar, drafts replies, reminders and events, and asks before anything is saved or sent. |
+| **Extend** | Connectors for Gmail, Calendar & Reminders, and **any MCP server**, so Slack, Notion, Linear, Home Assistant or your own tools plug in without an app update. |
+| **Your models** | Per-task privacy: e.g. summaries stay on the phone, commands may use Claude. Apple on-device, open models on the phone through MLX (LFM3 1.7B), Ollama / LM Studio / llama.cpp on your network, OpenAI-compatible APIs, Anthropic. |
+
+## Status
+
+Early, and working day to day on a Bee **Frontier**: pairing, capture, on-device transcription and notes,
+and the Vision assistant. "OK Vision, summarise my last email" and "draft a reply to Priya" run on the
+phone with LFM3 1.7B or Apple's model, and drafts wait for your approval. Commands are run when the app is
+open; making them work on a locked phone is next. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+## Getting started
+
+**Requirements:** Xcode 26 or later and an iPhone on iOS 26 or later (Apple Intelligence-capable for
+on-device notes). Built with Xcode 27, the app also uses iOS 27's newer APIs when they're available
+(Foundation Models rate-limit reset times, `AnalyzerInputConverter`, Swift MetricKit).
+
+1. **Get your Bee's audio key, once.** Bee encrypts audio with a per-device key from its servers, so you
+   capture it during one pairing with the official app. Walkthrough: [`docs/BEE_SETUP.md`](docs/BEE_SETUP.md).
+2. **Build the app.** Open `App/OpenListen.xcodeproj`, set `BEE_APP_BUNDLE_ID` in the project's build
+   settings to an identifier you own (default `dev.openlisten.app`), pick your team for the `OpenListen`,
+   `BeeWidgetExtension` and `BeeUITests` targets, and run on your iPhone. In the simulator, use **Try the Demo**.
+3. **Pair.** Press the Bee 5 times (light flashes blue-green) and pick it in the sheet.
+
+```bash
+# the brain, on any Mac
+cd Packages/OpenListenKit && swift test
+
+# the Bee protocol, capture and pipeline
+cd App/BeeKit && swift test
+```
+
+## How it's built
+
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) covers the design. In short: `App/BeeKit` is the ear
+(Bluetooth, decrypt, capture, transcription), `Packages/OpenListenKit` is the brain (models, memory, agent,
+connectors), and `App/OpenListen` is the SwiftUI app that joins them. The Bee protocol is in
+[`docs/PROTOCOL.md`](docs/PROTOCOL.md).
+
+## Privacy
+
+Audio never leaves your phone. Every task has a privacy ceiling (on device → your network → cloud),
+and the default is on device. Anything that writes to another app or reaches other people needs your
+explicit yes. Keys live in the Keychain. Mute is always one press away, and a Live Activity shows when
+it's recording. Some places require everyone's consent to record; know the rules where you are.
+
+## Contributing
+
+Issues and PRs welcome, especially Bee **Frontier** reports (firmware version + `beekit info` output),
+new connectors, and on-device measurements (battery, reconnects, latency). Never attach Bluetooth traces,
+captures or `secrets.json`: they contain your conversations and your Bee's key.
+
+## Credits and license
+
+MIT. OpenListen builds on [FreeBee](https://github.com/lucataco/beefree) by lucataco and the protocol work
+in [jkmills/bee-wearable-ble](https://github.com/jkmills/bee-wearable-ble). See [`NOTICE.md`](NOTICE.md).
+Not affiliated with Bee or Amazon.

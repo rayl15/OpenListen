@@ -1,0 +1,25 @@
+.DS_Store
+xcuserdata/
+DerivedData/
+build/
+.build/
+.swiftpm/
+
+# Python (tools/beekit)
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Your conversations, Bluetooth traces and the Bee's pairing token never belong in git
+captures/
+secrets.json
+device_secrets.json
+*.pklg
+*.btsnoop
+.env
+.env.*
+!.env.example
+
+# Personal build scripts (team, device, Google client)
+*.local.sh
