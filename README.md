@@ -37,6 +37,7 @@ your own Mac (Ollama, LM Studio) or, if you choose, a cloud model.
 | **Understand** | Transcribes on device (Parakeet or Apple's SpeechTranscriber), tells your voice from others, and writes a title and summary. Catches what you promised, what you were asked and what others owe you, in English and Hinglish, as suggestions with the words and the audio. |
 | **Follow through** | A to-do inbox you check, then To do, Waiting on and Done, synced to Apple Reminders. "Looks done?" when you later say you did it. An evening digest, a morning brief and a weekly review, never a ping per conversation. |
 | **Remember** | Ask "what did Priya say about the tickets?" and get an answer that cites the moments, which you can play. People pages with what each of you owes the other. Export it all as a linked Markdown (Obsidian) vault. |
+| **Apple Watch** | A second microphone on your wrist: tap (or double tap) to record a note or ask Vision, see your to-dos and check suggestions. Recordings are processed on the iPhone. [More](docs/APPLE_WATCH.md) |
 | **Act** | Say "OK Vision" to the Bee and ask (holding the button to talk is next). The assistant searches your memory, email and calendar, drafts replies, reminders and events, and asks before anything is saved or sent. |
 | **Extend** | Connectors for Gmail, Calendar & Reminders, and **any MCP server**, so Slack, Notion, Linear, Home Assistant or your own tools plug in without an app update. |
 | **Your models** | Per-task privacy: e.g. summaries stay on the phone, commands may use Claude. Apple on-device, open models on the phone through MLX (LFM3 1.7B), Ollama / LM Studio / llama.cpp on your network, OpenAI-compatible APIs, Anthropic. |
@@ -59,7 +60,8 @@ on-device notes). Built with Xcode 27, the app also uses iOS 27's newer APIs whe
    capture it during one pairing with the official app. Walkthrough: [`docs/BEE_SETUP.md`](docs/BEE_SETUP.md).
 2. **Build the app.** Open `App/OpenListen.xcodeproj`, set `BEE_APP_BUNDLE_ID` in the project's build
    settings to an identifier you own (default `dev.openlisten.app`), pick your team for the `OpenListen`,
-   `BeeWidgetExtension` and `BeeUITests` targets, and run on your iPhone. In the simulator, use **Try the Demo**.
+   `BeeWidgetExtension`, `OpenListenWatch` and `BeeUITests` targets, and run on your iPhone. The app
+   embeds an Apple Watch app, so Xcode needs the watchOS platform (Settings › Components). In the simulator, use **Try the Demo**.
 3. **Pair.** Press the Bee 5 times (light flashes blue-green) and pick it in the sheet.
 
 ```bash

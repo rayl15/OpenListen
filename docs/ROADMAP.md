@@ -91,6 +91,13 @@ with [`docs/EVAL.md`](EVAL.md). The aim: do a few things more reliably than Bee 
 - ⏳ Facts as index keys, confirmed only when they'd drive an answer; consolidation while charging.
 - ⏳ Recall with LFM3 when the app is open (longer context); Spotlight and Siri for people and to-dos.
 
+## 4b. Apple Watch 🔨
+
+- ✅ Watch app: Record and Ask Vision (double tap), to-dos and suggestions, outbox that survives being
+  out of range. Recordings join the iPhone's pipeline. See [`APPLE_WATCH.md`](APPLE_WATCH.md).
+- 🔨 Test on a real Watch: does recording continue with the wrist down; battery per hour recorded.
+- ⏳ Complication / Smart Stack widget to start recording; approve drafts on the Watch.
+
 ## 5. More models
 
 - ⏳ MLX on-device provider (Qwen-class 4B) for foreground rollups.

@@ -148,6 +148,23 @@ private struct BeeCard: View {
             RecordedToday()
                 .padding(.horizontal, 18)
                 .padding(.vertical, 15)
+            if let watch = store.watch, watch.isPaired {
+                Divider().padding(.leading, 62)
+                HStack(spacing: 14) {
+                    Image(systemName: "applewatch")
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 30)
+                    Text("Apple Watch")
+                    Spacer()
+                    Text(watch.isInstalled ? "Ready" : "Install from the Watch app")
+                        .foregroundStyle(.secondary)
+                        .font(watch.isInstalled ? .body : .footnote)
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 15)
+                .accessibilityElement(children: .combine)
+            }
         }
         .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
         .shadow(color: .black.opacity(0.04), radius: 10, y: 3)
