@@ -12,6 +12,13 @@ import OpenListenAI
         #expect(AppleIntentRouter.intent("draft_reply", sender: "Priya", saying: " ") == .other) // nothing to say: ask the agent
         #expect(AppleIntentRouter.intent("other", sender: "Priya", saying: "") == .other)
         #expect(AppleIntentRouter.intent("something", sender: "", saying: "") == .other)
+        #expect(AppleIntentRouter.intent("find_emails", sender: "the bank", saying: "", topic: "", command: "any emails from the bank?")
+                == .findEmails(from: "the bank", about: nil, question: "any emails from the bank?"))
+        #expect(AppleIntentRouter.intent("find_emails", sender: "", saying: "", topic: "fish oil refund", command: "q")
+                == .findEmails(from: nil, about: "fish oil refund", question: "q"))
+        #expect(AppleIntentRouter.intent("find_emails", sender: "Priya", saying: "", topic: "Priya", command: "anything from Priya?")
+                == .findEmails(from: "Priya", about: nil, question: "anything from Priya?")) // the topic was just the sender again
+        #expect(AppleIntentRouter.intent("find_emails", sender: "", saying: "", topic: "emails", command: "q") == .other) // nothing to search for
     }
 
     @Test(arguments: ["", "me", "Unknown", "the sender", "N/A", "my email", "from: ", "someone."])
@@ -24,6 +31,22 @@ import OpenListenAI
         #expect(AppleIntentRouter.namedPerson(in: "my last email from Thomas Cook please") == "Thomas Cook")
         #expect(AppleIntentRouter.namedPerson(in: "reply to the bank") == nil)
         #expect(AppleIntentRouter.namedPerson(in: "what's my last email") == nil)
+    }
+
+    @Test func dropsASenderTheUserNeverSaid() {
+        #expect(AppleIntentRouter.intent("draft_reply", sender: "Priya", saying: "thanks", command: "respond to the last email and say thanks")
+                == .draftReply(to: nil, saying: "thanks"))
+        #expect(AppleIntentRouter.intent("summarise_email", sender: "the bank", saying: "", command: "anything from my bank?") == .summariseEmail(from: "the bank"))
+        #expect(AppleIntentRouter.said("Thomas Cook", in: "what did thomas cook send me"))
+        #expect(!AppleIntentRouter.said("Priya", in: "reply to the last email"))
+    }
+
+    @Test func leavesConversationQuestionsToMemory() {
+        #expect(AppleIntentRouter.intent("summarise_email", sender: "Sam", saying: "", command: "what did Sam say about the tickets yesterday") == .other)
+        #expect(AppleIntentRouter.intent("summarise_email", sender: "Sam", saying: "", command: "what did Sam say in his last email")
+                == .summariseEmail(from: "Sam"))
+        #expect(AppleIntentRouter.intent("draft_reply", sender: "Priya", saying: "I'll be late", command: "tell Priya I'll be late")
+                == .draftReply(to: "Priya", saying: "I'll be late")) // replies aren't affected
     }
 
     @Test func keepsRealSenders() {
@@ -120,6 +143,41 @@ import OpenListenAI
         #expect(inbox.drafts.isEmpty)
     }
 
+    @Test func findsEmailsAndAnswersFromTheList() async throws {
+        let inbox = Inbox()
+        let (recipes, writer, _) = recipes(inbox, writes: ["Yes, Priya emailed you about lunch on Friday."])
+        let result = try #require(try await recipes.run(.findEmails(from: "Priya", about: "lunch", question: "any emails from Priya about lunch?")))
+        #expect(inbox.queries == ["from:Priya lunch"])
+        #expect(result.answer == "Yes, Priya emailed you about lunch on Friday.")
+        let asked = try #require(writer.requests.first)
+        #expect(asked.tools.isEmpty) // the writer gets no tools
+        #expect(asked.messages.last?.content.contains("The user asked: any emails from Priya about lunch?") == true)
+        #expect(asked.messages.last?.content.contains("from Priya") == true)
+    }
+
+    @Test func saysWhenNothingMatchesWithoutAskingTheModel() async throws {
+        let inbox = Inbox()
+        let (recipes, writer, _) = recipes(inbox, writes: [])
+        let result = try #require(try await recipes.run(.findEmails(from: "the bank", about: nil, question: "any emails from the bank?")))
+        #expect(inbox.queries == ["from:\"the bank\"", "bank"]) // the sender, then its words anywhere
+        #expect(result.answer == "I couldn't find any emails from or about the bank.")
+        #expect(writer.requests.isEmpty)
+    }
+
+    @Test func searchesTheWordsWhenTheSenderFindsNothing() async throws {
+        let inbox = Inbox()
+        let (recipes, _, _) = recipes(inbox, writes: [])
+        let result = try #require(try await recipes.run(.findEmails(from: "my flight booking", about: nil, question: "find the email about my flight booking")))
+        #expect(inbox.queries == ["from:\"my flight booking\"", "flight booking"])
+        #expect(result.answer == "I couldn't find any emails from or about my flight booking.")
+    }
+
+    @Test func buildsTheSearchInCode() {
+        #expect(GmailRecipes.findQuery(from: nil, about: nil) == "in:inbox")
+        #expect(GmailRecipes.findQuery(from: "Thomas Cook", about: "refund") == "from:\"Thomas Cook\" refund")
+        #expect(GmailRecipes.findQuery(from: nil, about: "the \"fish oil\" order") == "the fish oil order") // quotes can't change the search
+    }
+
     @Test func greetsPeopleByNameAndShopsPlainly() {
         #expect(GmailRecipes.greeting(for: "Priya Nair <priya@example.com>") == "Hi Priya,")
         #expect(GmailRecipes.greeting(for: "PRIYA NAIR <priya@example.com>") == "Hi Priya,")
@@ -194,13 +252,29 @@ struct AppleRouterLiveTests {
         ("Uh, can you check what was my last email about and uh, what it talks about and do I need to craft any reply to it or just an informational email", "summarise"),
         ("find my last email and summarise it for me. Also tell me if I need to take any action", "summarise"),
         ("check my last email from Priya", "summarise:priya"),
-        ("what did Thomas Cook send me", "summarise:thomas cook"),
+        ("what did Thomas Cook send me", "summarise|find:thomas cook"),
         ("reply to Priya saying I can join on Friday", "reply:priya"),
         ("check my last email from Priya and draft a reply saying I can join on Friday", "reply:priya"),
         ("write back to the bank and tell them I didn't make that transaction", "reply:bank"),
-        ("do I have any emails from the bank?", "other"),
-        ("I'm looking for evidence of where I bought fish oil and whether they processed my refund", "other"),
+        ("do I have any emails from the bank?", "find:bank"),
+        ("I'm looking for evidence of where I bought fish oil and whether they processed my refund", "find"),
         ("what's on my calendar tomorrow", "other"),
+        // Said holding the Bee's button (December 2026), names changed.
+        ("Can you check my last email and see if it is any important or, you know, I need to take any action?", "summarise"),
+        ("Can you summarise my last email that I received?", "summarise"),
+        ("is there anything important in my latest email", "summarise"),
+        ("what's the newest email from Amazon about", "summarise:amazon"),
+        ("did I get anything from Priya this week", "find:priya"),
+        ("find the email about my flight booking", "find"),
+        ("search my email for the electricity bill", "find"),
+        ("have I got any emails about the job application", "find"),
+        ("tell Priya I'll be ten minutes late", "reply:priya"),
+        ("respond to the last email and say thanks, got it", "reply:none"),
+        ("what's on my to-do list", "other"),
+        ("remind me to call mom at six", "other"),
+        ("what did Sam say about the tickets yesterday", "other"),
+        ("who am I meeting on Friday", "other"),
+        ("hi Vision how are you", "other"),
     ])
     func routes(_ command: String, _ expected: String) async throws {
         let intent = try await AppleIntentRouter().route(command)
@@ -211,7 +285,11 @@ struct AppleRouterLiveTests {
             if expected.contains(":") { #expect(sender?.lowercased().contains(expected.split(separator: ":")[1]) == true) }
         case let .draftReply(sender, _):
             #expect(expected.hasPrefix("reply"))
-            #expect(sender?.lowercased().contains(expected.split(separator: ":")[1]) == true)
+            if expected == "reply:none" { #expect(sender == nil) } // nobody named: never a guessed name
+            else if expected.contains(":") { #expect(sender?.lowercased().contains(expected.split(separator: ":")[1]) == true) }
+        case let .findEmails(sender, _, _):
+            #expect(expected.hasPrefix("find") || expected.hasPrefix("summarise|find"))
+            if expected.contains(":") { #expect(sender?.lowercased().contains(expected.split(separator: ":")[1]) == true) }
         case .other:
             #expect(expected == "other")
         }
