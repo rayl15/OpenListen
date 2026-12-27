@@ -40,6 +40,8 @@ jobs:
           path: ~/spm-cache
           key: ipa-spm-${{ runner.os }}-${{ hashFiles('App/OpenListen.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: ipa-spm-${{ runner.os }}-
+      - name: Metal Toolchain (MLX compiles its shaders for the device)
+        run: xcodebuild -downloadComponent MetalToolchain
       - name: Build (Release, device, unsigned)
         run: |
           xcodebuild -version
