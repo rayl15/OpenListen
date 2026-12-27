@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/banner.webp" width="100%" alt="OpenListen: your private second brain, on your iPhone. A Bee wearable sends what it hears to an iPhone that turns it into notes and to-dos.">
+</p>
+
 # OpenListen
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -30,6 +34,10 @@ your own Mac (Ollama, LM Studio) or, if you choose, a cloud model.
 <p align="center"><sub>In the simulator with sample conversations: the Bee, conversations, to-dos with their quotes, an answer that cites the moment, the weekly review, and dark mode.</sub></p>
 
 ## What it does
+
+<p align="center">
+  <img src="docs/images/how-it-works.webp" width="100%" alt="How it works: 1 Listen, your Bee records the day. 2 Transcribe, speech to text on device. 3 Understand, notes, to-dos and people. 4 Remember, ask anything and hear the moment. 5 Act, hold the button and ask; it drafts, you approve. All on your iPhone, no cloud, no account.">
+</p>
 
 | | |
 |---|---|
