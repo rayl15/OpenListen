@@ -124,6 +124,46 @@ final class RemindersSync {
         }
     }
 
+    // MARK: medicine reminders
+
+    /// Repeating reminders for a medicine, one per time of day, from `start` until the end of `until`.
+    /// Separate from to-do sync: asks for access if needed, but doesn't turn sync on.
+    func addMedicine(title: String, notes: String, times: [DateComponents], weekly: Bool, start: Date, until: Date?) async throws -> [String] {
+        if EKEventStore.authorizationStatus(for: .reminder) != .fullAccess {
+            guard try await store.requestFullAccessToReminders() else { throw RemindersError.noAccess }
+        }
+        let calendar = Calendar.current
+        let list = try list()
+        let end = until.map { EKRecurrenceEnd(end: calendar.date(bySettingHour: 23, minute: 59, second: 0, of: $0) ?? $0) }
+        var ids: [String] = []
+        for time in times {
+            guard var first = calendar.date(bySettingHour: time.hour ?? 9, minute: time.minute ?? 0, second: 0, of: start) else { continue }
+            // The first one still to come.
+            while first < .now { first = calendar.date(byAdding: .day, value: weekly ? 7 : 1, to: first)! }
+            if let until, calendar.startOfDay(for: first) > calendar.startOfDay(for: until) { continue }
+            let reminder = EKReminder(eventStore: store)
+            reminder.calendar = list
+            reminder.title = title
+            reminder.notes = notes
+            reminder.dueDateComponents = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: first)
+            reminder.addAlarm(EKAlarm(absoluteDate: first))
+            reminder.addRecurrenceRule(EKRecurrenceRule(recurrenceWith: weekly ? .weekly : .daily, interval: 1, end: end))
+            try store.save(reminder, commit: false)
+            ids.append(reminder.calendarItemIdentifier)
+        }
+        try store.commit()
+        return ids
+    }
+
+    func removeMedicine(_ ids: [String]) {
+        for id in ids {
+            if let reminder = store.calendarItem(withIdentifier: id) as? EKReminder {
+                try? store.remove(reminder, commit: false)
+            }
+        }
+        try? store.commit()
+    }
+
     /// The "OpenListen" list, made on first use in the default account.
     private func list() throws -> EKCalendar {
         if let existing = store.calendars(for: .reminder).first(where: { $0.title == Self.listName }) { return existing }
@@ -138,7 +178,12 @@ final class RemindersSync {
     }
 
     enum RemindersError: LocalizedError {
-        case noAccount
-        var errorDescription: String? { "There's no Reminders account on this iPhone." }
+        case noAccount, noAccess
+        var errorDescription: String? {
+            switch self {
+            case .noAccount: "There's no Reminders account on this iPhone."
+            case .noAccess: "Reminders access is off for OpenListen. Turn it on in Settings › Privacy › Reminders."
+            }
+        }
     }
 }

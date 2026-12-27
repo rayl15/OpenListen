@@ -4,7 +4,7 @@ Status as of December 2026. ✅ done · 🔨 next · ⏳ later
 
 ## 0. Foundation ✅
 
-- ✅ Builds with Xcode 26 for iOS 26+ (iOS 27 APIs behind `#if compiler(>=6.4)` + `#available`).
+- ✅ Builds with Xcode 26 or 27 for iOS 26+ (iOS 27 APIs behind `#if compiler(>=6.4)` + `#available`).
 - ✅ Bee protocol, pairing (AccessorySetupKit), background reconnect, encrypted audio capture, widget,
   Live Activity, event log, Shortcuts (from FreeBee).
 - ✅ Local pipeline: Silero VAD → Parakeet v3 → pyannote speakers → Apple on-device notes, to-dos and a daily digest (from FreeBee).
@@ -102,8 +102,12 @@ with [`docs/EVAL.md`](EVAL.md). The aim: do a few things more reliably than Bee 
   number in a dose was said nearby (or marks it "check this"); a second pass catches medicines to stop. Always
   on device. Eval: 8 invented visits in English and Hinglish, all medicines found and no unsaid number shown as
   fact, on two runs (`OPENLISTEN_APPLE_MODEL=1 swift test --filter VisitLive`); about 10 s on an iPhone 17 Pro.
-- ⏳ Doctor visit, next: medicine reminders (you pick the times; repeats until the course ends), tests and
-  follow-up as to-dos, "Looks like a doctor visit" suggestion, hold to talk "summarise my doctor visit", and
+- ✅ **Medicine reminders** (v0.1.0): "Remind Me to Take It" on a medicine suggests times from what the doctor
+  said ("three times a day" → 8, 2 and 8; "at night"; "every six hours"; "once a week"; Hinglish "subah aur
+  raat") and an end date from the course ("for five days", counted from the visit). You edit, then repeating
+  Apple Reminders are made in the OpenListen list. Nothing for "only when needed". Tests and follow-ups: "Add to
+  To-dos" with a due date ("in one week" from the visit).
+- ⏳ Doctor visit, next: "Looks like a doctor visit" suggestion, hold to talk "summarise my doctor visit", and
   better sorting between tests, warning signs and advice.
 - 🔨 Label 60–100 of your own conversations; measure on them before trusting any number above.
 - 🔨 Own-voice mode (keep only conversations you speak in); TV detection beyond "you never spoke".

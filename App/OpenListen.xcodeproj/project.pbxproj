@@ -7,15 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BEE000000000000000000004 /* BeeKit in Frameworks */ = {isa = PBXBuildFile; productRef = BEE000000000000000000002 /* BeeKit */; };
+		BEE000000000000000000005 /* BeeProtocol in Frameworks */ = {isa = PBXBuildFile; productRef = BEE000000000000000000003 /* BeeProtocol */; };
+		BEE00000000000000000002A /* BeeWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BEE000000000000000000020 /* BeeWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		BEE000000000000000000041 /* BeePipeline in Frameworks */ = {isa = PBXBuildFile; productRef = BEE000000000000000000040 /* BeePipeline */; };
 		OL000000000000000000B0A1 /* OpenListenAI in Frameworks */ = {isa = PBXBuildFile; productRef = OL000000000000000000P0A1 /* OpenListenAI */; };
 		OL000000000000000000B0A2 /* OpenListenMemory in Frameworks */ = {isa = PBXBuildFile; productRef = OL000000000000000000P0A2 /* OpenListenMemory */; };
 		OL000000000000000000B0A3 /* OpenListenAgent in Frameworks */ = {isa = PBXBuildFile; productRef = OL000000000000000000P0A3 /* OpenListenAgent */; };
 		OL000000000000000000B0A4 /* OpenListenConnectors in Frameworks */ = {isa = PBXBuildFile; productRef = OL000000000000000000P0A4 /* OpenListenConnectors */; };
 		OL000000000000000000B0A5 /* OpenListenLocal in Frameworks */ = {isa = PBXBuildFile; productRef = OL000000000000000000P0A5 /* OpenListenLocal */; };
-		BEE000000000000000000004 /* BeeKit in Frameworks */ = {isa = PBXBuildFile; productRef = BEE000000000000000000002 /* BeeKit */; };
-		BEE000000000000000000005 /* BeeProtocol in Frameworks */ = {isa = PBXBuildFile; productRef = BEE000000000000000000003 /* BeeProtocol */; };
-		BEE00000000000000000002A /* BeeWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BEE000000000000000000020 /* BeeWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		BEE000000000000000000041 /* BeePipeline in Frameworks */ = {isa = PBXBuildFile; productRef = BEE000000000000000000040 /* BeePipeline */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,7 +57,7 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		000000000000000000000010 /* OpenListen */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "OpenListen";
+			path = OpenListen;
 			sourceTree = "<group>";
 		};
 		BEE000000000000000000010 /* BeeWidget */ = {
@@ -241,7 +241,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				BEE000000000000000000001 /* XCLocalSwiftPackageReference "BeeKit" */,
-				OL00000000000000000000R1 /* XCLocalSwiftPackageReference "OpenListenKit" */,
+				OL00000000000000000000R1 /* XCLocalSwiftPackageReference "../Packages/OpenListenKit" */,
 			);
 			preferredProjectObjectVersion = 90;
 			productRefGroup = 000000000000000000000020 /* Products */;
@@ -450,7 +450,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Support/Bee.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -473,7 +473,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BEE_APP_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -497,7 +497,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Support/Bee.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -520,7 +520,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BEE_APP_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -542,7 +542,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Support/BeeWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Support/BeeWidget-Info.plist";
@@ -552,7 +552,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BEE_APP_BUNDLE_ID).widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -574,7 +574,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Support/BeeWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Support/BeeWidget-Info.plist";
@@ -584,7 +584,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BEE_APP_BUNDLE_ID).widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -605,10 +605,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BEE_APP_BUNDLE_ID).uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -624,10 +624,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BEE_APP_BUNDLE_ID).uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -681,7 +681,7 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = BeeKit;
 		};
-		OL00000000000000000000R1 /* XCLocalSwiftPackageReference "OpenListenKit" */ = {
+		OL00000000000000000000R1 /* XCLocalSwiftPackageReference "../Packages/OpenListenKit" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../Packages/OpenListenKit;
 		};
@@ -702,27 +702,27 @@
 		};
 		OL000000000000000000P0A1 /* OpenListenAI */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = OL00000000000000000000R1 /* XCLocalSwiftPackageReference "OpenListenKit" */;
+			package = OL00000000000000000000R1 /* XCLocalSwiftPackageReference "../Packages/OpenListenKit" */;
 			productName = OpenListenAI;
 		};
 		OL000000000000000000P0A2 /* OpenListenMemory */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = OL00000000000000000000R1 /* XCLocalSwiftPackageReference "OpenListenKit" */;
+			package = OL00000000000000000000R1 /* XCLocalSwiftPackageReference "../Packages/OpenListenKit" */;
 			productName = OpenListenMemory;
 		};
 		OL000000000000000000P0A3 /* OpenListenAgent */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = OL00000000000000000000R1 /* XCLocalSwiftPackageReference "OpenListenKit" */;
+			package = OL00000000000000000000R1 /* XCLocalSwiftPackageReference "../Packages/OpenListenKit" */;
 			productName = OpenListenAgent;
 		};
 		OL000000000000000000P0A4 /* OpenListenConnectors */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = OL00000000000000000000R1 /* XCLocalSwiftPackageReference "OpenListenKit" */;
+			package = OL00000000000000000000R1 /* XCLocalSwiftPackageReference "../Packages/OpenListenKit" */;
 			productName = OpenListenConnectors;
 		};
 		OL000000000000000000P0A5 /* OpenListenLocal */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = OL00000000000000000000R1 /* XCLocalSwiftPackageReference "OpenListenKit" */;
+			package = OL00000000000000000000R1 /* XCLocalSwiftPackageReference "../Packages/OpenListenKit" */;
 			productName = OpenListenLocal;
 		};
 /* End XCSwiftPackageProductDependency section */

@@ -26,3 +26,6 @@ device_secrets.json
 
 # The evaluation set: real conversations, personal data
 /eval/
+
+# Editor settings
+.vscode/

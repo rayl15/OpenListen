@@ -24,6 +24,8 @@ public struct VisitSummary: Codable, Hashable, Sendable {
         public var at: TimeInterval?
         /// Fields whose words or numbers weren't found near the quote: shown as "check this".
         public var unclear: [String]
+        /// The reminders the user set for it in Apple Reminders.
+        public var reminderIDs: [String]?
 
         public var needsCheck: Bool { !unclear.isEmpty }
     }
@@ -35,6 +37,8 @@ public struct VisitSummary: Codable, Hashable, Sendable {
         public var quote: String
         public var at: TimeInterval?
         public var unclear: Bool
+        /// The user added it to their to-dos.
+        public var addedToTodos: Bool?
     }
 
     public var reason: String

@@ -7,8 +7,10 @@ import SwiftUI
 struct VisitSummarySection: View {
     @Environment(Playback.self) private var playback
     @Environment(\.modelContext) private var context
+    @Environment(BeeStore.self) private var store
     var visit: VisitSummary
     var conversation: Conversation
+    @State private var reminding: VisitSummary.Medicine?
 
     var body: some View {
         Section {
@@ -23,9 +25,15 @@ struct VisitSummarySection: View {
         }
         if !visit.medicines.isEmpty {
             Section("Medicines") {
-                ForEach(visit.medicines, id: \.self) { medicine in
+                ForEach(Array(visit.medicines.enumerated()), id: \.element) { index, medicine in
                     row(medicine.line, at: medicine.at, check: medicine.needsCheck ? checkNote(medicine.unclear) : nil,
                         symbol: medicine.change == "stop" ? "xmark.circle" : "pills")
+                    if medicine.change != "stop" { reminderButton(medicine, index: index) }
+                }
+            }
+            .sheet(item: Binding(get: { reminding.map(Reminding.init) }, set: { if $0 == nil { reminding = nil } })) { item in
+                MedicineReminderSheet(medicine: item.medicine, visitDate: conversation.start) { ids in
+                    update { $0.medicines[item.index(in: visit)].reminderIDs = ids }
                 }
             }
         }
@@ -51,9 +59,76 @@ struct VisitSummarySection: View {
             Section(title) {
                 ForEach(list, id: \.self) { item in
                     row(item.line, at: item.at, check: item.unclear ? "Check this: not clearly heard." : nil, symbol: symbol)
+                    if let path = todoPath(title) { todoButton(item, path: path, title: title) }
                 }
             }
         }
+    }
+
+    // MARK: reminders and to-dos
+
+    private struct Reminding: Identifiable {
+        var medicine: VisitSummary.Medicine
+        var id: String { medicine.name + medicine.quote }
+        func index(in visit: VisitSummary) -> Int { visit.medicines.firstIndex { $0.name == medicine.name && $0.quote == medicine.quote } ?? 0 }
+    }
+
+    @ViewBuilder private func reminderButton(_ medicine: VisitSummary.Medicine, index: Int) -> some View {
+        if let ids = medicine.reminderIDs, !ids.isEmpty {
+            HStack {
+                Label("In Reminders (\(ids.count == 1 ? "1 time a day" : "\(ids.count) times a day"))", systemImage: "bell.badge.fill")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Remove", role: .destructive) {
+                    store.reminders.removeMedicine(ids)
+                    update { $0.medicines[index].reminderIDs = nil }
+                }
+                .font(.subheadline)
+            }
+        } else {
+            Button("Remind Me to Take It", systemImage: "bell") { reminding = medicine }
+                .font(.subheadline)
+        }
+    }
+
+    private func todoPath(_ title: String) -> WritableKeyPath<VisitSummary, [VisitSummary.Item]>? {
+        switch title {
+        case "Tests to book": \.tests
+        case "Follow-up": \.followUps
+        default: nil
+        }
+    }
+
+    @ViewBuilder private func todoButton(_ item: VisitSummary.Item, path: WritableKeyPath<VisitSummary, [VisitSummary.Item]>, title: String) -> some View {
+        if item.addedToTodos == true {
+            Label("Added to To-dos", systemImage: "checkmark.circle.fill")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        } else {
+            Button("Add to To-dos", systemImage: "plus.circle") {
+                let task = path == \VisitSummary.tests ? "Book: \(item.text)" : "Doctor follow-up: \(item.text)"
+                store.add(task, due: Self.due(item.when, from: conversation.start), hasTime: false)
+                update { visit in
+                    if let i = visit[keyPath: path].firstIndex(of: item) { visit[keyPath: path][i].addedToTodos = true }
+                }
+            }
+            .font(.subheadline)
+        }
+    }
+
+    /// "in two weeks" → two weeks after the visit; "next Monday" → from the visit; else no date.
+    static func due(_ when: String, from visit: Date) -> Date? {
+        if let resolved = DueDate.resolve(when, from: visit) { return resolved.date }
+        guard let days = MedicineSchedule.days(in: when) else { return nil }
+        return Calendar.current.date(byAdding: .day, value: days, to: Calendar.current.startOfDay(for: visit))
+    }
+
+    private func update(_ change: (inout VisitSummary) -> Void) {
+        guard var current = conversation.visit else { return }
+        change(&current)
+        conversation.visit = current
+        try? context.save()
     }
 
     private func labelled(_ title: String, _ text: String) -> some View {
