@@ -1082,6 +1082,7 @@ final class BeeStore {
         assistant.isAppActive = { [weak self] in self?.isActive ?? false }
         assistant.note = { [weak self] in self?.log(.other, $0) }
         assistant.notify = { [weak self] in self?.alerts.assistant($0) }
+        VoiceFeedback.shared.log = { [weak self] in self?.log(.other, $0) }
         alerts.onDraftAnswer = { [weak self] id, approve in
             guard let self else { return }
             // Saving the draft may outlast the notification's handling: hold the app open for it.

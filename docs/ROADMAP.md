@@ -54,8 +54,9 @@ Status as of December 2026. ✅ done · 🔨 next · ⏳ later
   interrupted it. Measured: words 0.3–0.6 s after release, answers 3 s (LFM3, app open) to 10–22 s (email
   steps on Apple's model, phone locked).
 - 🔨 Recording turned back on after a hold: built, not yet confirmed on the Bee.
-- 🔨 A haptic or sound when the command is heard, and an optional spoken answer through AirPods
-  (AVSpeechSynthesizer).
+- ✅ **Feedback for held commands**: a chime in headphones (a "Heard you" notification when the phone is locked
+  without them; a tap and chime with the app open) as soon as the words are heard, a low tone when none were,
+  and, if turned on, the answer read aloud, through headphones only. Confirmed with AirPods on a locked phone.
 - 🔨 Faster email commands (most of the 10–22 s is the Gmail fetch and Apple's model).
 - 🔨 Hands-free confirm: "Send it?" → hold and say yes/no.
 - ⏳ **"OK Vision" (experimental, off for new installs)**: commands found when a recording is processed, and
