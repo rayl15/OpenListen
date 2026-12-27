@@ -41,7 +41,7 @@ not in the project file.
 ## What happens to your PR
 
 - **CI** (GitHub Actions) runs the BeeKit and OpenListenKit tests, the `beekit` CLI tests, and an unsigned
-  simulator build of the app. All four must pass before merging. Live-model tests don't run in CI.
+  simulator build of the app (one macOS job and one Linux job). Both must pass before merging. Live-model tests don't run in CI.
 - **CodeRabbit** reviews every PR automatically. Treat its comments as suggestions; reply to it in the PR
   to ask why or to push back. A maintainer still reviews and merges.
 - Conversations on the PR must be resolved before it can merge.
