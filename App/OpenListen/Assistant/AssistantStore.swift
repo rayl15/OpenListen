@@ -427,6 +427,16 @@ final class AssistantStore {
         return tools
     }
 
+    /// Gmail and a writer for a promise's email. Apple's on-device model writes it, whatever the assistant
+    /// uses: the conversation stays on the phone; only the finished draft goes to your Gmail, when you save.
+    func promiseDrafting() throws -> (gmail: GmailConnector, drafter: PromiseDrafter) {
+        guard let account = googleAccount() else { throw ProviderError.notAllowed("Connect Gmail in Settings → Assistant first.") }
+        if let reason = AppleOnDeviceProvider.unavailableReason { throw ProviderError.unavailable(reason) }
+        return (GmailConnector(tokens: account, bodyLimit: 1_200), PromiseDrafter(writer: AppleOnDeviceProvider()))
+    }
+
+    var gmailConnected: Bool { googleEmail != nil && googleConfig.isValid }
+
     private func gmailConnector(for provider: any LanguageModelProvider) -> GmailConnector? {
         guard let account = googleAccount() else { return nil }
         return GmailConnector(tokens: account, bodyLimit: provider is AppleOnDeviceProvider ? 1_200 : provider is MLXProvider ? 12_000 : 4_000)

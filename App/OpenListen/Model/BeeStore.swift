@@ -1093,7 +1093,13 @@ final class BeeStore {
         }
         processor.onDigest = { [weak self] note in
             guard Calendar.current.isDateInToday(note.day) else { return }
-            self?.alerts.digest(day: note.day, headline: note.headline, commitments: note.commitments)
+            guard let self else { return }
+            // Your accepted email promises from today with no draft yet, when Gmail is connected.
+            let accepted = TodoItem.State.accepted.rawValue
+            let today = Calendar.current.startOfDay(for: note.day)
+            let open = (try? self.container.mainContext.fetch(FetchDescriptor<TodoItem>(predicate: #Predicate { $0.stateRaw == accepted && $0.created >= today }))) ?? []
+            let drafts = self.assistant.gmailConnected ? open.filter { $0.canDraftEmail && $0.draftID == nil }.count : 0
+            self.alerts.digest(day: note.day, headline: note.headline, commitments: note.commitments, emailsToDraft: drafts)
         }
         processor.onTodos = { [weak self] added in
             guard let self else { return }

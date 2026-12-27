@@ -187,6 +187,35 @@ public struct GmailConnector: Connector {
         return "Draft saved (draft_id \(draftID)). It hasn't been sent."
     }
 
+    /// People named `name` the user has emailed or heard from recently, most frequent first: for a promise
+    /// to "send Priya the tickets", Priya's address. Headers only.
+    public func contacts(named name: String) async throws -> [PromiseEmail.Contact] {
+        let query = PromiseEmail.tokens(name).filter { $0.count > 1 }.prefix(2).joined(separator: " ")
+        guard !query.isEmpty else { return [] }
+        let ids = try await messageIDs("from:(\(query)) OR to:(\(query)) newer_than:2y", max: 15)
+        var headers: [String] = []
+        for id in ids {
+            let json = try await call("messages/\(id)", query: [
+                .init(name: "format", value: "metadata"),
+                .init(name: "metadataHeaders", value: "From"), .init(name: "metadataHeaders", value: "To"),
+                .init(name: "metadataHeaders", value: "Cc"),
+            ])
+            for header in json["payload"]?["headers"]?.array ?? [] {
+                if let value = header["value"]?.string { headers.append(value) }
+            }
+        }
+        let own = try? await emailAddress()
+        return PromiseEmail.contacts(named: name, in: headers, excluding: own)
+    }
+
+    /// A new email saved as a draft, not sent. Returns the draft id.
+    public func createDraft(to: String, subject: String, body: String) async throws -> String {
+        let raw = Self.mime(to: to, subject: subject, body: body, inReplyTo: "", references: "")
+        let json = try await call("drafts", method: "POST", json: ["message": ["raw": .string(raw)]])
+        guard let id = json["id"]?.string else { throw ToolError("Gmail didn't return a draft id.") }
+        return id
+    }
+
     func describeDraft(_ id: String) async throws -> String {
         let json = try await call("drafts/\(id)", query: [.init(name: "format", value: "full")])
         let message = Self.message(from: json["message"] ?? .null)

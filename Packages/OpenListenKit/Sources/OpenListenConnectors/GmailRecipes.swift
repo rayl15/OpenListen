@@ -193,7 +193,7 @@ public struct GmailRecipes: Sendable {
     }
 
     /// "Priya Nair <priya@example.com>" → "Priya Nair".
-    static func displayName(_ from: String) -> String {
+    public static func displayName(_ from: String) -> String {
         let name = from.split(separator: "<").first.map { $0.trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "\""))) } ?? ""
         return name.isEmpty ? from : name
     }

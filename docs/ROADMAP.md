@@ -72,8 +72,12 @@ Status as of December 2026. ✅ done · 🔨 next · ⏳ later
 - 🔨 Calendar & Reminders (permissions strings, settings toggle).
 - 🔨 MCP servers screen: add by URL, OAuth when the server asks for it, per-tool on/off.
 - ⏳ Native: Apple Notes/Contacts/Messages drafts (where iOS allows), Outlook (Microsoft Graph), Slack.
-- ⏳ "Muse"-style proactive drafts: after a conversation where you promised to email someone, prepare the
-  draft and put it in the inbox for one-tap confirm.
+- ✅ **Promises that write themselves** (December 2026): an accepted promise that sounds like an email gets a
+  Draft Email button. Code finds the address in Gmail (people you've emailed in the last 2 years); Apple's
+  on-device model writes the draft; it is saved to Gmail Drafts only, never sent. Days and numbers nobody said
+  are marked "Check this". Eval: 8 invented promises in English and Hinglish, all greeted by first name, with a
+  placeholder for the attachment and nothing unsaid.
+- ⏳ Next for drafts: prepare them automatically after the conversation and offer them in the inbox.
 
 ## 4. Second brain 🔨
 
