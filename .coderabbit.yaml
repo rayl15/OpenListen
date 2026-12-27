@@ -1,0 +1,52 @@
+# CodeRabbit review settings. Docs: https://docs.coderabbit.ai/reference/configuration
+language: en-US
+tone_instructions: "Be concise and specific. Point to the line and say what breaks. Skip praise."
+early_access: false
+
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: true
+  sequence_diagrams: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches: ["main"]
+  path_filters:
+    - "!**/Package.resolved"
+    - "!**/uv.lock"
+    - "!**/*.xcodeproj/**"
+    - "!**/*.xcassets/**"
+    - "!docs/images/**"
+  path_instructions:
+    - path: "**/*.swift"
+      instructions: |
+        Swift 6 with strict concurrency, SwiftUI and SwiftData; iOS 26 deployment target, iOS 27 APIs
+        only behind `#if compiler(>=6.4)` and `#available(iOS 27, *)`.
+        Privacy is the product: flag anything that sends transcripts, audio, email or memory off the
+        device without the user choosing a network or cloud model, logs personal content (names,
+        transcript text, email bodies, commands), or stores secrets anywhere but the Keychain.
+        Code, not the model, decides facts that matter: flag model output (numbers, dates, quotes,
+        email addresses) shown or saved without being checked against the transcript or source.
+        Nothing may be sent (email, message) without an explicit user action; drafts only.
+    - path: "**/Tests/**"
+      instructions: |
+        Test data must be invented. Flag real-looking personal names, emails, phone numbers or
+        transcript text that could come from a real recording. Live-model tests must stay opt-in
+        behind an environment variable (OPENLISTEN_APPLE_MODEL, OPENLISTEN_MLX_MODEL, BEE_MODEL_TESTS).
+    - path: "tools/beekit/**"
+      instructions: |
+        Python 3.11+, local-only Bluetooth client. Flag anything that writes keys or audio outside
+        ~/.config/beekit or git-ignored folders, or adds network calls.
+    - path: "**/*.md"
+      instructions: "Plain, short sentences. Check commands and paths are correct."
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  learnings:
+    scope: local

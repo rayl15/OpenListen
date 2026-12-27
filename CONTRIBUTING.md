@@ -1,6 +1,7 @@
 # Contributing to OpenListen
 
-Thanks for helping. Issues and pull requests are welcome, especially:
+Thanks for helping. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Issues and pull requests are
+welcome, especially:
 
 - Bee **Frontier** and **Pioneer** reports: firmware version and `beekit info` output (it holds no key).
 - New connectors (or MCP servers worth supporting) and better prompts or recipes for the assistant.
@@ -36,3 +37,11 @@ not in the project file.
 - One change per PR, with tests for logic that doesn't need hardware.
 - Say what you verified on a device, and on which Bee and iOS version.
 - Code is MIT. Model weights are never committed: the app downloads them, pinned and checksummed.
+
+## What happens to your PR
+
+- **CI** (GitHub Actions) runs the BeeKit and OpenListenKit tests, the `beekit` CLI tests, and an unsigned
+  simulator build of the app. All four must pass before merging. Live-model tests don't run in CI.
+- **CodeRabbit** reviews every PR automatically. Treat its comments as suggestions; reply to it in the PR
+  to ask why or to push back. A maintainer still reviews and merges.
+- Conversations on the PR must be resolved before it can merge.

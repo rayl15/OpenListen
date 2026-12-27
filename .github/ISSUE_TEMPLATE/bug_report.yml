@@ -1,0 +1,60 @@
+name: Bug report
+description: Something doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never attach** Bluetooth traces (.pklg, .btsnoop), recordings, the app's database, `secrets.json`,
+        sysdiagnose archives or screenshots of your key. They hold your conversations, email and your Bee's
+        audio key. Paste only event log lines you have read yourself (Settings → Troubleshooting → Event log).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+  - type: input
+    id: app
+    attributes:
+      label: OpenListen version
+      description: Settings → About, or the commit you built.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: iPhone and iOS version
+      placeholder: iPhone 17 Pro, iOS 27.2
+    validations:
+      required: true
+  - type: dropdown
+    id: bee
+    attributes:
+      label: Bee model
+      options:
+        - Frontier
+        - Pioneer
+        - Not Bee-related / demo mode
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Bee firmware
+      description: From the app or `beekit info` (it holds no key).
+  - type: textarea
+    id: log
+    attributes:
+      label: Event log lines
+      description: Read them first and remove anything personal.
+      render: text

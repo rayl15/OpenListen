@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/rayl15/OpenListen/discussions
+    about: Ask how something works, share a setup, or float an idea first.
+  - name: Security problem
+    url: https://github.com/rayl15/OpenListen/security/advisories/new
+    about: Report it privately. Please don't open a public issue.
