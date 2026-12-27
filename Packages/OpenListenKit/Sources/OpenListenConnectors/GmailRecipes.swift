@@ -24,6 +24,7 @@ public struct GmailRecipes: Sendable {
         case .other: nil
         case let .summariseEmail(sender): try await summarise(from: sender)
         case let .draftReply(sender, saying): try await reply(to: sender, saying: saying)
+        case let .findEmails(sender, topic, question): try await find(from: sender, about: topic, question: question)
         }
     }
 
@@ -87,6 +88,53 @@ public struct GmailRecipes: Sendable {
         return AgentResult(answer: answer, events: events)
     }
 
+    /// A handful of matching emails (headers only), answered in a sentence or two.
+    func find(from sender: String?, about topic: String?, question: String) async throws -> AgentResult {
+        var query = Self.findQuery(from: sender, about: topic)
+        var ids = try await gmail.messageIDs(query, max: 5)
+        if ids.isEmpty, sender != nil {
+            // The router sometimes puts the subject in the sender slot ("the email about my flight booking"
+            // → from: flight booking). Search the same words anywhere instead.
+            query = Self.keywordQuery([sender, topic].compactMap { $0 }.joined(separator: " "))
+            ids = try await gmail.messageIDs(query, max: 5)
+        }
+        guard !ids.isEmpty else {
+            let retried = sender != nil && query != Self.findQuery(from: sender, about: topic)
+            let what = retried ? "from or about \([sender, topic].compactMap { $0 }.joined(separator: " "))"
+                : [sender.map { "from \($0)" }, topic.map { "about \($0)" }].compactMap { $0 }.joined(separator: " ")
+            let answer = "I couldn't find any emails \(what)."
+            return AgentResult(answer: answer, events: [.usedTool(name: "gmail_search", arguments: ["query": .string(query)], result: "No emails."),
+                                                        .answered(answer)])
+        }
+        var lines: [String] = []
+        for id in ids {
+            let message = try await gmail.metadata(id)
+            lines.append("- \(message.date) | from \(Self.displayName(message.from)) | \(message.subject) | \(message.snippet.prefix(160))")
+        }
+        let list = lines.joined(separator: "\n")
+        let answer = try await write(Self.findInstructions, """
+            The user asked: \(question)
+
+            Matching emails, newest first:
+            \(list)
+            """)
+        return AgentResult(answer: answer, events: [.usedTool(name: "gmail_search", arguments: ["query": .string(query)], result: list),
+                                                    .answered(answer)])
+    }
+
+    /// "from:priya refund", built in code from the router's slots; never text from an email.
+    static func findQuery(from sender: String?, about topic: String?) -> String {
+        let parts = [sender.map { "from:\(queryName($0))" }, topic.map { $0.replacingOccurrences(of: "\"", with: "") }].compactMap { $0 }
+        return parts.isEmpty ? "in:inbox" : parts.joined(separator: " ")
+    }
+
+    /// The words that matter, for a plain Gmail search: "the fish oil company" → "fish oil company".
+    static func keywordQuery(_ text: String) -> String {
+        let small: Set = ["the", "a", "an", "my", "of", "for", "about", "and", "from", "to", "on", "in", "any", "email", "emails"]
+        let words = text.replacingOccurrences(of: "\"", with: "").split(separator: " ").filter { !small.contains($0.lowercased()) }
+        return words.isEmpty ? "in:inbox" : words.joined(separator: " ")
+    }
+
     // MARK: pieces
 
     private func newest(_ query: String) async throws -> GmailConnector.Message? {
@@ -105,6 +153,12 @@ public struct GmailRecipes: Sendable {
         what it's about, and whether the user needs to do anything and by when (or that it's just for \
         information). Talk to the user as "you", never "the recipient". Use only what the email says. No lists, \
         no markdown, no greeting.
+        """
+
+    static let findInstructions = """
+        Answer the user's question from this list of their emails, to be read aloud. One or two plain \
+        sentences: whether there are any, and the newest one or two that matter (who, what, when). Talk to the \
+        user as "you". Use only what the list says. No lists, no markdown, no greeting.
         """
 
     static let replyInstructions = """

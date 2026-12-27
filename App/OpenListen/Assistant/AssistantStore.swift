@@ -220,8 +220,11 @@ final class AssistantStore {
                 confirmations: ChatConfirmations(store: self),
                 memory: memory
             )
-            if provider is AppleOnDeviceProvider, let gmail = gmailConnector(for: provider) {
-                // Apple's model plans tool calls poorly: the common email commands run as fixed steps.
+            if AppleOnDeviceProvider.isAvailable, let gmail = gmailConnector(for: provider) {
+                // Router first, for every model: Apple's model sorts the command in one constrained call, code
+                // fetches exactly the email(s), and the chosen model only writes the answer or the reply.
+                // Small models plan tool chains poorly (LFM3 once took 8 calls, 41 s, for "is my last email
+                // important?"); anything the router doesn't recognise still goes to the agent.
                 let recipes = GmailRecipes(gmail: gmail, writer: provider, confirmations: ChatConfirmations(store: self))
                 assistant.recipe = { command in try await recipes.run(try await AppleIntentRouter().route(command)) }
             }

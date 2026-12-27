@@ -26,8 +26,10 @@ Status as of December 2026. ✅ done · 🔨 next · ⏳ later
 - ✅ **LFM3 1.7B on the phone** (MLX Swift, `OpenListenLocal`): downloaded once (~1 GB, pinned revision,
   checksummed), native tool calls. Works on the Frontier for "summarise my last email" and draft replies.
   Runs only while the app is open (no GPU in the background). Why this model: [research](research/agent-models/README.md).
-- 🔨 **Router first** (from that research): one call picks the intent and its slots, Swift runs a fixed recipe
-  (fetch exactly the email, then one plain-text answer). Starts with an eval set of real spoken commands.
+- ✅ **Router first**, for every model (December 2026): Apple's model sorts each command in one constrained call
+  (summarise an email, find emails, draft a reply, or other), code fetches exactly the email(s), and the chosen
+  model only writes the answer. 25 of 25 real-style commands routed right; LFM3 answers held commands in 3–8 s
+  with one tool call (was 8 calls, 41 s). Calendar, to-dos and memory questions still go to the agent.
 - ✅ **Locked phone**: when a short recording (≤ 3 min) ends while the app isn't on screen, Apple Speech
   transcribes it at once (24 s of audio in 1.5 s, phone locked, iOS 27). An "OK Vision" command runs on
   Apple's model (LFM3 needs the GPU, which background apps don't get; on the CPU it took 6 minutes a token),
