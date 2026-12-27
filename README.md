@@ -59,9 +59,10 @@ The second brain (to-dos, recall, people, reviews) is measured on an evaluation 
 
 ## Getting started
 
-**Requirements:** Xcode 26 or later and an iPhone on iOS 26 or later (Apple Intelligence-capable for
-on-device notes). Built with Xcode 27, the app also uses iOS 27's newer APIs when they're available
-(Foundation Models rate-limit reset times, `AnalyzerInputConverter`, Swift MetricKit).
+**Requirements:** Xcode 27 (recommended; Xcode 26 still builds) and an iPhone on iOS 26 or later (Apple
+Intelligence-capable for on-device notes). Built with Xcode 27, the app also uses iOS 27's newer APIs when
+they're available (Foundation Models error details, `AnalyzerInputConverter`, Swift MetricKit); developed
+and tested on Xcode 27.3 with an iPhone on iOS 27.2.
 
 1. **Get your Bee's audio key, once.** Bee encrypts audio with a per-device key from its servers, so you
    capture it during one pairing with the official app. Walkthrough: [`docs/BEE_SETUP.md`](docs/BEE_SETUP.md).

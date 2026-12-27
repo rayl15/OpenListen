@@ -18,7 +18,7 @@ capture all day, transcribe, separate speakers and take notes on the iPhone. No 
 
 ## Build and test
 
-Open `App/OpenListen.xcodeproj` in Xcode 26 or later and run the `OpenListen` scheme on an iPhone (iOS 26 or later).
+Open `App/OpenListen.xcodeproj` in Xcode 27 (Xcode 26 still builds) and run the `OpenListen` scheme on an iPhone (iOS 26 or later).
 Built with Xcode 27, it also uses iOS 27 APIs where they exist (see `#if compiler(>=6.4)` in BeePipeline and BackgroundWork).
 Bluetooth doesn't work in the simulator; use **Try the Demo** there, or launch with `-demo YES`.
 
