@@ -104,6 +104,8 @@ final class Conversation {
     var attempts = 0
     /// `[SpeakerInfo]` JSON.
     var speakersData: Data?
+    /// `VisitSummary` JSON, when the user asked for a doctor visit summary.
+    var visitData: Data?
     @Relationship(deleteRule: .cascade, inverse: \TranscriptLine.conversation) var lines: [TranscriptLine] = []
     @Relationship(deleteRule: .cascade, inverse: \TodoItem.conversation) var todos: [TodoItem] = []
 
@@ -129,6 +131,11 @@ final class Conversation {
     }
 
     var sortedLines: [TranscriptLine] { lines.sorted { $0.index < $1.index } }
+
+    var visit: VisitSummary? {
+        get { visitData.flatMap { try? JSONDecoder().decode(VisitSummary.self, from: $0) } }
+        set { visitData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+    }
 
     /// How each speaker label is shown: "Me", a name, or "Speaker 2".
     var speakerNames: [String: String] {

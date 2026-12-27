@@ -11,6 +11,8 @@ struct ConversationDetailView: View {
     @State private var name = ""
     @State private var confirmDelete = false
     @State private var bookmarks: [Date] = []
+    @State private var makingVisit = false
+    @State private var visitError: String?
     var conversation: Conversation
 
     var body: some View {
@@ -29,6 +31,23 @@ struct ConversationDetailView: View {
             } else if let reason = conversation.notesError ?? conversation.failure {
                 Section {
                     Label(reason, systemImage: "info.circle")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if makingVisit {
+                Section {
+                    Label("Writing the visit summary…", systemImage: "stethoscope")
+                        .foregroundStyle(.secondary)
+                        .symbolEffect(.pulse)
+                }
+            } else if let visit = conversation.visit {
+                VisitSummarySection(visit: visit, conversation: conversation)
+                    .environment(playback)
+            }
+            if let visitError {
+                Section {
+                    Label(visitError, systemImage: "info.circle")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -224,6 +243,9 @@ struct ConversationDetailView: View {
                 }
                 if conversation.stage == .summarized && !conversation.lines.isEmpty && NoteTaker.availability == .available {
                     Button("Summarize Again", systemImage: "sparkles") { Task { await store.processor.resummarize(conversation) } }
+                    Button(conversation.visit == nil ? "Doctor Visit Summary" : "Doctor Visit Summary Again", systemImage: "stethoscope") {
+                        Task { await makeVisit() }
+                    }
                 }
                 Button("Transcribe Again", systemImage: "text.word.spacing") { Task { await store.processor.retranscribe(conversation) } }
                 Divider()
@@ -231,7 +253,18 @@ struct ConversationDetailView: View {
             } label: {
                 Label("More", systemImage: "ellipsis")
             }
-            .disabled(store.processor.isRunning)
+            .disabled(store.processor.isRunning || makingVisit)
+        }
+    }
+
+    private func makeVisit() async {
+        makingVisit = true
+        visitError = nil
+        defer { makingVisit = false }
+        do {
+            try await store.processor.summarizeVisit(conversation)
+        } catch {
+            visitError = "Couldn't write the visit summary: \(error.localizedDescription)"
         }
     }
 
@@ -239,6 +272,7 @@ struct ConversationDetailView: View {
         let names = conversation.speakerNames
         var text = "\(conversation.displayTitle)\n\(conversation.start.formatted(date: .abbreviated, time: .shortened))\n\n"
         if let summary = conversation.summary { text += summary + "\n\n" }
+        if let visit = conversation.visit { text += "Doctor visit\n\n\(visit.text)\n\n" }
         for line in conversation.sortedLines {
             text += "[\(line.start.formatted(date: .omitted, time: .standard))] \(names[line.speaker] ?? line.speaker): \(line.text)\n"
         }

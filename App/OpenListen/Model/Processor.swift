@@ -775,6 +775,22 @@ final class Processor {
     }
 
     /// Notes again (after renaming speakers, say).
+    /// A doctor visit summary, on request. Always Apple's on-device model: health details stay on the phone.
+    func summarizeVisit(_ conversation: Conversation) async throws {
+        let origin = conversation.start
+        let utterances = conversation.sortedLines.map { line in
+            Utterance(speaker: line.speaker,
+                      span: TimeSpan(start: line.start.timeIntervalSince(origin), end: line.end.timeIntervalSince(origin)),
+                      text: line.text)
+        }
+        guard !utterances.isEmpty else { throw PipelineError.notesUnavailable("This conversation has no transcript yet.") }
+        let started = Date()
+        let visit = try await VisitNoteTaker().summary(for: utterances, names: conversation.speakerNames)
+        conversation.visit = visit
+        try? context.save()
+        onLog?("Visit summary: \(visit.medicines.count) medicines (\(visit.medicines.filter(\.needsCheck).count) to check), \(visit.tests.count) tests, \(visit.warningSigns.count) warning signs, \(visit.dropped) dropped, \(String(format: "%.1f", Date().timeIntervalSince(started))) s")
+    }
+
     func resummarize(_ conversation: Conversation) async {
         guard conversation.stage == .summarized, !conversation.lines.isEmpty else { return }
         conversation.stage = .transcribed
