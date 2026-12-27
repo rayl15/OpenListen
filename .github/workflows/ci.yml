@@ -14,18 +14,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # One macOS job: hosted macOS runners are scarce, so we ask for one, not three. macos-15 has more
-  # capacity than macos-26 and ships Xcode 26, which builds the app (iOS 27 APIs sit behind
-  # `#if compiler(>=6.4)`).
+  # One macOS job: hosted macOS runners are scarce, so we ask for one, not three. The Intel image is
+  # used because arm64 macOS runners kept hitting GitHub capacity limits (jobs never started). It ships
+  # Xcode 26, which builds the app (iOS 27 APIs sit behind `#if compiler(>=6.4)`).
   apple:
     name: Swift tests and app build (macOS)
-    runs-on: macos-15
+    runs-on: macos-26-intel
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '26.3'
+          xcode-version: '26.6'
       - uses: actions/cache@v4
         with:
           path: |
