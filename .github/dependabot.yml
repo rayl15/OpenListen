@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: uv
+    directory: /tools/beekit
+    schedule:
+      interval: monthly
+    groups:
+      python:
+        patterns: ["*"]
+
+  # Swift packages are pinned exactly on purpose (MLX and FluidAudio APIs move between releases).
+  # Dependabot opens a PR when a new version is out; CI tells us whether it still builds.
+  - package-ecosystem: swift
+    directories:
+      - /App/BeeKit
+      - /Packages/OpenListenKit
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
