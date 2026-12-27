@@ -14,15 +14,23 @@ struct AssistantSettingsView: View {
         @Bindable var assistant = store.assistant
         Form {
             Section {
+                Toggle("Hold to talk", isOn: $assistant.holdToTalk)
                 TextField("Name", text: $assistant.name)
                     .autocorrectionDisabled()
-                Toggle("Run spoken commands", isOn: $assistant.runSpokenCommands)
+            } header: {
+                Text("Bee button")
+            } footer: {
+                Text("Hold the Bee's button, say a command, and let go. It runs straight away, even with the phone locked, and the answer shows here or as a notification. The command isn't kept as a conversation. Holding the button mutes the Bee; if it was recording, recording turns back on. The name is what the assistant calls itself.")
+            }
+
+            Section {
+                Toggle("Run \u{201C}OK \(assistant.name)\u{201D} commands", isOn: $assistant.runSpokenCommands)
                 Toggle("Answer when the phone is locked", isOn: $assistant.answerWhenLocked)
                     .disabled(!assistant.runSpokenCommands)
             } header: {
-                Text("Wake phrase")
+                Text("Say \u{201C}OK \(assistant.name)\u{201D} (experimental)")
             } footer: {
-                Text("Say \u{201C}OK \(assistant.name)\u{201D}, \u{201C}Okay \(assistant.name)\u{201D} or \u{201C}Hey \(assistant.name)\u{201D}, then your command. Commands are found when the recording is processed. With this off, or when the app wasn't open, they wait in the thread with a Run button. Answering when locked: a short recording (up to 3 minutes) is checked with Apple Speech as soon as it ends, the command runs on Apple's model (LFM3 needs the app on screen), and the answer or a draft to approve arrives as a notification.")
+                Text("Hands-free: say \u{201C}OK \(assistant.name)\u{201D}, \u{201C}Okay \(assistant.name)\u{201D} or \u{201C}Hey \(assistant.name)\u{201D}, then your command, while the Bee records. Commands are found when the recording is processed; with this off they wait in the thread with a Run button and never run by themselves. Answering when locked checks every short recording (up to 3 minutes) with Apple Speech as it ends, which uses more battery and can be set off by a TV or someone else saying the name.")
             }
 
             Section {

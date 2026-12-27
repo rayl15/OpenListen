@@ -148,8 +148,8 @@ Four tabs: **Bee**, **Conversations**, **To-dos** (badged with what's open) and 
 
 **Bee Frontier, iPhone 17 Pro, iOS 27 (December 2026):** AccessorySetupKit pairing, key import from a
 sysdiagnose, decryption with block-numbered packets (0 lost), mute and unmute from the app and the Bee,
-battery in millivolts, automatic processing after mute, overnight connection, "OK Vision" commands with
-Gmail on LFM3 1.7B and Apple's model.
+battery in millivolts, automatic processing after mute, overnight connection, hold-to-talk and "OK Vision"
+commands with Gmail on LFM3 1.7B and Apple's model.
 
 **Bee Pioneer on 0.6.1, iPhone 17 Pro, iOS 27.0.1 (FreeBee):**
 

@@ -11,7 +11,7 @@ drafts replies, with no account and no cloud.
 
 An open-source iPhone companion for the **Bee** wearable (Pioneer and Frontier) that keeps everything
 on your phone. It listens all day, writes notes on your conversations, builds a searchable second brain,
-and does things when you ask: *"OK Vision, check my email from Priya and draft a reply."* It drafts;
+and does things when you ask: hold the Bee's button and say *"check my email from Priya and draft a reply."* It drafts;
 you confirm.
 
 No Bee account, no Amazon servers. Models run on the iPhone by default. You can point any task at a model on
@@ -37,14 +37,14 @@ your own Mac (Ollama, LM Studio) or, if you choose, a cloud model.
 | **Understand** | Transcribes on device (Parakeet or Apple's SpeechTranscriber), tells your voice from others, and writes a title and summary. Catches what you promised, what you were asked and what others owe you, in English and Hinglish, as suggestions with the words and the audio. |
 | **Follow through** | A to-do inbox you check, then To do, Waiting on and Done, synced to Apple Reminders. "Looks done?" when you later say you did it. An evening digest, a morning brief and a weekly review, never a ping per conversation. |
 | **Remember** | Ask "what did Priya say about the tickets?" and get an answer that cites the moments, which you can play. People pages with what each of you owes the other. Export it all as a linked Markdown (Obsidian) vault. |
-| **Act** | Say "OK Vision" to the Bee and ask (holding the button to talk is next). The assistant searches your memory, email and calendar, drafts replies, reminders and events, and asks before anything is saved or sent. |
+| **Act** | Hold the Bee's button, ask, and let go: the answer arrives in seconds, even with the phone locked. (Saying "OK Vision" hands-free is an experimental option.) The assistant searches your memory, email and calendar, drafts replies, reminders and events, and asks before anything is saved or sent. |
 | **Extend** | Connectors for Gmail, Calendar & Reminders, and **any MCP server**, so Slack, Notion, Linear, Home Assistant or your own tools plug in without an app update. |
 | **Your models** | Per-task privacy: e.g. summaries stay on the phone, commands may use Claude. Apple on-device, open models on the phone through MLX (LFM3 1.7B), Ollama / LM Studio / llama.cpp on your network, OpenAI-compatible APIs, Anthropic. |
 
 ## Status
 
 Early, and working day to day on a Bee **Frontier**: pairing, capture, on-device transcription and notes,
-and the Vision assistant. "OK Vision, summarise my last email" and "draft a reply to Priya" run on the
+and the Vision assistant. Hold the Bee's button and say "summarise my last email" or "draft a reply to Priya": Apple Speech has the words half a second after you let go, and they run on the
 phone with LFM3 1.7B or Apple's model, drafts wait for your approval, and they work on a locked phone.
 The second brain (to-dos, recall, people, reviews) is measured on an evaluation set:
 [`docs/EVAL.md`](docs/EVAL.md). See [`docs/ROADMAP.md`](docs/ROADMAP.md).

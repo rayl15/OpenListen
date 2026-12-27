@@ -117,6 +117,19 @@ public struct Agent: Sendable {
                 messages.append(.tool(result, for: call))
             }
         }
+        // Out of steps. Small models keep looking things up when they already have what they need (LFM3,
+        // asked "is my last email important?", read it, then searched memory and Gmail for 7 more steps).
+        // One last turn without tools: answer from the results so far.
+        try Task.checkCancellation()
+        messages.append(.user("Stop looking things up. Using only the results above, answer my request now in one or two short sentences. If they don't answer it, say what you found."))
+        let fit = budget.fit(messages, current: current, tools: [])
+        stats = (max(stats.tokens, fit.tokens), max(stats.dropped, fit.droppedExchanges), max(stats.shortened, fit.shortenedResults))
+        if let last = try? await provider.respond(to: ChatRequest(messages: fit.messages, tools: [], temperature: 0.2, maxTokens: reply)),
+           last.toolCalls.isEmpty, !last.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            messages.append(last.message)
+            events.append(.answered(last.text))
+            return finish(last.text)
+        }
         let answer = "I stopped after \(maxSteps) steps without finishing. Try asking in smaller pieces."
         events.append(.answered(answer))
         return finish(answer)

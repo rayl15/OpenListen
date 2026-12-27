@@ -116,9 +116,19 @@ import OpenListenMemory
     }
 
     @Test func stopsAfterTooManySteps() async throws {
-        let loop = (0..<5).map { _ in ChatMessage.assistant("", toolCalls: [ToolCall(name: "search", arguments: [:])]) }
+        let loop = (0..<5).map { i in ChatMessage.assistant("", toolCalls: [ToolCall(name: "search", arguments: ["query": .string("\(i)")])]) }
         let result = try await Agent(provider: ScriptedProvider(loop), tools: [searchTool], confirmations: RecordingConfirmations(.approve), maxSteps: 3).run("go")
         #expect(result.answer.contains("stopped after 3 steps"))
+    }
+
+    @Test func answersFromWhatItHasWhenOutOfSteps() async throws {
+        let loop = (0..<3).map { i in ChatMessage.assistant("", toolCalls: [ToolCall(name: "search", arguments: ["query": .string("\(i)")])]) }
+        let provider = ScriptedProvider(loop + [.assistant("It's a Reddit reply; nothing to do.")])
+        let result = try await Agent(provider: provider, tools: [searchTool], confirmations: RecordingConfirmations(.approve), maxSteps: 3).run("is my last email important?")
+        #expect(result.answer == "It's a Reddit reply; nothing to do.")
+        #expect(provider.requests.count == 4)
+        #expect(provider.requests[3].tools.isEmpty) // the last turn has no tools: it has to answer
+        #expect(provider.requests[3].messages.last?.content.contains("Stop looking things up") == true)
     }
 }
 

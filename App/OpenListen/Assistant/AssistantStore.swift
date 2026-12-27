@@ -39,6 +39,8 @@ final class AssistantStore {
     var runSpokenCommands: Bool { didSet { UserDefaults.standard.set(runSpokenCommands, forKey: "runSpokenCommands") } }
     /// Commands said while the phone is locked are answered right away, by notification.
     var answerWhenLocked: Bool { didSet { UserDefaults.standard.set(answerWhenLocked, forKey: "answerWhenLocked") } }
+    /// Hold the Bee's button and speak: the words run as a command at once (see `HoldToTalk`).
+    var holdToTalk: Bool { didSet { UserDefaults.standard.set(holdToTalk, forKey: "holdToTalk") } }
 
     var claudeKey: String {
         get { SecretStore.string("anthropic.key") ?? "" }
@@ -82,8 +84,16 @@ final class AssistantStore {
         ollamaURL = defaults.string(forKey: "ollamaURL") ?? "http://my-mac.local:11434"
         ollamaModel = defaults.string(forKey: "ollamaModel") ?? "qwen3:8b"
         googleClientID = defaults.string(forKey: "googleClientID") ?? ""
-        runSpokenCommands = defaults.object(forKey: "runSpokenCommands") as? Bool ?? true
-        answerWhenLocked = defaults.object(forKey: "answerWhenLocked") as? Bool ?? true
+        // "OK Vision" is experimental and off for new installs: holding the Bee's button is the main way to
+        // ask. An install that already used the Bee keeps its old behaviour (both on) until changed.
+        let wakeDefault = defaults.object(forKey: "captureWanted") != nil
+        // Saved now, so the choice doesn't flip later once the Bee has been used.
+        for key in ["runSpokenCommands", "answerWhenLocked"] where defaults.object(forKey: key) == nil {
+            defaults.set(wakeDefault, forKey: key)
+        }
+        runSpokenCommands = defaults.bool(forKey: "runSpokenCommands")
+        answerWhenLocked = defaults.bool(forKey: "answerWhenLocked")
+        holdToTalk = defaults.object(forKey: "holdToTalk") as? Bool ?? true
         let url = URL.applicationSupportDirectory.appending(path: "memory.sqlite")
         memory = try? MemoryStore(url: url)
         googleEmail = Self.loadGoogleTokens()?.email
@@ -147,6 +157,17 @@ final class AssistantStore {
         let trimmed = command.split(separator: " ").prefix(60).joined(separator: " ")
         guard !trimmed.isEmpty else { return }
         let message = AssistantMessage(role: .user, text: trimmed, status: .queued, source: CommandSource.lockedPhone.rawValue, date: date)
+        context.insert(message)
+        try? context.save()
+        enqueue(message)
+    }
+
+    /// Words said while holding the Bee's button (see `HoldToTalk`). Runs now: the answer shows in the
+    /// thread, or arrives as a notification when the app isn't on screen.
+    func runHeld(_ command: String, recordedAt date: Date) {
+        let trimmed = command.split(separator: " ").prefix(120).joined(separator: " ")
+        guard !trimmed.isEmpty else { return }
+        let message = AssistantMessage(role: .user, text: trimmed, status: .queued, source: CommandSource.buttonHold.rawValue, date: date)
         context.insert(message)
         try? context.save()
         enqueue(message)

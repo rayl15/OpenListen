@@ -2,7 +2,7 @@ import OpenListenAgent
 import SwiftData
 import SwiftUI
 
-/// The assistant's thread: commands you typed or said to the Bee ("OK Vision, …"), what it did, drafts
+/// The assistant's thread: commands you typed, said holding the Bee's button, or said as "OK Vision, …", what it did, drafts
 /// waiting for your yes, and its answers.
 struct AssistantView: View {
     @Environment(BeeStore.self) private var store
@@ -64,9 +64,9 @@ struct AssistantView: View {
 
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Say \u{201C}OK \(assistant.name)\u{201D} to your Bee")
+            Text("Hold your Bee's button and ask")
                 .font(.headline)
-            Text("Then say what you need, like \u{201C}OK \(assistant.name), check my email from Priya and draft a reply saying Friday works.\u{201D} When the recording is processed, the command shows up here. Anything that writes to Gmail waits for your OK.")
+            Text("Say what you need, like \u{201C}check my email from Priya and draft a reply saying Friday works,\u{201D} then let go. The answer shows up here in a few seconds, or as a notification when your phone is locked. Anything that writes to Gmail waits for your OK. You can also type below.")
                 .foregroundStyle(.secondary)
             if assistant.googleEmail == nil {
                 NavigationLink { AssistantSettingsView() } label: {

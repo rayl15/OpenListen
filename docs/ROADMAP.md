@@ -45,15 +45,23 @@ Status as of December 2026. ✅ done · 🔨 next · ⏳ later
 
 ## 2. Talk to it 🔨
 
-- 🔨 **Hold to talk**: on `A002 pressed`, note the time (and unmute if muted); on release, cut that span
-  from the live segment, transcribe it right away (SpeechTranscriber, which is fast and doesn't need a model download),
-  run `Assistant.handle(_, from: .buttonHold)`, and reply with a notification or spoken answer
-  (AVSpeechSynthesizer through AirPods). Measure latency end to end.
+- ✅ **Hold to talk**, the main way to ask (December 2026, Bee Frontier, iPhone 17 Pro, iOS 27.2.1). The Bee
+  does push-to-talk itself: the press mutes it, the hold turns the microphone on, the release mutes it again.
+  So the words arrive as their own recording; `HoldToTalk` transcribes it with Apple Speech, runs it as a
+  `.buttonHold` command, and keeps it out of conversations and to-dos. Recording turns back on if the hold
+  interrupted it. Measured: words 0.3–0.6 s after release, answers 3 s (LFM3, app open) to 10–22 s (email
+  steps on Apple's model, phone locked).
+- 🔨 Recording turned back on after a hold: built, not yet confirmed on the Bee.
+- 🔨 A haptic or sound when the command is heard, and an optional spoken answer through AirPods
+  (AVSpeechSynthesizer).
+- 🔨 Faster email commands (most of the 10–22 s is the Gmail fetch and Apple's model).
 - 🔨 Hands-free confirm: "Send it?" → hold and say yes/no.
-- ⏳ **Wake phrase**: SpeechTranscriber on the live stream, `WakePhraseDetector` on its partial results.
-  Behind an "experimental" switch until a locked-phone soak test shows it survives the CPU monitor and
-  battery is acceptable.
-- ✅ Commands found in processed transcripts go to the Vision thread.
+- ⏳ **"OK Vision" (experimental, off for new installs)**: commands found when a recording is processed, and
+  short recordings checked as they end while locked. Kept for hands-free use; off by default because of false
+  triggers (TV, other people) and the battery cost of checking every short recording.
+- ⏳ **Live wake phrase**: SpeechTranscriber on the live stream, `WakePhraseDetector` on its partial results,
+  only if a locked-phone soak test shows it survives the CPU monitor and battery is acceptable.
+- ✅ Commands found in processed transcripts go to the Vision thread (with a Run button when "OK Vision" is off).
 
 ## 3. Connectors
 
