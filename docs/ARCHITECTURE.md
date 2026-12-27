@@ -81,7 +81,7 @@ conversation, so an answer can always link to the words and the audio, and delet
 deletes everything learned from it. Semantic search (embeddings, hybrid ranking) comes later as a
 second index keyed by the same ids.
 
-### `OpenListenAgent`: "OK Vision", draft, confirm
+### `OpenListenAgent`: commands, draft, confirm
 
 - **`WakePhraseDetector`**: finds "OK/Okay/Hey Vision" in transcribed text despite recognition variants
   ("o.k. vision", "ok visions"), and splits a transcript with several commands.
@@ -97,9 +97,10 @@ How a command arrives (`CommandSource`):
 
 | Source | How | Status |
 |---|---|---|
-| `buttonHold` | Hold the Bee's button, speak, release (`A002` pressed/released). If the Bee was muted, the app unmutes for the hold and mutes after. | The reliable path, and the first to build |
-| `wakePhrase` | Live transcription (SpeechTranscriber) watches for "OK Vision" | Experimental: background live ASR is unproven on iOS 27 |
-| `transcript` | "OK Vision, remind me..." found when the day is processed | Queued for review, never run silently |
+| `buttonHold` | Hold the Bee's button, speak, release (`A002` pressed/released). The Bee mutes on the press, turns its microphone on for the hold and mutes on release, so the words arrive as their own recording; `HoldToTalk` transcribes it with Apple Speech and runs it. The app turns recording back on if the hold interrupted it. | **The main way to ask.** Working on a Frontier: words in 0.3–0.6 s after release, answers in 3–22 s |
+| `lockedPhone` | "OK Vision" in a short recording, checked with Apple Speech as it ends while the app isn't on screen (`LockedListener`) | Experimental, off for new installs |
+| `transcript` | "OK Vision, remind me..." found when the day is processed | Experimental, off for new installs: found commands wait with a Run button |
+| `wakePhrase` | Live transcription (SpeechTranscriber) watches for "OK Vision" | Not built: background live ASR is unproven on iOS 27 |
 | `app` | Typed or dictated in the app | Easy |
 
 ### `OpenListenConnectors`

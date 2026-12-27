@@ -114,6 +114,10 @@ final class BeeStore {
     @ObservationIgnored private let light = CaptureLight()
     /// A state change the app asked for, until the Bee confirms it: says who it was in the log.
     @ObservationIgnored private var stateRequest: (target: DeviceState, source: StateSource)?
+    /// The button held now, or just released (see `HoldToTalk`); `resume` turns recording back on after.
+    @ObservationIgnored private var hold: (pressed: Date, released: Date?, resume: Bool)?
+    /// When the Bee last went from recording to muted by itself: a hold starts with that mute.
+    @ObservationIgnored private var mutedFromRecording: Date?
     /// Connection attempts that failed since the Bee was last connected.
     @ObservationIgnored private var failedTries: (count: Int, first: Date, last: Date, reason: String)?
     @ObservationIgnored private var restoredByBluetooth = false
@@ -170,6 +174,7 @@ final class BeeStore {
         case lockScreen = "from the Lock Screen"
         case shortcut = "from Shortcuts or Siri"
         case test = "by the capture test"
+        case holdToTalk = "after hold to talk"
     }
 
     // MARK: - pairing
@@ -859,6 +864,7 @@ final class BeeStore {
             } else {
                 source = "from the Bee"
             }
+            if status.state == .recording, device.state == .mute { mutedFromRecording = .now }
             status.state = device.state
             if let codec = device.codec { status.codec = codec }
             // A003 is the truth: it also reports the Bee's own button toggling recording.
@@ -875,12 +881,42 @@ final class BeeStore {
             status.charging = on
             // The Bee on its charger: the day's audio is in. A good night to process it.
             if on { BackgroundWork.scheduleNightly() }
-        case .doublePress, .hold, .other:
+        case let .hold(pressed):
+            if pressed {
+                // The press itself mutes the Bee a moment before the hold is reported.
+                let justMuted = mutedFromRecording.map { Date.now.timeIntervalSince($0) < 3 } ?? false
+                hold = (.now, nil, status.state == .recording || justMuted)
+            } else if hold != nil {
+                hold?.released = .now
+            }
+        case .doublePress, .other:
             break
         }
         status.updated = .now
         if !repeated { log.record(event, deviceID: status.deviceID, source: source) }
         statusChanged()
+    }
+
+    /// A recording that closed on a hold's release is a command: run it, keep it out of conversations, and
+    /// turn recording back on if the hold interrupted it.
+    private func heldCommand(in segment: AudioRecorder.Segment, row: AudioSegment) -> Bool {
+        guard let current = hold, let released = current.released else { return false }
+        hold = nil
+        guard assistant.holdToTalk, known?.isDemo != true, !row.audioDeleted,
+              HoldToTalk.isHold(start: segment.start, duration: segment.duration, pressed: current.pressed, released: released)
+        else { return false }
+        // Checked, no speech: processing skips it, so the command never becomes a conversation or to-dos.
+        row.scanned = true
+        row.speechSeconds = 0
+        HoldToTalk.commandEnded(file: Library.recordings.appendingPathComponent(row.file), seconds: segment.duration,
+                                start: segment.start, released: released, assistant: assistant) { [weak self] in self?.log(.other, $0) }
+        if current.resume {
+            Task {
+                do { try await self.setMutedFromIntent(false, from: .holdToTalk) }
+                catch { self.log(.other, "Hold to talk: couldn't turn recording back on: \(error.localizedDescription)") }
+            }
+        }
+        return true
     }
 
     private func disconnected(_ peripheral: CBPeripheral, _ error: Error?) {
@@ -1111,9 +1147,10 @@ final class BeeStore {
             row?.update(segment)
             row?.isOpen = false
             row?.closeReason = reason.rawValue
+            let held = row.flatMap { self.heldCommand(in: segment, row: $0) } ?? false
             try? context.save()
             BackgroundWork.scheduleNightly()
-            if !self.isActive, self.known?.isDemo != true, let row, !row.audioDeleted {
+            if !held, !self.isActive, self.known?.isDemo != true, let row, !row.audioDeleted {
                 LockedListener.recordingEnded(file: Library.recordings.appendingPathComponent(row.file),
                                               seconds: Double(row.frames * 1024) / Double(max(row.sampleRate, 1)),
                                               start: row.start, assistant: self.assistant) { [weak self] in self?.log(.other, $0) }
