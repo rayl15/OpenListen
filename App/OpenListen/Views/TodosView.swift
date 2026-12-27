@@ -196,6 +196,7 @@ struct TodoRow: View {
                 if todo.state == .accepted, let quote = todo.looksDoneQuote {
                     LooksDone(todo: todo, quote: quote)
                 }
+                PromiseDraftButton(todo: todo)
             }
         }
         .swipeActions {

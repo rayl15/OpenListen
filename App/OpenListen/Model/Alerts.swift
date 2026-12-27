@@ -67,12 +67,15 @@ final class Alerts: NSObject, UNUserNotificationCenterDelegate {
     /// The evening digest, once a day at the hour set, never after each processing run: the research found
     /// three batches a day beat a stream of pings. Commitments first: they're what people found useful.
     /// Each new digest of the day replaces the pending one; after the hour, it goes once.
-    func digest(day: Date, headline: String, commitments: [String]) {
+    func digest(day: Date, headline: String, commitments: [String], emailsToDraft: Int = 0) {
         guard defaults.bool(forKey: Alerts.digestKey), Calendar.current.isDateInToday(day) else { return }
         var body = headline
         if !commitments.isEmpty {
             body += "\n" + commitments.prefix(3).map { "• \($0)" }.joined(separator: "\n")
             if commitments.count > 3 { body += "\n+\(commitments.count - 3) more" }
+        }
+        if emailsToDraft > 0 {
+            body += "\n✉︎ \(emailsToDraft == 1 ? "1 promise" : "\(emailsToDraft) promises") can be drafted as an email in To-dos."
         }
         let title = commitments.isEmpty ? "Your day" : "Your day: \(commitments.count) to follow up"
         let id = "bee.digest.\(Int(day.timeIntervalSince1970))"

@@ -3,6 +3,16 @@
 All notable changes to OpenListen. Versions follow [Semantic Versioning](https://semver.org); while the
 version starts with 0, expect things to change between releases.
 
+## [Unreleased]
+
+### Promises that write themselves
+- On an accepted promise that sounds like an email ("send Priya the tickets", "I'll email you the deck"),
+  a **Draft Email** button finds the person's address in your Gmail, writes a short draft on the iPhone with
+  Apple's on-device model, and saves it to your **Gmail Drafts**. It is never sent; you send it yourself.
+- Anything attached or linked gets a placeholder like "[attach the tickets]". A day or number in the draft that
+  nobody said is marked "Check this".
+- The evening digest says how many promises can be drafted.
+
 ## [0.1.0] — 2026-12-27
 
 The first release. OpenListen is an open-source iPhone companion for the Bee wearable: your conversations

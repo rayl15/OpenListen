@@ -1,5 +1,6 @@
 import BeeKit
 import BeePipeline
+import OpenListenConnectors
 import BeeProtocol
 import Foundation
 import SwiftData
@@ -245,6 +246,9 @@ final class TodoItem {
     var completed: Date?
     /// The reminder in Apple Reminders, when synced.
     var reminderID: String?
+    /// The Gmail draft written for this promise, and who it's to.
+    var draftID: String?
+    var draftedTo: String?
     /// A later conversation sounded like this got done: the words, and when. Never closes it by itself.
     var looksDoneQuote: String?
     var looksDoneTime: Date?
@@ -275,6 +279,9 @@ final class TodoItem {
     var owner: TaskOwner { TaskOwner(rawValue: ownerRaw) ?? .unclear }
     var kind: Commitment.Kind { Commitment.Kind(rawValue: kindRaw) ?? .myPromise }
     var isWaitingOn: Bool { owner == .someoneElse }
+
+    /// A promise of yours that's an email to write ("Send Priya the tickets") and isn't drafted yet.
+    var canDraftEmail: Bool { !isWaitingOn && state == .accepted && PromiseEmail.looksLikeEmail(task) }
 
     var dismissReason: DismissReason? {
         get { dismissReasonRaw.flatMap(DismissReason.init) }
