@@ -4,6 +4,7 @@
 
 # OpenListen
 
+[![Release](https://img.shields.io/github/v/release/rayl15/OpenListen?include_prereleases)](https://github.com/rayl15/OpenListen/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Platform: iOS 26+](https://img.shields.io/badge/platform-iOS%2026%2B-lightgrey.svg)](App/README.md)
 [![Swift 6](https://img.shields.io/badge/Swift-6-orange.svg)](https://swift.org)
@@ -44,7 +45,7 @@ your own Mac (Ollama, LM Studio) or, if you choose, a cloud model.
 | **Listen** | Pairs with your Bee, stays connected in the background, captures the encrypted audio stream and stores it on the phone. |
 | **Understand** | Transcribes on device (Parakeet or Apple's SpeechTranscriber), tells your voice from others, and writes a title and summary. Catches what you promised, what you were asked and what others owe you, in English and Hinglish, as suggestions with the words and the audio. |
 | **Follow through** | A to-do inbox you check, then To do, Waiting on and Done, synced to Apple Reminders. "Looks done?" when you later say you did it. An evening digest, a morning brief and a weekly review, never a ping per conversation. |
-| **Remember** | Ask "what did Priya say about the tickets?" and get an answer that cites the moments, which you can play. People pages with what each of you owes the other. Export it all as a linked Markdown (Obsidian) vault. **Doctor visit summaries**: medicines with doses, tests, follow-up and warning signs, each one playable, with anything not clearly heard marked "check this". |
+| **Remember** | Ask "what did Priya say about the tickets?" and get an answer that cites the moments, which you can play. People pages with what each of you owes the other. Export it all as a linked Markdown (Obsidian) vault. **Doctor visit summaries**: medicines with doses, tests, follow-up and warning signs, each one playable, with anything not clearly heard marked "check this"; medicine reminders and follow-up to-dos in a tap. |
 | **Act** | Hold the Bee's button, ask, and let go: a chime says it heard you, and the answer arrives in seconds, even with the phone locked, read aloud in your AirPods if you like. (Saying "OK Vision" hands-free is an experimental option.) The assistant searches your memory, email and calendar, drafts replies, reminders and events, and asks before anything is saved or sent. |
 | **Extend** | Connectors for Gmail, Calendar & Reminders, and **any MCP server**, so Slack, Notion, Linear, Home Assistant or your own tools plug in without an app update. |
 | **Your models** | Per-task privacy: e.g. summaries stay on the phone, commands may use Claude. Apple on-device, open models on the phone through MLX (LFM3 1.7B), Ollama / LM Studio / llama.cpp on your network, OpenAI-compatible APIs, Anthropic. |
@@ -55,7 +56,12 @@ Early, and working day to day on a Bee **Frontier**: pairing, capture, on-device
 and the Vision assistant. Hold the Bee's button and say "summarise my last email" or "draft a reply to Priya": Apple Speech has the words half a second after you let go, and they run on the
 phone with LFM3 1.7B or Apple's model, drafts wait for your approval, and they work on a locked phone.
 The second brain (to-dos, recall, people, reviews) is measured on an evaluation set:
-[`docs/EVAL.md`](docs/EVAL.md). See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+[`docs/EVAL.md`](docs/EVAL.md). After a doctor's appointment, a visit summary lists medicines, tests and warning
+signs checked against the recording, and sets medicine reminders. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+**Latest release: [v0.1.0](https://github.com/rayl15/OpenListen/releases/tag/v0.1.0)**. What's in it, and its
+known limits, are in [`CHANGELOG.md`](CHANGELOG.md). OpenListen isn't on the App Store; build it with Xcode
+as below.
 
 ## Getting started
 
