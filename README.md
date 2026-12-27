@@ -61,8 +61,8 @@ The second brain (to-dos, recall, people, reviews) is measured on an evaluation 
 signs checked against the recording, and sets medicine reminders. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 **Latest release: [v0.1.0](https://github.com/rayl15/OpenListen/releases/tag/v0.1.0)**. What's in it, and its
-known limits, are in [`CHANGELOG.md`](CHANGELOG.md). OpenListen isn't on the App Store; build it with Xcode
-as below.
+known limits, are in [`CHANGELOG.md`](CHANGELOG.md). OpenListen isn't on the App Store: build it with Xcode
+as below, or [install it without a Mac](#install-without-a-mac).
 
 ## Getting started
 
@@ -85,6 +85,23 @@ cd Packages/OpenListenKit && swift test
 # the Bee protocol, capture and pipeline
 cd App/BeeKit && swift test
 ```
+
+### Install without a Mac
+
+Each release has an unsigned `OpenListen-<version>-unsigned.ipa` under **Assets** on the
+[releases page](https://github.com/rayl15/OpenListen/releases/latest), built by GitHub Actions from the tagged
+source. A sideloading tool signs it with your own Apple ID, on Windows or a Mac:
+
+1. Install [Sideloadly](https://sideloadly.io) (or AltStore) on your PC and connect the iPhone by cable.
+2. Drag the `.ipa` into Sideloadly, sign in with your Apple ID, and start. Turn on **Developer Mode** on the
+   iPhone if asked (Settings → Privacy & Security), then trust your Apple ID under Settings → General →
+   VPN & Device Management.
+3. Get your Bee's key as in [`docs/BEE_SETUP.md`](docs/BEE_SETUP.md); the `beekit` step is plain Python and its tests run on Windows in CI.
+
+Limits of a free Apple ID: the app stops opening after **7 days** and has to be installed again (your data
+stays), and the home-screen widget can't share data with the app. Gmail needs your own Google client ID,
+entered in Settings ([`docs/GMAIL_SETUP.md`](docs/GMAIL_SETUP.md)). A TestFlight build would remove the
+7-day limit; it isn't available yet.
 
 ## How it's built
 
