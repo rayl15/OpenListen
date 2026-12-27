@@ -96,6 +96,15 @@ with [`docs/EVAL.md`](EVAL.md). The aim: do a few things more reliably than Bee 
 - ✅ **Looks done?**: a later "I sent it" suggests closing the matching to-do; you confirm.
 - ✅ **Forget the last 5/15/60 minutes**; deleting a conversation clears its memory and reminders too.
 - ✅ **Markdown vault export** (Obsidian): a note per conversation, person and day, linked.
+- ✅ **Doctor visit summary** (December 2026): on any conversation, ⋯ → Doctor Visit Summary. Apple's on-device
+  model lists why you went, findings, medicines (start, change, stop), tests, follow-up, warning signs and advice,
+  each with the words it came from. Code checks every quote is in the transcript (or drops the item) and every
+  number in a dose was said nearby (or marks it "check this"); a second pass catches medicines to stop. Always
+  on device. Eval: 8 invented visits in English and Hinglish, all medicines found and no unsaid number shown as
+  fact, on two runs (`OPENLISTEN_APPLE_MODEL=1 swift test --filter VisitLive`); about 10 s on an iPhone 17 Pro.
+- ⏳ Doctor visit, next: medicine reminders (you pick the times; repeats until the course ends), tests and
+  follow-up as to-dos, "Looks like a doctor visit" suggestion, hold to talk "summarise my doctor visit", and
+  better sorting between tests, warning signs and advice.
 - 🔨 Label 60–100 of your own conversations; measure on them before trusting any number above.
 - 🔨 Own-voice mode (keep only conversations you speak in); TV detection beyond "you never spoke".
 - ⏳ Meeting prep before a Calendar event with someone you've talked to; relationship nudges (opt-in).
