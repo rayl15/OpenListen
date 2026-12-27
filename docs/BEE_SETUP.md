@@ -19,7 +19,8 @@ anything.
 
 - Apple's **Bluetooth logging profile** on the iPhone (developer.apple.com/bug-reporting/profiles-and-logs).
 - The official Bee app, installed for this one pairing.
-- A Mac with `uv` for the CLI (`brew install uv`).
+- A Mac or a Windows PC with `uv` for the CLI (`brew install uv` on a Mac; on Windows see
+  docs.astral.sh/uv). Only the sysdiagnose way works from Windows.
 - For the cable method only: Xcode and **PacketLogger** from "Additional Tools for Xcode"
   (developer.apple.com/download/all).
 
@@ -35,7 +36,8 @@ how the key was captured on a Frontier; the **PacketLogger** way shows the trace
 4. Right after, take a sysdiagnose: press and hold **both volume buttons and the side button** for about a
    second, until the phone vibrates. It takes about 10 minutes; then it's in Settings → Privacy &
    Security → Analytics & Improvements → Analytics Data, named `sysdiagnose_….tar.gz`.
-5. AirDrop it to the Mac, then:
+5. AirDrop it to the Mac (from Windows: share it to iCloud Drive or OneDrive, or copy it over the cable),
+   then, in a terminal:
 
    ```bash
    cd tools/beekit && uv sync
@@ -65,7 +67,8 @@ how the key was captured on a Frontier; the **PacketLogger** way shows the trace
 6. Delete the Bee app (or at least log out). **Decline any firmware update it offers**: an update could
    change the encryption and invalidate your key. If it forces one, keep PacketLogger running: the
    image travels over Bluetooth and ends up in the trace.
-7. AirDrop `secrets.json` to the iPhone and open it with OpenListen (or import it from Files, or paste
+7. AirDrop `secrets.json` to the iPhone (from Windows: put it in iCloud Drive or OneDrive; on Windows it's in
+   `C:\Users\<you>\.config\beekit\`) and open it with OpenListen (or import it from Files, or paste
    the `token_hex`). The key goes in the Keychain, this device only, and the AirDropped copy is deleted.
    The app shows the same `key#` fingerprint.
 8. In OpenListen, set up the Bee: press it 5 times again and pick it in the pairing sheet.
