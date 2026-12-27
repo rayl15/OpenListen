@@ -5,7 +5,7 @@
 # OpenListen
 
 [![CI](https://github.com/rayl15/OpenListen/actions/workflows/ci.yml/badge.svg)](https://github.com/rayl15/OpenListen/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/rayl15/OpenListen?include_prereleases)](https://github.com/rayl15/OpenListen/releases)
+[![Release v0.1.0](https://img.shields.io/badge/release-v0.1.0-blue.svg)](https://github.com/rayl15/OpenListen/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Platform: iOS 26+](https://img.shields.io/badge/platform-iOS%2026%2B-lightgrey.svg)](App/README.md)
 [![Swift 6](https://img.shields.io/badge/Swift-6-orange.svg)](https://swift.org)
