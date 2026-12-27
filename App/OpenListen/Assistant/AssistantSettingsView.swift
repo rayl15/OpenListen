@@ -10,17 +10,24 @@ struct AssistantSettingsView: View {
     @State private var claudeKey = ""
     @State private var signingIn = false
 
+    @AppStorage("holdChime") private var holdChime = true
+    @AppStorage("holdSpeak") private var holdSpeak = false
+
     var body: some View {
         @Bindable var assistant = store.assistant
         Form {
             Section {
                 Toggle("Hold to talk", isOn: $assistant.holdToTalk)
+                Toggle("Chime when it hears you", isOn: $holdChime)
+                    .disabled(!assistant.holdToTalk)
+                Toggle("Read answers aloud", isOn: $holdSpeak)
+                    .disabled(!assistant.holdToTalk)
                 TextField("Name", text: $assistant.name)
                     .autocorrectionDisabled()
             } header: {
                 Text("Bee button")
             } footer: {
-                Text("Hold the Bee's button, say a command, and let go. It runs straight away, even with the phone locked, and the answer shows here or as a notification. The command isn't kept as a conversation. Holding the button mutes the Bee; if it was recording, recording turns back on. The name is what the assistant calls itself.")
+                Text("Hold the Bee's button, say a command, and let go. It runs straight away, even with the phone locked, and the answer shows here or as a notification. The command isn't kept as a conversation. Holding the button mutes the Bee; if it was recording, recording turns back on. A rising chime means it heard you, a low tone that it didn't; on the phone's speaker the chime follows the silent switch. Answers are read aloud only through headphones (AirPods, a car), never on the speaker. The name is what the assistant calls itself.")
             }
 
             Section {

@@ -70,6 +70,8 @@ final class AssistantStore {
     @ObservationIgnored private var chain: [Task<Void, Never>] = []
     /// Lets a spoken command arrive while the app is open but not on this tab.
     @ObservationIgnored var isAppActive: () -> Bool = { true }
+    /// The command running now was said holding the Bee's button.
+    @ObservationIgnored private var held = false
     /// Writes a line to the event log.
     @ObservationIgnored var note: (String) -> Void = { _ in }
     /// Shows an answer or a draft as a notification, for commands answered while the app isn't on screen.
@@ -200,6 +202,12 @@ final class AssistantStore {
     private func perform(_ message: AssistantMessage) async {
         guard !Task.isCancelled else { return } // stays queued, with its Run button
         message.status = .running
+        // Said holding the Bee's button: the answer may be read aloud (see `VoiceFeedback`).
+        held = message.sourceRaw == CommandSource.buttonHold.rawValue
+        defer {
+            if held { VoiceFeedback.clearHeard() }
+            held = false
+        }
         isRunning = true
         status = "Thinking…"
         defer {
@@ -241,6 +249,7 @@ final class AssistantStore {
             context.insert(AssistantMessage(role: .assistant, text: result.answer.isEmpty ? "Done." : result.answer,
                                             detail: steps.isEmpty ? nil : steps, conversationID: message.conversationID))
             if !isAppActive() { notify(.answer(name: name, text: result.answer.isEmpty ? "Done." : result.answer)) }
+            if held { VoiceFeedback.shared.speak(result.answer.isEmpty ? "Done." : result.answer) }
         } catch is CancellationError {
             message.status = .queued
         } catch {
@@ -248,6 +257,7 @@ final class AssistantStore {
             let text = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
             context.insert(AssistantMessage(role: .error, text: text, conversationID: message.conversationID))
             if !isAppActive() { notify(.answer(name: name, text: "Couldn't do that: \(text)")) }
+            if held { VoiceFeedback.shared.speak("Sorry, I couldn't do that.") }
         }
     }
 
@@ -322,6 +332,7 @@ final class AssistantStore {
         context.insert(card)
         try? context.save()
         if !isAppActive() { notify(.draft(cardID: card.id, title: preview.title, body: editableText(of: card))) }
+        if held { VoiceFeedback.shared.speak("I've drafted it. Approve it on your phone.") }
         status = "Waiting for you"
         pendingCount = waiting.count + 1
         return await withCheckedContinuation { continuation in

@@ -25,6 +25,7 @@ enum HoldToTalk {
             return
         }
         guard seconds >= 0.5 else {
+            VoiceFeedback.shared.missed()
             log("Hold to talk: too short to hold a command (\(seconds.formatted(.number.precision(.fractionLength(1)))) s)")
             return
         }
@@ -49,10 +50,12 @@ enum HoldToTalk {
                 let text = words.map(\.text).joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
                 let heard = Self.seconds(since: released)
                 guard !text.isEmpty else {
+                    VoiceFeedback.shared.missed()
                     log("Hold to talk: no words in a \(Self.format(seconds)) s hold (Apple Speech, \(heard) s after release)")
                     finish()
                     return
                 }
+                VoiceFeedback.shared.heard(text)
                 log("Hold to talk: heard \(words.count) word\(words.count == 1 ? "" : "s") in \(Self.format(seconds)) s, \(heard) s after release")
                 assistant.runHeld(text, recordedAt: start)
                 await assistant.settled()

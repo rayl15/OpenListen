@@ -158,6 +158,7 @@ final class Alerts: NSObject, UNUserNotificationCenterDelegate {
 
     /// The assistant's answer, or a draft to approve, for a command answered while the app wasn't on screen.
     func assistant(_ notice: AssistantNotice) {
+        VoiceFeedback.clearHeard()
         let content = UNMutableNotificationContent()
         content.sound = .default
         content.threadIdentifier = "vision"
