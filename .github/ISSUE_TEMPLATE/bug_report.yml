@@ -26,7 +26,7 @@ body:
     id: app
     attributes:
       label: OpenListen version
-      description: Settings → About, or the commit you built.
+      description: Shown at the bottom of Settings (Version), or the commit you built.
       placeholder: 0.1.0
     validations:
       required: true
