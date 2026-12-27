@@ -55,6 +55,12 @@ AnyLanguageModel is attractive mainly once OpenListen standardizes on Foundation
 
 ## iOS 27 on the phone makes Apple PCC the most serious hybrid option
 
+> **Update, December 2026:** with Xcode 27.3 installed, `PrivateCloudComputeLanguageModel` turned out to need
+> the `com.apple.developer.private-cloud-compute` entitlement, granted only to developers Apple approves (Xcode's
+> Foundation Models reference: "sending a request without it is a precondition failure"). It also has per-app
+> and per-user daily usage limits. OpenListen is built with a free personal team, so PCC is parked; the router
+> (see the Recommendation) made the on-device models fast enough for the common commands in the meantime.
+
 Everything Apple shipped at WWDC26 for agents is iOS 27 API, and the user's phone already runs it. **Installing Xcode 27 unlocks the following** while `#if compiler(>=6.4)` guards keep Xcode 26.6 builds working:
 
 - **A `LanguageModel` protocol.** `LanguageModelSession`, `Tool` and `@Generable` code runs unchanged on the on-device model, on Apple's **PCC server model**, on Claude or Gemini through vendor Swift packages, or on open-sourced `MLXLanguageModel` and Chat Completions-compatible backends ([WWDC26 session 241](https://developer.apple.com/videos/play/wwdc2026/241); [WWDC26 iOS guide](https://developer.apple.com/wwdc26/guides/ios/)).

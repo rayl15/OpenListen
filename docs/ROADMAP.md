@@ -105,6 +105,10 @@ with [`docs/EVAL.md`](EVAL.md). The aim: do a few things more reliably than Bee 
 ## 5. More models
 
 - ⏳ MLX on-device provider (Qwen-class 4B) for foreground rollups.
+- ⏸ **Apple's Private Cloud Compute model** (iOS 27, 32K context, free, private): parked. It needs the
+  `com.apple.developer.private-cloud-compute` entitlement, which Apple grants only to approved developers;
+  without it every request fails (checked December 2026 with Xcode 27.3: the model reports "available", the
+  request is refused). It also has per-app and per-user daily limits. Help wanted: [#10](https://github.com/rayl15/OpenListen/issues/10).
 - ⏳ Mac companion: offload ASR and summaries to a Mac on the LAN (Bonjour, pinned key).
 
 ## Open questions to measure on hardware
