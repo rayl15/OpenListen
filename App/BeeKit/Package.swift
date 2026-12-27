@@ -13,7 +13,7 @@ let package = Package(
     dependencies: [
         // Parakeet ASR, Silero VAD and pyannote diarization on Core ML. No traits: skips the bundled
         // text-normalization binary, which only TTS needs.
-        .package(url: "https://github.com/FluidInference/FluidAudio.git", exact: "0.17.7", traits: []),
+        .package(url: "https://github.com/FluidInference/FluidAudio.git", exact: "0.18.8", traits: []),
     ],
     targets: [
         // Framing, command ids, payload decoders, CBOR, SMP and the audio stream (decrypt + ADTS).
