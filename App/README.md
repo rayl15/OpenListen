@@ -61,6 +61,11 @@ your `xcodebuild` line), open the app, allow Bluetooth, and pick the Bee from th
 once with the same key, with no new pairing prompt. Before forgetting a Bee that won't connect, wait a few
 minutes: the app keeps retrying in the background for about an hour.
 
+Then go back to the normal build: **delete the app first**, then install it. An app that has been granted
+general Bluetooth access gets `ASErrorDomain` 550 (`pickerRestricted`, "Couldn't show the pairing sheet")
+instead of the sheet. After a clean install the sheet found the Bee in seconds, and the key, which is kept in
+the Keychain, survived the reinstall.
+
 ## Audio key
 
 Mute and unmute only stick inside a session opened with the pairing token. On the Mac, AirDrop
