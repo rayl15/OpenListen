@@ -99,7 +99,9 @@ final class BeeStore {
     @ObservationIgnored private var reconnectHold: UIBackgroundTaskIdentifier = .invalid
     /// Delayed reconnects since the Bee was last ready; capped in the background.
     @ObservationIgnored private var backgroundRetries = 0
-    private static let maxBackgroundRetries = 8
+    /// Quick background tries (about 5 s apart), then slow ones (about 25 s apart, about an hour in all).
+    private static let fastBackgroundRetries = 8
+    private static let maxBackgroundRetries = 8 + 140
     @ObservationIgnored private var expectingDisconnect = false
     @ObservationIgnored private var setupFailures = 0
     @ObservationIgnored private var lastSnapshot: BeeSnapshot?
@@ -736,11 +738,20 @@ final class BeeStore {
     private func reconnectInBackground(after delay: Duration) {
         backgroundRetries += 1
         guard backgroundRetries <= Self.maxBackgroundRetries else {
-            // The Bee keeps refusing (its pairing may be gone): don't spin all night. Opening the app retries.
+            // An hour of refusals: stop retrying, but leave one request pending. It costs nothing while the
+            // Bee is away, and iOS wakes the app when the Bee answers. Opening the app also retries.
             if backgroundRetries == Self.maxBackgroundRetries + 1 {
-                log.note(.connection, "Stopped reconnecting in the background after \(Self.maxBackgroundRetries) tries; opening OpenListen tries again", deviceID: known?.deviceID)
+                log.note(.connection, "Stopped retrying in the background after about an hour; OpenListen connects when the Bee answers, or when you open it", deviceID: known?.deviceID)
+                connectKnown()
             }
             return
+        }
+        // A Bee that is charging or busy can refuse for a few minutes ("failed to encrypt the connection"),
+        // then answer. After the quick tries, slow down instead of giving up: a background task gets about
+        // 30 s, so each slow try waits 25 s under it.
+        let slow = backgroundRetries > Self.fastBackgroundRetries
+        if backgroundRetries == Self.fastBackgroundRetries + 1 {
+            log.note(.connection, "The Bee keeps refusing; retrying about every 25 seconds for an hour", deviceID: known?.deviceID)
         }
         endReconnectHold()
         reconnectHold = UIApplication.shared.beginBackgroundTask(withName: "Reconnect to the Bee") { [weak self] in
@@ -753,7 +764,7 @@ final class BeeStore {
             }
         }
         reconnectTask = Task {
-            try? await Task.sleep(for: min(delay, .seconds(5)))
+            try? await Task.sleep(for: slow ? .seconds(25) : min(delay, .seconds(5)))
             if !Task.isCancelled { self.connectKnown() }
             self.endReconnectHold()
         }
