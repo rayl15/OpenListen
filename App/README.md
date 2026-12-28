@@ -53,8 +53,9 @@ again (Settings › Forget This Bee, then set it up).
 Seen once (December 2026, Frontier): after a night of failed reconnects ("failed to encrypt the
 connection") and a Forget, neither OpenListen's pairing sheet nor the official app found the Bee, though
 it was flashing blue-green and `beekit scan` on a Mac saw it advertising with `bonded=True`. Restarting the
-iPhone didn't help. Removing the accessory had left the Bee and the iPhone still bonded underneath, and the
-sheet hides a Bee in that state.
+iPhone didn't help. The Bluetooth pairing itself had broken overnight; forgetting on top of that left a
+Bee the sheet doesn't show. (With a healthy pairing, Forget and pairing again work: tested the same day,
+the sheet found the Bee in seconds.)
 
 What worked: build with `BEE_PAIRING = CoreBluetooth` (for example add `BEE_PAIRING=CoreBluetooth` to
 your `xcodebuild` line), open the app, allow Bluetooth, and pick the Bee from the scan list. It connected at
