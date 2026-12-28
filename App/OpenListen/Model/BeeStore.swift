@@ -185,6 +185,7 @@ final class BeeStore {
     func pair() {
         guard let accessories else { return }
         isPairing = true
+        log.note(.connection, "Pairing sheet opened")
         accessories.showPicker { [weak self] error in
             guard let self, let error else { return }
             self.isPairing = false
@@ -589,6 +590,8 @@ final class BeeStore {
             if let accessory = addedAccessory {
                 addedAccessory = nil
                 adopt(accessory)
+            } else if known == nil {
+                log.note(.connection, "Pairing sheet closed without a Bee")
             }
         case let .removed(accessory):
             if accessory.bluetoothIdentifier == known?.peripheralID, let known {
@@ -600,6 +603,7 @@ final class BeeStore {
         case let .setupFailed(error):
             isPairing = false
             addedAccessory = nil
+            log.note(.connection, "Pairing didn't finish: \(error?.localizedDescription ?? "no reason given")")
             alert = StoreAlert(
                 "Pairing didn't finish",
                 (error?.localizedDescription ?? "The Bee didn't complete setup.")

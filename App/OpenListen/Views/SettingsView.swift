@@ -170,7 +170,7 @@ struct SettingsView: View {
                 Button(store.isDemo ? "Leave Demo" : "Forget Bee", role: .destructive) { Task { await store.forget() } }
             } message: {
                 if !store.isDemo {
-                    Text("This iPhone disconnects and stops reconnecting. The audio key and event log are kept.")
+                    Text("If the Bee just isn't connecting, wait a few minutes first: the app keeps trying. " + ForgetAdvice.text)
                 }
             }
         }

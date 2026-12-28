@@ -168,24 +168,37 @@ private struct ActionStyle: ViewModifier {
 }
 
 /// After a while without the Bee: the likely reasons, and the fix for the one the app can't fix itself.
+/// Waits two minutes, since a charging or busy Bee can refuse for a while and then answer, and forgetting
+/// a Bee that would have come back means pairing again, which isn't always easy.
 private struct PairAgainHint: View {
     @Environment(BeeStore.self) private var store
+    @State private var confirm = false
 
     var body: some View {
         TimelineView(.periodic(from: store.linkChanged, by: 5)) { context in
-            if context.date.timeIntervalSince(store.linkChanged) > 20 || store.needsRepair {
+            if context.date.timeIntervalSince(store.linkChanged) > 120 || store.needsRepair {
                 VStack(spacing: 10) {
-                    Text("If it's on and nearby but won't connect, it may have been paired with another device since. Pair it with this iPhone again.")
+                    Text("Still trying. If the Bee is on, charged and nearby but hasn't connected for a few minutes, it may have been paired with another device since. Then pair it with this iPhone again.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
-                    Button("Pair Again") { Task { await store.forget() } }
+                    Button("Pair Again…") { confirm = true }
                         .font(.footnote.weight(.semibold))
                 }
                 .padding(.horizontal, 12)
             }
         }
+        .confirmationDialog("Pair the Bee again?", isPresented: $confirm, titleVisibility: .visible) {
+            Button("Forget and Pair Again", role: .destructive) { Task { await store.forget() } }
+        } message: {
+            Text(ForgetAdvice.text)
+        }
     }
+}
+
+/// What to know before forgetting a Bee. Shown wherever the app offers to.
+enum ForgetAdvice {
+    static let text = "This iPhone forgets the Bee; the audio key and event log are kept. You'll pair it again: press it 5 times (the light flashes blue-green). If the pairing sheet doesn't find it, see Troubleshooting in the app's README: a build that scans for Bees can pair it."
 }
 
 /// How much audio today has brought in.
