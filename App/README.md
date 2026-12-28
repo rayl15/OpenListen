@@ -48,6 +48,25 @@ build setting: set `BEE_PAIRING = CoreBluetooth` (project build settings) to use
 The Bee is only connected to one device at a time. Pairing the Mac afterwards means pairing the iPhone
 again (Settings › Forget This Bee, then set it up).
 
+### Troubleshooting: the pairing sheet can't find the Bee
+
+Seen once (December 2026, Frontier): after a night of failed reconnects ("failed to encrypt the
+connection") and a Forget, neither OpenListen's pairing sheet nor the official app found the Bee, though
+it was flashing blue-green and `beekit scan` on a Mac saw it advertising with `bonded=True`. Restarting the
+iPhone didn't help. The Bluetooth pairing itself had broken overnight; forgetting on top of that left a
+Bee the sheet doesn't show. (With a healthy pairing, Forget and pairing again work: tested the same day,
+the sheet found the Bee in seconds.)
+
+What worked: build with `BEE_PAIRING = CoreBluetooth` (for example add `BEE_PAIRING=CoreBluetooth` to
+your `xcodebuild` line), open the app, allow Bluetooth, and pick the Bee from the scan list. It connected at
+once with the same key, with no new pairing prompt. Before forgetting a Bee that won't connect, wait a few
+minutes: the app keeps retrying in the background for about an hour.
+
+Then go back to the normal build: **delete the app first**, then install it. An app that has been granted
+general Bluetooth access gets `ASErrorDomain` 550 (`pickerRestricted`, "Couldn't show the pairing sheet")
+instead of the sheet. After a clean install the sheet found the Bee in seconds, and the key, which is kept in
+the Keychain, survived the reinstall.
+
 ## Audio key
 
 Mute and unmute only stick inside a session opened with the pairing token. On the Mac, AirDrop
