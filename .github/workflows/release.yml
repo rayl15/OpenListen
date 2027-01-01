@@ -29,13 +29,13 @@ jobs:
     env:
       TAG: ${{ inputs.tag || github.event.release.tag_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG || github.ref }}
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/spm-cache
           key: ipa-spm-${{ runner.os }}-${{ hashFiles('App/OpenListen.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
@@ -68,7 +68,7 @@ jobs:
           (cd out && zip -qry "$name" Payload && shasum -a 256 "$name" > "$name.sha256")
           ls -lh out/
           echo "name=$name" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.pkg.outputs.name }}
           path: out/*.ipa*
